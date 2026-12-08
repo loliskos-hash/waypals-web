@@ -137,7 +137,9 @@ for (const j of jobs) {
       await fcm.send({
         token: dev.tk,
         data: { title, body, tag: j.tag, url: './' },
-        webpush: { headers: { Urgency: 'high', TTL: '86400' } }
+        webpush: { headers: { Urgency: 'high', TTL: '86400' } },
+        // iPhone-App aus dem App Store: Apple zeigt nur Meldungen mit alert an (Web-Tokens ignorieren diesen Teil)
+        apns: { headers: { 'apns-priority': '10' }, payload: { aps: { alert: { title, body }, sound: 'default' } } }
       });
       sent++;
     } catch (e) {

@@ -5293,29 +5293,32 @@ function circleOn(){return !!(circle.db&&circle.me)}
 /* Push-Benachrichtigungen (Taube gelandet, Freundschaftsanfrage, Wander-Taube): Gerät meldet sein FCM-Token in push/{uid}; verschickt wird per GitHub-Zeitplan (tools/push/send.mjs) */
 var PUSH_KEY='waypals-push';
 function pushIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
-function pushCan(){try{return !!(window.firebase&&firebase.messaging&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window)}catch(e){return false}}
-function pushOn(){try{return localStorage.getItem(PUSH_KEY)==='1'&&Notification.permission==='granted'}catch(e){return false}}
+/* iPhone-App aus dem App Store: Push über Apple (APNs) mit dem nativen Firebase-Messaging-Plugin */
+function pushNat(){return (window.WAYPALS_NATIVE&&window.WAYPALS_NATIVE.push)||null}
+function pushCan(){if(pushNat())return true;try{return !!(window.firebase&&firebase.messaging&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window)}catch(e){return false}}
+function pushOn(){try{if(pushNat())return localStorage.getItem(PUSH_KEY)==='1';return localStorage.getItem(PUSH_KEY)==='1'&&Notification.permission==='granted'}catch(e){return false}}
 function pushSub(){
   if(!circleOn())return L('Erst im Kreis anmelden','Sign in to your circle first');
   if(pushIOS()&&!isStandalone())return L('Auf dem iPhone erst „Als App speichern“','On iPhone, install as app first');
   if(!pushCan())return L('Dieses Gerät kann keine Benachrichtigungen','This device cannot show notifications');
-  try{if(Notification.permission==='denied')return L('In den Handy-Einstellungen blockiert','Blocked in your phone settings')}catch(e){}
+  try{if(!pushNat()&&Notification.permission==='denied')return L('In den Handy-Einstellungen blockiert','Blocked in your phone settings')}catch(e){}
   return pushOn()?L('An · Tauben und Anfragen','On · pigeons and requests'):L('Aus · Bescheid, wenn eine Taube landet','Off · when a pigeon lands');
 }
 function pushHash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'd'+(h>>>0).toString(36)}
 function pushToken(){
+  if(pushNat())return pushNat().getToken().then(function(r){return r&&r.token});
   return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({serviceWorkerRegistration:reg})});
 }
 function pushSave(tk){
   var ref=circle.db.doc('push/'+circle.me),k=pushHash(tk);
-  return ref.get().then(function(d){var x=(d.exists&&d.data())||{},t=x.t||{};t[k]={tk:tk,lang:APP_LANG,at:Date.now(),ua:pushIOS()?'ios':(/Android/.test(navigator.userAgent)?'android':'web')};
+  return ref.get().then(function(d){var x=(d.exists&&d.data())||{},t=x.t||{};t[k]={tk:tk,lang:APP_LANG,at:Date.now(),ua:pushNat()?'ios-app':pushIOS()?'ios':(/Android/.test(navigator.userAgent)?'android':'web')};
     return ref.set({t:t,on:true})});
 }
 function pushEnable(){
   if(!circleOn()){toast(L('Melde dich zuerst im Kreis an.','Sign in to your circle first.'));return}
   if(pushIOS()&&!isStandalone()){toast(L('Auf dem iPhone geht das nur in der gespeicherten App. Tippe auf „Als App speichern“.','On iPhone this only works in the installed app. Tap “Install as app”.'));return}
   if(!pushCan()){toast(L('Dieses Gerät oder dieser Browser kann keine Benachrichtigungen.','This device or browser cannot show notifications.'));return}
-  Promise.resolve(Notification.requestPermission()).then(function(p){
+  Promise.resolve(pushNat()?pushNat().requestPermissions().then(function(r){return r&&r.receive}):Notification.requestPermission()).then(function(p){
     if(p!=='granted'){toast(L('Benachrichtigungen sind nicht erlaubt. Du kannst sie in den Handy-Einstellungen erlauben.','Notifications are not allowed. You can allow them in your phone settings.'));renderMain();return}
     return pushToken().then(function(tk){if(!tk)throw 0;return pushSave(tk)}).then(function(){try{localStorage.setItem(PUSH_KEY,'1')}catch(e){}toast(L('Benachrichtigungen sind an.','Notifications are on.'));renderMain()});
   }).catch(function(){toast(L('Das Einschalten hat nicht geklappt. Versuch es später noch einmal.','Turning them on did not work. Please try again later.'))});
@@ -5337,7 +5340,11 @@ var pushAsked=false;
 function pushAsk(){
   if(pushAsked||!circleOn()||!store.postReady||!pushCan())return;
   if(pushIOS()&&!isStandalone())return;
+  if(pushNat()){pushNat().checkPermissions().then(function(r){if(r&&/^prompt/.test(r.receive))pushAsk2()}).catch(function(){});return}
   try{if(Notification.permission!=='default')return}catch(e){return}
+  pushAsk2();
+}
+function pushAsk2(){
   try{var t=+localStorage.getItem('waypals-pushask')||0;if(t===1||(t>1&&Date.now()-t<7*864e5))return}catch(e){}
   try{if(layer.children.length){setTimeout(pushAsk,15000);return}}catch(e){}
   pushAsked=true;
@@ -8313,7 +8320,7 @@ function dailyHTML(){
 function tile(act,icon,title,sub){return '<button type="button" class="mtile" data-act="'+act+'"><span class="mti">'+ic(icon)+'</span><span class="mtt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="mtc" aria-hidden="true">›</span></button>'}
 function tileGroup(title,tiles){return '<section class="tgrp"><h3 class="who">'+title+'</h3><div class="mtiles">'+tiles.join('')+'</div></section>'}
 var instEv=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEv=e;try{if(S.tab==='me')renderMain()}catch(_){}});window.addEventListener('appinstalled',function(){instEv=null;try{if(S.tab==='me')renderMain()}catch(_){}});
-function isStandalone(){try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+function isStandalone(){try{return !!window.WAYPALS_NATIVE||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 function installApp(){if(instEv){var ev=instEv;instEv=null;ev.prompt();try{ev.userChoice.then(function(){renderMain()})}catch(e){}return}var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?L('Tippe unten auf Teilen und dann "Zum Home-Bildschirm".','Tap Share, then "Add to Home Screen".'):L('Öffne das Browser-Menü (drei Punkte) und wähle "App installieren" bzw. "Zum Startbildschirm".','Open the browser menu (three dots) and choose "Install app" or "Add to Home screen".'))}
 function mainAct(gx){
   if(gx==='install'){installApp();return true}

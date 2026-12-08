@@ -37,6 +37,31 @@
   // In-App-Browser (Instagram, Facebook, Messenger, TikTok, Snapchat, LINE): Google sperrt dort die Anmeldung.
   var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|musical_ly|Bytedance|TikTok|Snapchat|Line\//i.test(navigator.userAgent || '');
   var iosDev = /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+  // iPhone-App (Capacitor-Hülle aus dem App Store): native Anmeldung, Teilen und Vibration über die eingebauten Plugins
+  var CAP = window.Capacitor, natApp = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+  var NP = natApp && CAP.Plugins || {};
+  var FA = NP.FirebaseAuthentication || null;
+  var standalone = !!(natApp || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  window.WAYPALS_NATIVE = natApp ? { push: NP.FirebaseMessaging || null } : null;
+  if (natApp) {
+    try {
+      if (NP.Share) {
+        var webShare = navigator.share ? navigator.share.bind(navigator) : null;
+        navigator.share = function (d) {
+          d = d || {};
+          if (d.files && d.files.length) return webShare ? webShare(d) : Promise.reject(new Error('files'));
+          return NP.Share.share({ title: d.title, text: d.text, url: d.url, dialogTitle: d.title }).catch(function (e) {
+            var err = new Error('cancel'); err.name = 'AbortError'; throw err;
+          });
+        };
+      }
+      if (NP.Haptics) navigator.vibrate = function (p) {
+        var strong = Array.isArray(p) ? p.length > 2 : (+p || 0) > 40;
+        NP.Haptics.impact({ style: strong ? 'HEAVY' : 'LIGHT' }).catch(function () {});
+        return true;
+      };
+    } catch (e) {}
+  }
   // Einladungslink (#w-i…): Gäste tragen sich ohne Konto ein, also kein Anmeldebildschirm davor.
   // Ausnahme: Gast hat im Formular „Anmelden“ getippt.
   var wantLogin = false; try { wantLogin = sessionStorage.getItem('waypals-wantlogin') === '1'; sessionStorage.removeItem('waypals-wantlogin') } catch (e) {}
@@ -88,6 +113,29 @@
     return o;
   }
 
+  // Mit Apple anmelden: in der iPhone-App nativ, im Browser nur, wenn in firebase-config.js FIREBASE_APPLE_WEB gesetzt ist
+  var appleOk = !!(FA || window.FIREBASE_APPLE_WEB);
+  function cancelled(e) {
+    var m = String((e && (e.code || e.message)) || '').toLowerCase();
+    return /cancel|popup-closed|1001|abort/.test(m);
+  }
+  function appleSignIn() {
+    if (FA) return FA.signInWithApple({ skipNativeAuth: true }).then(function (r) {
+      var c = r && r.credential;
+      if (!c || !c.idToken) throw { code: 'wp/no-token' };
+      var cred = new fb.auth.OAuthProvider('apple.com').credential({ idToken: c.idToken, rawNonce: c.nonce });
+      return auth.signInWithCredential(cred).then(function (res) {
+        var u = res && res.user, nm = r.user && r.user.displayName;
+        if (u && !u.displayName && nm) return u.updateProfile({ displayName: nm }).catch(function () {});
+      });
+    });
+    var p = new fb.auth.OAuthProvider('apple.com'); p.addScope('email'); p.addScope('name');
+    return auth.signInWithPopup(p).catch(function (e) {
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return auth.signInWithRedirect(p);
+      throw e;
+    });
+  }
+
   function loginScreen(errMsg) {
     var o = shell(
       '<p style="margin:0;color:#6F6A85">' + T('Dein Freundebuch für unterwegs. Melde dich an, damit deine Einträge gespeichert werden und auf all deinen Geräten da sind.', 'Your friend book for the road. Sign in so your entries are saved and available on all your devices.') + '</p>' +
@@ -98,14 +146,35 @@
       '</div>' +
       '<div id="wp-sent" hidden style="display:grid;gap:10px"></div>' +
       '<div style="display:flex;align-items:center;gap:10px;color:#6F6A85;font-size:13px"><i style="flex:1;height:1px;background:#EADFCF"></i>' + T('oder', 'or') + '<i style="flex:1;height:1px;background:#EADFCF"></i></div>' +
+      (appleOk ? '<button id="wp-a" type="button" style="' + BTN2 + ';background:#000;border-color:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="16" height="19" viewBox="0 0 814 1000" aria-hidden="true"><path fill="#fff" d="M788 340c-6 4-108 62-108 190 0 149 131 201 135 203-1 3-21 72-69 142-43 62-88 124-156 124s-86-40-165-40c-77 0-104 41-166 41s-106-57-156-127C45 791 0 666 0 548c0-191 124-292 246-292 65 0 119 43 160 43 39 0 100-45 174-45 28 0 130 3 197 99zM554 159c31-36 53-87 53-138 0-7-1-14-2-20-50 2-110 34-146 75-28 32-55 83-55 135 0 8 1 16 2 18 3 1 9 2 14 2 45 0 102-30 134-72z"/></svg>' + T('Mit Apple anmelden', 'Sign in with Apple') + '</button>' : '') +
       '<button id="wp-g" type="button" style="' + BTN2 + '">' + T('Mit Google anmelden', 'Sign in with Google') + '</button>' +
       (inApp ? '<p style="' + NOTE + '">' + T('Google erlaubt die Anmeldung nicht im Browser dieser App. Nimm den E-Mail-Link oben, oder tippe oben rechts auf ••• und wähle „' + (iosDev ? 'In Safari öffnen' : 'Im Browser öffnen') + '“.', 'Google does not allow signing in inside this app\'s browser. Use the email link above, or tap ••• at the top right and choose “' + (iosDev ? 'Open in Safari' : 'Open in browser') + '”.') + '</p>' : '') +
-      ((inApp || (iosDev && !navigator.standalone)) && codeLink ? '<p style="margin:0;font-size:14px">' + T('' + (iosDev ? 'Du hast Waypals als App auf dem Home-Bildschirm? Das iPhone öffnet Links nicht in dieser App. ' : '') + 'Kopiere den Link, öffne Waypals und füge ihn bei + → „Code oder Link einfügen“ ein.', (iosDev ? 'Using Waypals from your home screen? The iPhone does not open links in that app. ' : '') + 'Copy the link, open Waypals and paste it under + → “Paste code or link”.') + '</p><button id="wp-c" type="button" style="padding:12px;border-radius:14px;border:2px solid #0B7F78;background:transparent;color:#0B7F78;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer">' + T('Link kopieren', 'Copy link') + '</button>' : '') +
+      ((inApp || (iosDev && !standalone)) && codeLink ? '<p style="margin:0;font-size:14px">' + T('' + (iosDev ? 'Du hast Waypals als App auf dem iPhone? Das iPhone öffnet Links nicht in dieser App. ' : '') + 'Kopiere den Link, öffne Waypals und füge ihn bei + → „Code oder Link einfügen“ ein.', (iosDev ? 'Using the Waypals app on your iPhone? The iPhone does not open links in that app. ' : '') + 'Copy the link, open Waypals and paste it under + → “Paste code or link”.') + '</p><button id="wp-c" type="button" style="padding:12px;border-radius:14px;border:2px solid #0B7F78;background:transparent;color:#0B7F78;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer">' + T('Link kopieren', 'Copy link') + '</button>' : '') +
       '<button id="wp-l" type="button" style="' + BTN2 + ';border:0;font-weight:500;color:#6F6A85">' + T('Ohne Konto fortfahren (nur auf diesem Gerät)', 'Continue without account (this device only)') + '</button>'
     );
     var err = o.querySelector('#wp-err');
     if (errMsg) err.textContent = errMsg;
+    var ab = o.querySelector('#wp-a');
+    if (ab) ab.onclick = function () {
+      err.textContent = '';
+      appleSignIn().catch(function (e) {
+        if (cancelled(e)) return;
+        err.textContent = T('Anmeldung mit Apple hat nicht geklappt. Bitte nochmal versuchen.', 'Sign in with Apple did not work. Please try again.');
+      });
+    };
     o.querySelector('#wp-g').onclick = function () {
+      if (FA) {
+        err.textContent = '';
+        FA.signInWithGoogle({ skipNativeAuth: true }).then(function (r) {
+          var c = r && r.credential;
+          if (!c || !c.idToken) throw { code: 'wp/no-token' };
+          return auth.signInWithCredential(fb.auth.GoogleAuthProvider.credential(c.idToken, c.accessToken || null));
+        }).catch(function (e) {
+          if (cancelled(e)) return;
+          err.textContent = T('Anmeldung mit Google hat nicht geklappt. Bitte nochmal versuchen.', 'Google sign-in did not work. Please try again.');
+        });
+        return;
+      }
       var p = new fb.auth.GoogleAuthProvider();
       auth.signInWithPopup(p).catch(function (e) {
         if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return auth.signInWithRedirect(p);
@@ -117,7 +186,7 @@
     function showSent(mail) {
       box.hidden = true; sent.hidden = false;
       sent.innerHTML = '<p style="' + NOTE + ';background:#E3F4F1">' + T('Fast geschafft! Wir haben einen Anmeldelink an <b>' + esc(mail) + '</b> geschickt. Öffne die E-Mail und tippe auf den Link. Schau auch im Spam-Ordner nach.', 'Almost there! We sent a sign-in link to <b>' + esc(mail) + '</b>. Open the email and tap the link. Check your spam folder too.') + '</p>' +
-        (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? '<small style="color:#6F6A85">' + T('Öffnet der Link Waypals im Browser statt hier in der App? Dann halte den Link in der E-Mail gedrückt, kopiere ihn und füge ihn hier ein:', 'Does the link open Waypals in the browser instead of this app? Then press and hold the link in the email, copy it and paste it here:') + '</small>' +
+        (standalone ? '<small style="color:#6F6A85">' + T('Öffnet der Link Waypals im Browser statt hier in der App? Dann halte den Link in der E-Mail gedrückt, kopiere ihn und füge ihn hier ein:', 'Does the link open Waypals in the browser instead of this app? Then press and hold the link in the email, copy it and paste it here:') + '</small>' +
           '<input id="wp-paste" type="url" autocapitalize="off" spellcheck="false" placeholder="' + T('Link aus der E-Mail einfügen', 'Paste the link from the email') + '" style="' + INP + '"><button id="wp-pgo" type="button" style="' + BTN + '">' + T('Anmelden', 'Sign in') + '</button>' : '') +
         '<button id="wp-again" type="button" style="' + BTN2 + '">' + T('Andere Adresse oder neuen Link', 'Other address or new link') + '</button>';
       sent.querySelector('#wp-again').onclick = function () { sent.hidden = true; box.hidden = false; err.textContent = ''; mb.disabled = false; mi.focus() };
@@ -151,7 +220,7 @@
       '<p style="margin:0;color:#6F6A85">' + T('Fast angemeldet. Gib zur Sicherheit nochmal die E-Mail-Adresse ein, an die der Link ging.', 'Almost signed in. For safety, enter the email address the link was sent to.') + '</p>' +
       '<input id="wp-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="' + T('Deine E-Mail-Adresse', 'Your email address') + '" style="' + INP + '">' +
       '<button id="wp-m" type="button" style="' + BTN + '">' + T('Hier anmelden', 'Sign in here') + '</button>' +
-      (iosDev && !navigator.standalone ? '<p style="' + NOTE + '">' + T('Du nutzt Waypals als App auf dem Home-Bildschirm? Dann tippe hier nicht auf Anmelden, sondern kopiere den Link und füge ihn in der App ein.', 'Using Waypals from your home screen? Then do not sign in here: copy the link and paste it in the app.') + '</p><button id="wp-c" type="button" style="' + BTN2 + ';border-color:#0B7F78;color:#0B7F78">' + T('Link kopieren', 'Copy link') + '</button>' : '') +
+      (iosDev && !standalone ? '<p style="' + NOTE + '">' + T('Du nutzt Waypals als App (Home-Bildschirm oder App Store)? Dann tippe hier nicht auf Anmelden, sondern kopiere den Link und füge ihn in der App ein.', 'Using the Waypals app (home screen or App Store)? Then do not sign in here: copy the link and paste it in the app.') + '</p><button id="wp-c" type="button" style="' + BTN2 + ';border-color:#0B7F78;color:#0B7F78">' + T('Link kopieren', 'Copy link') + '</button>' : '') +
       '<button id="wp-x" type="button" style="' + BTN2 + ';border:0;font-weight:500;color:#6F6A85">' + T('Abbrechen', 'Cancel') + '</button>'
     );
     var err = o.querySelector('#wp-err'), mi = o.querySelector('#wp-mail'), mb = o.querySelector('#wp-m');
