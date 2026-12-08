@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Private Einträge: nur der Besitzer
+    match /data/users/{uid}/{doc=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Kreis-Profile: nur selbst und Freunde (angenommene Anfrage in eine der beiden Richtungen)
+    match /pals/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid
+        || isFriend(uid + '_' + request.auth.uid) || isFriend(request.auth.uid + '_' + uid));
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Wer mich blockiert hat, darf mir nichts schicken
+    function blockedBy(owner) {
+      return exists(/databases/$(database)/documents/blocks/$(owner))
+        && request.auth.uid in get(/databases/$(database)/documents/blocks/$(owner)).data.get('b', {});
+    }
+    // Push-Benachrichtigungen: Geräte-Tokens, nur der Besitzer (verschickt wird mit dem Dienstkonto per GitHub)
+    match /push/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Block- und Stummliste: nur der Besitzer
+    match /blocks/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    function isFriend(id) {
+      return exists(/databases/$(database)/documents/friendRequests/$(id))
+        && get(/databases/$(database)/documents/friendRequests/$(id)).data.status == 'accepted';
+    }
+    // Freundschaftsanfragen: ID = absender_empfänger; sehen nur die beiden Beteiligten
+    match /friendRequests/{id} {
+      allow get: if request.auth != null && (resource == null
+        || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow list: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.status == 'pending'
+        && !blockedBy(request.resource.data.to);
+      allow update: if request.auth != null
+        && resource.data.to == request.auth.uid
+        && request.resource.data.from == resource.data.from
+        && request.resource.data.to == resource.data.to
+        && request.resource.data.status in ['accepted', 'declined'];
+      allow delete: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+    // Einladungs-Antworten: der Gast stellt seine Antwort dem Absender zu; sehen und löschen nur die beiden
+    match /replies/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.keys().hasOnly(['from','to','fromName','code','at','pics'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 60000
+        && (!('pics' in request.resource.data) || request.resource.data.pics.keys().hasOnly(['p','t']))
+        && !blockedBy(request.resource.data.to);
+      allow read, delete: if request.auth != null
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow update: if false;
+    }
+    // Gemeinsame Reisen: Absender bietet einem Mitreisenden mit Konto die Reise an; sehen und löschen nur die beiden
+    match /tripShares/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to + '_' + request.resource.data.trip.id
+        && request.resource.data.keys().hasOnly(['from','to','fromName','fromUser','trip','at'])
+        && request.resource.data.trip.keys().hasOnly(['id','dest','from','to','kind','with'])
+        && !blockedBy(request.resource.data.to);
+      allow read, delete: if request.auth != null
+        && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow update: if false;
+    }
+    // Kurzlinks für sehr lange Einladungs-/Antwortcodes (Instagram & Co. kappen lange Links).
+    // Anlegen auch ohne Konto (Gäste), abrufen nur mit der zufälligen 12-stelligen Kennung (kein Durchstöbern),
+    // nie ändern oder löschen; läuft nach höchstens 100 Tagen ab.
+    match /codes/{id} {
+      allow get: if id.matches('^[A-Za-z0-9]{12}$') && resource.data.exp > request.time;
+      allow list: if false;
+      allow create: if id.matches('^[A-Za-z0-9]{12}$')
+        && request.resource.data.keys().hasOnly(['c','exp'])
+        && request.resource.data.c is string && request.resource.data.c.size() > 0 && request.resource.data.c.size() <= 30000
+        && request.resource.data.exp is timestamp
+        && request.resource.data.exp <= request.time + duration.value(100, 'd');
+      allow update, delete: if false;
+    }
+    // Einlade-Taube: der neue Gast meldet einmalig, wer ihn eingeladen hat (ID = eigene uid, nie änderbar)
+    match /invites/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || resource.data.by == request.auth.uid);
+      allow list: if request.auth != null && resource.data.by == request.auth.uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['by','at'])
+        && request.resource.data.by is string && request.resource.data.by != uid;
+      allow update, delete: if false;
+    }
+    // Meldungen: nur anlegen (als man selbst); lesen nur die Betreiberin in der Firebase Console
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by','uid','kind','ref','name','reason','text','at'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+      allow read, update, delete: if false;
+    }
+    // Benutzernamen: nur exakter Abruf (kein Durchstöbern); anlegen, ändern, löschen nur für sich selbst
+    match /usernames/{name} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && name.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at']);
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at']);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // Auffindbar per E-Mail (freiwillig): ID = SHA-256 der eigenen, bestätigten Konto-Adresse (klein, HEX groß); nur exakter Abruf
+    match /finds/{h} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create, update: if request.auth != null
+        && request.auth.token.email_verified == true
+        && h == hashing.sha256(request.auth.token.email.lower()).toHexString()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','user','at'])
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // Challenges: anlegen nur als Absender; ändern/löschen nur Absender oder Empfänger
+    match /quests/{id} {
+      allow read: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.from == request.auth.uid
+        && !blockedBy(request.resource.data.to);
+      allow update, delete: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+    // Wander-Taube: anlegen nur als Absender; weitergeben nur wer die Taube gerade hat; löschen nur Absender
+    match /flocks/{id} {
+      allow read: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.holder == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.from == request.auth.uid
+        && !blockedBy(request.resource.data.holder);
+      allow update: if request.auth != null && resource.data.holder == request.auth.uid
+        && request.resource.data.from == resource.data.from
+        && (request.resource.data.holder == resource.data.holder || !blockedBy(request.resource.data.holder));
+      allow delete: if request.auth != null && resource.data.from == request.auth.uid;
+    }
+    // Taubenpost (Brieftaube mit Fotos): lesen nur Beteiligte; ändern nur wer die Taube gerade hat
+    // (oder der Absender, wenn sie länger als 24 Stunden unbeachtet liegt); löschen nur der Absender
+    match /mail/{id} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.members;
+      allow create: if request.auth != null && request.resource.data.from == request.auth.uid
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.holder in request.resource.data.members
+        && request.resource.data.members.size() <= 8
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && !blockedBy(request.resource.data.holder);
+      allow update: if request.auth != null
+        && (resource.data.holder == request.auth.uid
+            || (resource.data.from == request.auth.uid && request.time.toMillis() > resource.data.arriveAt + 86400000))
+        && request.resource.data.from == resource.data.from
+        && request.resource.data.to == resource.data.to
+        && request.resource.data.text == resource.data.text
+        && request.resource.data.members.hasAll(resource.data.members)
+        && request.resource.data.members.size() <= 8
+        && (request.resource.data.holder == resource.data.holder || !blockedBy(request.resource.data.holder));
+      // Zeitkapsel gemeinsam öffnen: jeder Beteiligte darf nur das Feld 'meet' ergänzen
+      allow update: if request.auth != null && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['meet']);
+      allow delete: if request.auth != null && resource.data.from == request.auth.uid;
+    }
+  }
+}
