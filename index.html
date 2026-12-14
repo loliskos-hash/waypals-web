@@ -6606,9 +6606,26 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=129;/* gleiche Nummer wie V in sw.js */
+var APP_VER=135;/* gleiche Nummer wie V in sw.js */
+/* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
+var NAT_VER='';
+(function(){
+  var C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()){
+    NAT_VER=C.getPlatform&&C.getPlatform()==='android'?'Android-App':'iPhone-App';
+    try{C.Plugins.App.getInfo().then(function(i){NAT_VER+=' '+i.version+' (Build '+i.build+')'}).catch(function(){})}catch(e){}
+    return;
+  }
+  var av=(/[?&]av=(\d+)/.exec(location.search)||[])[1],twa=!!av||document.referrer.indexOf('android-app://de.ludeldoo.waypals')===0;
+  try{if(twa)sessionStorage.setItem('waypals-av',av||'?');else av=sessionStorage.getItem('waypals-av');if(!twa&&av)twa=true}catch(e){}
+  if(twa)NAT_VER='Android-App'+(av&&av!=='?'?' (Build '+av+')':'');
+})();
+function verText(){
+  var d=new Date(document.lastModified),p=function(n){return (n<10?'0':'')+n};
+  return (NAT_VER||'Web')+' · '+L('Stand','Version')+' '+APP_VER+(isNaN(d)?'':' · '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()));
+}
 function bugMail(){
-  var info='Waypals '+APP_VER+' · '+APP_LANG+' · '+(PREF.style||'bunt')+'/'+(PREF.theme||'auto')+' · '+(isStandalone()?'App':'Browser')+' · '+(store.mode||'')+'\n'+(navigator.userAgent||'');
+  var info='Waypals '+verText()+' · '+APP_LANG+' · '+(PREF.style||'bunt')+'/'+(PREF.theme||'auto')+' · '+(isStandalone()?'App':'Browser')+' · '+(store.mode||'')+'\n'+(navigator.userAgent||'');
   return 'mailto:ludeldoo@gmail.com?subject='+encodeURIComponent(L('Waypals: Fehler melden','Waypals: report a problem'))+'&body='+encodeURIComponent(L('Was ist passiert, und wo in der App?','What happened, and where in the app?')+'\n\n\n\n'+L('Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:','Please keep the following lines, they help us find the cause:')+'\n'+info);
 }
 function openSettings(){
@@ -6617,6 +6634,7 @@ function openSettings(){
   function paint(){
     var st=PREF.style||'bunt',th=PREF.theme||'auto',acc=window.WAYPALS_AUTH;
     var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Einstellungen','Settings')+'</h2>';
+    h+='<p class="hint" data-ver style="text-align:center;user-select:text;-webkit-user-select:text">'+esc(verText())+'</p>';
     h+='<section class="tell"><h3 class="who">'+L('App','App')+'</h3><div class="mtiles">'+(isStandalone()?'':tile('install','download',L('Als App speichern','Install as app'),L('Auf dem Startbildschirm, ohne Browserleiste','On your home screen, without browser bar')))+tile('push','bell',L('Benachrichtigungen','Notifications'),pushSub())+'</div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Darstellung','Appearance')+'</h3><div class="styles">'+
       [['bunt',L('Bunt','Colourful'),L('Der verspielte Standard','The playful default')],['minimal',L('Minimal','Minimal'),L('Schlicht, wenig Farbe','Plain, little colour')],['notebook',L('Notizbuch','Notebook'),L('Liniertes Papier, Handschrift','Ruled paper, handwriting')],['reise',L('Reise\u00ADtagebuch','Travel journal'),L('Papier, Polaroids, nachts Nachtblau mit Gold','Paper, polaroids, at night midnight blue with gold')]].map(function(s){
@@ -6629,7 +6647,6 @@ function openSettings(){
     h+='<section class="tell"><h3 class="who">'+L('Meine Daten','My data')+'</h3><p class="hint">'+L('Sichere deine Einträge als Datei. So kannst du sie auf ein neues Gerät mitnehmen oder wiederherstellen.','Save your entries as a file. This lets you move them to a new device or restore them.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="export">'+L('Backup speichern','Save backup')+'</button><label class="btn sm" for="imp-file">'+L('Backup laden','Load backup')+'</label><input id="imp-file" type="file" accept="application/json,.json" hidden></div></section>';
     if(acc)h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Angemeldet als ','Signed in as ')+esc(acc.email||acc.name||'')+'</p>'+((acc.emails||[]).length>1?'<p class="hint">'+L('Weitere Adressen: ','More addresses: ')+esc(acc.emails.filter(function(m){return m!==acc.email}).join(', '))+'</p>':'')+(acc.addEmail?'<div class="btnrow"><button type="button" class="btn sm" data-act="addmail">'+L('Weitere E-Mail-Adresse hinzufügen','Add another email address')+'</button></div>':'')+(acc.email?'<div class="fl"><span>'+L('Über meine E-Mail-Adresse auffindbar','Findable by my email address')+'</span><div class="chips">'+chip('data-findme','1',L('An','On'),store.post.findable?'1':'0')+chip('data-findme','0',L('Aus','Off'),store.post.findable?'1':'0')+'</div><small class="hint">'+L('Freunde, die deine Adresse kennen, sehen dann, dass du Waypals nutzt. Deine Adresse selbst wird nicht gespeichert, nur eine Prüfsumme.','Friends who know your address can then see that you use Waypals. Your address itself is not stored, only a checksum.')+'</small></div>':'')+'<div class="btnrow"><button type="button" class="btn sm" data-act="signout">'+L('Abmelden','Sign out')+'</button><button type="button" class="btn ghost sm" data-act="delacc">'+L('Konto und alle Daten löschen','Delete account and all data')+'</button></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Mehr','More')+'</h3><div class="btnrow">'+blkListHTML()+'<button type="button" class="btn sm" data-act="intro">'+L('Einführung','Introduction')+'</button><a class="btn sm" href="'+esc(bugMail())+'">'+L('Fehler melden','Report a problem')+'</a><button type="button" class="btn sm" data-act="legal">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</button><button type="button" class="btn sm" data-report="general" data-ruid="" data-rref="" data-rname="">'+L('Kinderschutz-Bedenken melden','Report a child safety concern')+'</button><a class="btn ghost sm" href="kinderschutz.html" target="_blank" rel="noopener">'+L('Kinderschutz','Child safety')+'</a></div></section>';
-    h+='<p class="hint" style="text-align:center;opacity:.7">Waypals · Version '+APP_VER+'</p>';
     (function(){var lg=[];try{lg=WPLAG.get()}catch(e){}if(!lg.length)return;
       h+='<details class="hint" style="opacity:.8"><summary>'+L('Ruckel-Protokoll','Stutter log')+' ('+lg.length+')</summary><div style="font:11px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;word-break:break-word">'+lg.slice().reverse().map(function(r){return esc(r[0]+' · '+r[1]+'s · '+r[2]+' '+r[3]+'ms'+(r[4]?' · '+r[4]:''))}).join('<br>')+'</div></details>'})();
     $('.sheet-in',el).innerHTML=h;
