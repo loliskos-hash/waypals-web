@@ -681,6 +681,8 @@ html[dir=rtl] .mtc,html[dir=rtl] .sbar .btn.ghost>svg.ic:first-child{transform:s
 #app.mapfull{max-width:none;padding-inline:0}
 #app.mapfull header.top{display:contents}#app.mapfull header.top>div,#app.mapfull header.top #sync{display:none}#app.mapfull .bellb{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:6;margin:0;background:rgba(255,255,255,.95);color:#222;border:0;width:44px;height:44px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #app.mapfull .tabs{padding-inline:20px;background:#070A22;border-top-color:rgba(255,255,255,.08);position:relative;z-index:7}
+/* iPhone: Karte bis unter Statusleiste und Home-Balken; sonst zählt der Safe-Area-Abstand doppelt und "Wo ich war" liegt auf der Glocke */
+body:has(#app.mapfull){padding:0}#app.mapfull .tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 #app.mapfull .tab{color:#A9AFD0}#app.mapfull .tab[aria-current="page"]{color:#fff}
 .maptab.full .ghint{bottom:76px;font-size:.66rem;font-weight:600;padding:4px 10px;color:rgba(232,238,255,.6);background:rgba(10,16,50,.3)}
 #main.mapmain{padding:0;margin:0;overflow:hidden;position:relative}
@@ -6608,7 +6610,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=136;/* gleiche Nummer wie V in sw.js */
+var APP_VER=137;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
