@@ -404,6 +404,10 @@ textarea.ruled:focus{box-shadow:none}
 .badge{padding:6px 12px;border-radius:999px;border:1.5px dashed var(--line);color:var(--muted);font-weight:700;font-size:.85rem}
 .badge.on{border-style:solid;color:var(--ink);background:var(--pen-soft)}
 .recap{display:grid;gap:8px;padding-left:1.1em;margin:0}
+.rcv{width:min(64%,250px);margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.22);aspect-ratio:9/16;background:#123E4A;display:grid}
+.rcv canvas{display:block;width:100%;height:auto}.rcv-w{place-self:center;color:#fff;font-size:.8rem;opacity:.7}.rcs{justify-content:center}
+.rcl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rcl li{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.rcl i{font-style:normal;font-size:.7rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:#E9C46A;color:#3a2c00}.rcl i.rch{background:var(--line);color:inherit}.rcl span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.rcm{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:96px}.rcm div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}.rcm i{display:block;width:100%;height:3px;border-radius:5px;background:var(--line)}.rcm i.on{background:#1A9C8E}.rcm span{font-size:.62rem;color:var(--muted)}
 .fig.small .lab{transform:translateX(-50%) scale(1.6);transform-origin:50% 0;margin-top:1px}
 .fig.small .bd{transform:scale(1.6);transform-origin:100% 0}
 .fig.small .trv{transform:scale(1.5);transform-origin:0 0}
@@ -5218,39 +5222,181 @@ function recapYears(){
   postsAll().forEach(function(p){if(p.date)ys[p.date.slice(0,4)]=1});
   return Object.keys(ys).sort().reverse();
 }
-function recapHTML(y){
-  var inY=function(d){return y==='all'||String(d||'').slice(0,4)===y},items=journeyItems().filter(function(it){return inY(it.date)||inY(it.to)});
-  var people=allFriends().filter(function(f){return inY(f.metDate)}),pd=passportData();
-  var nc=pd.countries.filter(function(c){return c.first&&inY(c.first)});
-  var places={},cnt={};items.forEach(function(it){places[NORM(it.place)]=it.place});
-  people.forEach(function(f){if(f.place)cnt[f.place]=(cnt[f.place]||0)+1});
-  var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0];
+/* ---------- Rückblick: Daten, Ansichten und Bildkarten zum Auswählen ---------- */
+function recapData(y){
+  var inY=function(d){return y==='all'||String(d||'').slice(0,4)===y},home=myCountry(),me=store.post.me,all=journeyItems();
+  var real=all.some(function(it){return !it.ex});if(real)all=all.filter(function(it){return !it.ex});
+  var firstOf={};all.forEach(function(it){if(it.c&&it.date&&(!firstOf[it.c]||it.date<firstOf[it.c]))firstOf[it.c]=it.date});
+  var items=all.filter(function(it){return inY(it.date)||inY(it.to)});
+  var cm={},pm={},months=[],i,km=0,seen={},far=null;for(i=0;i<12;i++)months.push({n:0,places:[]});
+  items.forEach(function(it){
+    var short=String(it.place||'').split(',')[0],pk=NORM(short),p=pm[pk]||(pm[pk]={place:short,lat:it.lat,lon:it.lon,c:it.c,met:0});
+    if(p.lat==null&&it.lat!=null){p.lat=it.lat;p.lon=it.lon}
+    if(it.kind==='met')p.met++;
+    if(it.c){var c=cm[it.c]||(cm[it.c]={name:it.c,places:[],met:0,first:'',home:it.c===home,isNew:it.c!==home&&!!firstOf[it.c]&&inY(firstOf[it.c])});
+      if(c.places.indexOf(short)<0)c.places.push(short);if(it.kind==='met')c.met++;
+      var dd=inY(it.date)?it.date:'';if(dd&&(!c.first||dd<c.first))c.first=dd}
+    var m=inY(it.date)?+String(it.date).slice(5,7):0;if(m>=1&&m<=12){months[m-1].n++;if(months[m-1].places.indexOf(short)<0)months[m-1].places.push(short)}
+    if(me&&me.lat!=null&&it.lat!=null){var k=haversine(me,{lat:it.lat,lon:it.lon}),sk=pk+'|'+(it.date||'');if(!seen[sk]){seen[sk]=1;km+=2*k}if(!far||k>far.km)far={km:k,place:short}}
+  });
+  var countries=Object.keys(cm).map(function(k){return cm[k]}).sort(function(a,b){return (a.home-b.home)||(a.first||'9999').localeCompare(b.first||'9999')||a.name.localeCompare(b.name,'de')});
+  var places=Object.keys(pm).map(function(k){return pm[k]}).sort(function(a,b){return b.met-a.met});
+  var people=allFriends().filter(function(f){return inY(f.metDate)&&!(real&&f.example)});
   var days=0;tripsAllOf('me').forEach(function(tr){days+=tripDaysIn(tr,y)});
-  var me=store.post.me,far=null;
-  if(me)items.forEach(function(it){if(it.lat==null)return;var k=haversine(me,{lat:it.lat,lon:it.lon});if(!far||k>far.km)far={km:k,place:it.place}});
   var ch=postsAll().filter(function(p){return inY(p.date)}),xp=0;ch.forEach(function(p){xp+=p.xp||0});
-  var yrs=recapYears();
+  var busy=-1;months.forEach(function(m,j){if(m.n&&(busy<0||m.n>months[busy].n))busy=j});
+  return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
+}
+var RC_F='"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif',RC_SF='"Cormorant Garamond",Georgia,serif',RC_HF='Caveat,"Segoe Print",cursive';
+var RC_TH={map:{g:['#16213E','#123E4A','#0B6E65'],ink:'#fff',acc:'#E9C46A'},num:{g:['#2B1B3D','#7A2E4D','#D9773F'],ink:'#fff',acc:'#FFD9A0'},lands:{g:['#F6EEDD','#EFE2C6','#E6D3AE'],ink:'#2B2A33',acc:'#A8452F'},months:{g:['#0F2A22','#17503C','#2F7D4F'],ink:'#fff',acc:'#F2D27A'}};
+function rcStyles(){return [['map',L('Karte','Map')],['people',L('Menschen','People')],['num',L('Zahlen','Numbers')],['lands',L('Länder','Countries')],['months',L('Monate','Months')]]}
+function rcA(th,a){return th.ink==='#fff'?'rgba(255,255,255,'+a+')':'rgba(43,42,51,'+a+')'}
+function rcRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function rcFit(x,t,maxW){t=String(t);if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
+function rcWrap(x,t,x0,y0,maxW,lh,maxL){
+  var ws=String(t).split(' '),line='',n=0,i;
+  for(i=0;i<ws.length;i++){var tr=line?line+' '+ws[i]:ws[i];
+    if(line&&x.measureText(tr).width>maxW){n++;if(n===maxL){x.fillText(rcFit(x,line+' '+ws.slice(i).join(' '),maxW),x0,y0);return y0+lh}x.fillText(line,x0,y0);y0+=lh;line=ws[i]}else line=tr}
+  if(line){x.fillText(rcFit(x,line,maxW),x0,y0);y0+=lh}return y0;
+}
+function rcMon(i,long){try{return new Intl.DateTimeFormat(APP_LOC,{month:long?'long':'short'}).format(new Date(2024,i,1))}catch(e){return String(i+1)}}
+function rcNum(n){return Math.round(n).toLocaleString(APP_LOC)}
+function rcBase(y,key,title){
+  var th=RC_TH[key],W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,th.g[0]);g.addColorStop(.55,th.g[1]);g.addColorStop(1,th.g[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=rcA(th,.05);x.beginPath();x.arc(W-60,260,360,0,7);x.fill();x.beginPath();x.arc(40,H-240,300,0,7);x.fill();
+  x.fillStyle=th.acc;x.font='700 40px '+RC_F;x.fillText('WAYPALS',90,140);
+  x.fillStyle=th.ink;x.font='600 112px '+RC_SF;x.fillText(rcFit(x,title,W-180),90,270);
+  x.fillStyle=th.acc;x.font='700 130px '+RC_SF;x.fillText(y==='all'?L('Gesamt','All time'):y,90,410);
+  return {c:c,x:x,W:W,H:H,th:th,top:480};
+}
+function rcDone(o,cb){
+  var x=o.x;x.textAlign='left';x.fillStyle=rcA(o.th,.55);x.font='600 32px '+RC_F;x.fillText('loliskos-hash.github.io/waypals-web',90,o.H-80);
+  var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
+  var im=new Image(),fin=function(){cb(o.c)};im.onload=function(){x.drawImage(im,o.W-330,o.H-215,240,175);fin()};im.onerror=fin;
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '));
+}
+function rcCells(o,cells,y0){
+  var x=o.x,th=o.th,n=cells.length,gap=24,w=(o.W-180-(n-1)*gap)/n;
+  cells.forEach(function(cl,i){var cx=90+i*(w+gap);x.fillStyle=rcA(th,.1);rcRR(x,cx,y0,w,190,30);x.fill();
+    x.textAlign='center';x.fillStyle=th.ink;var fs=84;x.font='700 '+fs+'px '+RC_F;while(fs>40&&x.measureText(String(cl[0])).width>w-30){fs-=6;x.font='700 '+fs+'px '+RC_F}
+    x.fillText(String(cl[0]),cx+w/2,y0+105);x.font='500 30px '+RC_F;x.fillStyle=rcA(th,.75);x.fillText(rcFit(x,cl[1],w-16),cx+w/2,y0+155);x.textAlign='left'});
+}
+function rcMap(y,cb){
+  var d=recapData(y),o=rcBase(y,'map',L('Wo ich war','Where I went')),x=o.x,th=o.th,W=o.W;
+  var px=60,py=o.top,pw=960,ph=800,pts=d.places.filter(function(p){return p.lat!=null&&p.lon!=null}),me=store.post.me,hm=me&&me.lat!=null&&me.lon!=null?me:null;
+  var bb=pts.concat(hm?[hm]:[]),mnA=90,mxA=-90,mnO=180,mxO=-180;
+  bb.forEach(function(p){mnA=Math.min(mnA,p.lat);mxA=Math.max(mxA,p.lat);mnO=Math.min(mnO,p.lon);mxO=Math.max(mxO,p.lon)});
+  if(!bb.length){mnA=-50;mxA=70;mnO=-170;mxO=180}
+  var cA=(mnA+mxA)/2,cO=(mnO+mxO)/2,k=Math.max(.35,Math.cos(cA*D2R)),sO=Math.max(36,(mxO-mnO)*1.45),sA=Math.max(24,(mxA-mnA)*1.45),asp=pw/ph;
+  if(sO*k/sA<asp)sO=sA*asp/k;else sA=sO*k/asp;
+  if(sO>360){sO=360;sA=sO*k/asp}
+  cA=sA<170?Math.max(-88+sA/2,Math.min(88-sA/2,cA)):12;cO=sO<360?Math.max(-180+sO/2,Math.min(180-sO/2,cO)):0;
+  var PX=function(lon){return px+(lon-(cO-sO/2))/sO*pw},PY=function(lat){return py+((cA+sA/2)-lat)/sA*ph};
+  x.save();rcRR(x,px,py,pw,ph,36);x.fillStyle='rgba(4,20,34,.5)';x.fill();x.clip();
+  var st={},home=myCountry();if(home)st[home]=1;d.countries.forEach(function(c){st[c.name]=c.home?1:c.isNew?3:2});
+  var fine=sO<140,vb=[cO-sO/2,cA-sA/2,cO+sO/2,cA+sA/2];
+  COUNTRIES.forEach(function(C){var rs=fine||!C.lo.length?C.fine:C.lo,s=st[C.name]||0,any=false;
+    x.beginPath();
+    rs.forEach(function(r){if(r.bb[2]<vb[0]||r.bb[0]>vb[2]||r.bb[3]<vb[1]||r.bb[1]>vb[3])return;any=true;var ll=r.ll,n=ll.length/2,i;for(i=0;i<n;i++){var X=PX(ll[2*i]),Y=PY(ll[2*i+1]);if(i)x.lineTo(X,Y);else x.moveTo(X,Y)}x.closePath()});
+    if(any){x.fillStyle=s===3?th.acc:s===2?'#5FD0C0':s===1?'rgba(255,255,255,.45)':'rgba(255,255,255,.13)';x.fill();x.strokeStyle='rgba(6,24,38,.6)';x.lineWidth=1.5;x.stroke()}});
+  if(hm){var hx=PX(hm.lon),hy=PY(hm.lat);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;x.setLineDash([10,10]);
+    pts.forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat),dx=qx-hx,dy=qy-hy,dl=Math.hypot(dx,dy);if(dl<30)return;x.beginPath();x.moveTo(hx,hy);x.quadraticCurveTo((hx+qx)/2+dy*.18,(hy+qy)/2-dx*.18-dl*.06,qx,qy);x.stroke()});
+    x.setLineDash([]);x.fillStyle='#16213E';x.beginPath();x.arc(hx,hy,13,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.stroke()}
+  pts.forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat);x.fillStyle='#fff';x.beginPath();x.arc(qx,qy,12,0,7);x.fill();x.fillStyle='#D9532F';x.beginPath();x.arc(qx,qy,7,0,7);x.fill()});
+  var used=[];x.font='700 30px '+RC_F;x.lineJoin='round';
+  pts.slice(0,8).forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat),t=rcFit(x,p.place,280),w=x.measureText(t).width,lx=qx+18,ly=qy+10;if(lx+w>px+pw-12)lx=qx-18-w;
+    var r=[lx-6,ly-32,lx+w+6,ly+10];if(r[1]<py+6||r[3]>py+ph-6||used.some(function(u){return !(r[2]<u[0]||r[0]>u[2]||r[3]<u[1]||r[1]>u[3])}))return;used.push(r);
+    x.strokeStyle='rgba(6,24,38,.85)';x.lineWidth=7;x.strokeText(t,lx,ly);x.fillStyle='#fff';x.fillText(t,lx,ly)});
+  x.restore();
+  var lx0=90,ly0=py+ph+50;x.font='500 30px '+RC_F;
+  [[th.acc,L('neues Land','new country')],['#5FD0C0',L('besucht','visited')],['rgba(255,255,255,.45)',L('Zuhause','home')]].forEach(function(l){x.fillStyle=l[0];x.beginPath();x.arc(lx0+12,ly0-10,12,0,7);x.fill();x.fillStyle=rcA(th,.85);x.fillText(l[1],lx0+34,ly0);lx0+=34+x.measureText(l[1]).width+44});
+  rcCells(o,[[d.countries.length,d.countries.length===1?L('Land','country'):L('Länder','countries')],[d.places.length,d.places.length===1?L('Ort','place'):L('Orte','places')],d.km>50?[rcNum(d.km),L('km gereist','km travelled')]:[d.days,L('Reisetage','travel days')]],py+ph+90);
+  x.fillStyle=rcA(th,.9);x.font='500 40px '+RC_F;
+  if(d.countries.length)rcWrap(x,d.countries.map(function(c){return cn(c.name)}).join(' · '),90,py+ph+350,900,52,2);
+  else{x.font='500 56px '+RC_HF;x.fillText(L('Noch nichts eingetragen','Nothing added yet'),90,py+ph+350)}
+  rcDone(o,cb);
+}
+function rcNumbers(y,cb){
+  var d=recapData(y),o=rcBase(y,'num',y==='all'?L('Meine Reisen','My travels'):L('Mein Reisejahr','My travel year')),x=o.x,th=o.th;
+  var cells=[[d.people.length,L('Menschen','people')],[d.countries.length,L('Länder','countries')],[d.newC.length,L('neue Länder','new countries')],[d.places.length,L('Orte','places')],[d.days,L('Reisetage','travel days')],[rcNum(d.km),L('km gereist','km travelled')]];
+  var cw=435,chh=235;
+  cells.forEach(function(cl,i){var cx=90+(i%2)*(cw+30),cy=o.top+Math.floor(i/2)*(chh+26);x.fillStyle=rcA(th,.12);rcRR(x,cx,cy,cw,chh,36);x.fill();
+    x.fillStyle=th.ink;var fs=124;x.font='700 '+fs+'px '+RC_SF;while(fs>60&&x.measureText(String(cl[0])).width>cw-70){fs-=8;x.font='700 '+fs+'px '+RC_SF}
+    x.fillText(String(cl[0]),cx+36,cy+118);x.font='600 38px '+RC_F;x.fillStyle=rcA(th,.82);x.fillText(cl[1],cx+36,cy+195)});
+  var ls=[],r=d.km/40075;
+  if(d.far&&d.far.km>200)ls.push(LT('Am weitesten weg: {0} ({1})','Furthest away: {0} ({1})',[d.far.place,tw(4,rcNum(d.far.km))]));
+  if(d.top)ls.push(LT('Die meisten Menschen in {0} ({1})','Most people met in {0} ({1})',[d.top.place,d.top.met]));
+  if(d.busy>=0)ls.push(LT('Am meisten los im {0}','Busiest month: {0}',[rcMon(d.busy,1)]));
+  if(r>=.05)ls.push(LT('{0}× um die Erde','{0}× around the Earth',[r.toLocaleString(APP_LOC,{maximumFractionDigits:2})]));
+  var ly=o.top+3*(chh+26)+70;
+  ls.forEach(function(s){var fs=58;x.font='500 58px '+RC_HF;while(fs>42&&x.measureText(s).width>840){fs-=4;x.font='500 '+fs+'px '+RC_HF}x.fillStyle=th.acc;x.fillText('✦',90,ly);x.fillStyle=rcA(th,.95);x.fillText(rcFit(x,s,840),150,ly);ly+=84});
+  rcDone(o,cb);
+}
+function rcLands(y,cb){
+  var d=recapData(y),o=rcBase(y,'lands',L('Mein Reisepass','My passport')),x=o.x,th=o.th,INK=['#A8452F','#2F5D8A','#3E7A4E','#7A4A8A','#B07A1E','#2F7D7A'];
+  var list=d.countries.slice(0,9),cols=list.length<=4?2:3,cw=900/cols,R=cols===2?150:118,rowH=cols===2?480:392;
+  list.forEach(function(c,i){var cx=90+cw*(i%cols)+cw/2,cy=o.top+40+Math.floor(i/cols)*rowH+R,h=hashStr(c.name),ink=INK[h%INK.length],rot=(((h>>3)%15)-7)*D2R;
+    x.save();x.translate(cx,cy);x.rotate(rot);x.strokeStyle=ink;x.fillStyle=ink;x.globalAlpha=.9;
+    x.lineWidth=7;x.beginPath();x.arc(0,0,R,0,7);x.stroke();x.lineWidth=2.5;x.setLineDash([8,8]);x.beginPath();x.arc(0,0,R-16,0,7);x.stroke();x.setLineDash([]);
+    x.textAlign='center';x.font='700 '+(cols===2?40:31)+'px '+RC_F;x.fillText(rcFit(x,cn(c.name).toUpperCase(),2*R-52),0,12);
+    x.font='700 '+(cols===2?26:21)+'px '+RC_F;x.fillText(c.home?L('ZUHAUSE','HOME'):c.isNew?L('★ NEU ★','★ NEW ★'):'✈',0,-R*.42);
+    var m=/^(\d{4})-(\d{2})/.exec(c.first||''),dt='';if(m){try{dt=new Intl.DateTimeFormat(APP_LOC,{month:'short',year:'numeric'}).format(new Date(+m[1],+m[2]-1,1))}catch(e){dt=m[0]}}
+    x.font='600 '+(cols===2?26:21)+'px '+RC_F;x.fillText(dt.toUpperCase(),0,R*.52);x.restore();
+    x.textAlign='center';x.fillStyle=rcA(th,.82);x.font='500 '+(cols===2?32:26)+'px '+RC_F;rcWrap(x,c.places.slice(0,4).join(', '),cx,cy+R+50,cw-34,cols===2?40:34,2);x.textAlign='left'});
+  x.fillStyle=th.ink;
+  if(!list.length){x.font='500 60px '+RC_HF;x.fillText(L('Noch keine Reise eingetragen','No trip added yet'),90,o.top+120)}
+  else if(list.length<=6){x.font='500 60px '+RC_HF;x.fillText(d.countries.length+' '+(d.countries.length===1?L('Land','country'):L('Länder','countries'))+' · '+d.places.length+' '+(d.places.length===1?L('Ort','place'):L('Orte','places'))+' · '+d.people.length+' '+(d.people.length===1?L('Mensch','person'):L('Menschen','people')),90,1640)}
+  if(d.countries.length>9){x.font='600 34px '+RC_F;x.fillStyle=rcA(th,.7);x.fillText('+'+(d.countries.length-9),90,1745)}
+  rcDone(o,cb);
+}
+function rcMonths(y,cb){
+  var d=recapData(y),o=rcBase(y,'months',y==='all'?L('Meine Reisemonate','My travel months'):L('Mein Jahr in Monaten','My year in months')),x=o.x,th=o.th,W=o.W,mx=1;d.months.forEach(function(m){if(m.n>mx)mx=m.n});
+  var y0=o.top+10,rh=96;
+  d.months.forEach(function(m,i){var cy=y0+i*rh,bw=m.n?Math.max(48,m.n/mx*300):0;
+    x.textAlign='left';x.fillStyle=rcA(th,m.n?.95:.45);x.font='600 36px '+RC_F;x.fillText(rcMon(i),90,cy+50);
+    if(m.n){x.fillStyle=i===d.busy?th.acc:'rgba(255,255,255,.78)';rcRR(x,210,cy+14,bw,48,24);x.fill();
+      x.fillStyle=th.ink;x.font='700 34px '+RC_F;var ns=String(m.n),nw=x.measureText(ns).width;x.fillText(ns,210+bw+16,cy+50);
+      x.fillStyle=rcA(th,.72);x.font='500 30px '+RC_F;x.fillText(rcFit(x,m.places.join(', '),W-70-(210+bw+34+nw)),210+bw+34+nw,cy+49)}
+    else{x.fillStyle=rcA(th,.25);x.beginPath();x.arc(222,cy+38,6,0,7);x.fill()}});
+  x.font='500 54px '+RC_HF;x.fillStyle=th.acc;
+  x.fillText(rcFit(x,d.busy>=0?LT('Am meisten los im {0}','Busiest month: {0}',[rcMon(d.busy,1)]):L('Noch nichts eingetragen','Nothing added yet'),640),90,1740);
+  rcDone(o,cb);
+}
+function recapCard(y,st,cb){(st==='people'?yearStoryCanvas:st==='num'?rcNumbers:st==='lands'?rcLands:st==='months'?rcMonths:rcMap)(y,cb)}
+function recapShare(y,st){recapCard(y,st,function(c){c.toBlob(function(b){if(!b){toast(L('Das Bild konnte nicht erstellt werden.','The image could not be created.'));return}shareBlob(b,'waypals-'+st+'-'+y+'.png')},'image/png')})}
+function recapHTML(y,st){
+  var d=recapData(y),yrs=recapYears(),nC=d.countries.length;
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button></div><h2 class="stitle">Reiserückblick</h2>');
   h+='<div class="chips">'+yrs.map(function(v){return '<button type="button" class="cb" data-year="'+v+'" aria-pressed="'+(y===v)+'">'+v+'</button>'}).join('')+'<button type="button" class="cb" data-year="all" aria-pressed="'+(y==='all')+_t('">Gesamt</button></div>');
-  h+='<div class="stiles"><div><b>'+people.length+_t('</b><span>Menschen</span></div><div><b>')+nc.length+_t('</b><span>neue Länder</span></div><div><b>')+Object.keys(places).length+_t('</b><span>Orte</span></div><div><b>')+days+_t('</b><span>Reisetage</span></div></div>');
-  var L=[];
-  if(people.length)L.push(_t('Du hast ')+people.length+(people.length===1?_t(' neuen Menschen'):_t(' neue Menschen'))+_t(' kennengelernt')+(top&&cnt[top]>1?_t(', die meisten davon in ')+top+' ('+cnt[top]+').':'.'));
-  if(nc.length)L.push(_t('Neue Länder: ')+nc.map(function(c){return cn(c.name)}).join(', ')+'.');
-  if(far&&far.km>200)L.push(_t('Am weitesten weg von zu Hause warst du in ')+far.place+' ('+tw(4,Math.round(far.km).toLocaleString(APP_LOC))+').');
-  if(ch.length)L.push(ch.length+(ch.length===1?' Challenge':' Challenges')+_t(' geschafft und dafür ')+xp+_t(' XP bekommen.'));
-  h+=L.length?'<ul class="recap">'+L.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>':_t('<p class="hint">In diesem Zeitraum ist noch nichts eingetragen.</p>');
-  h+='<div class="btnrow"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+LT('Jahresrückblick als Story','Year in review as a story',[])+'</button><button type="button" class="btn sm" data-act="share-recap">'+ic('copy')+_t('Als Bild teilen</button></div>');
+  h+='<div class="rcv" data-rcv><div class="rcv-w">'+L('Bild wird erstellt …','Creating image …')+'</div></div>';
+  h+='<div class="chips rcs">'+rcStyles().map(function(s){return '<button type="button" class="cb" data-rs="'+s[0]+'" aria-pressed="'+(st===s[0])+'">'+esc(s[1])+'</button>'}).join('')+'</div>';
+  h+='<div class="btnrow"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button></div>';
+  h+='<div class="stiles"><div><b>'+d.people.length+_t('</b><span>Menschen</span></div><div><b>')+nC+'</b><span>'+(nC===1?L('Land','country'):L('Länder','countries'))+'</span></div><div><b>'+d.newC.length+_t('</b><span>neue Länder</span></div><div><b>')+d.places.length+_t('</b><span>Orte</span></div><div><b>')+d.days+_t('</b><span>Reisetage</span></div>')+(d.km>50?'<div><b>'+rcNum(d.km)+'</b><span>'+L('km gereist','km travelled')+'</span></div>':'')+'</div>';
+  if(nC)h+='<section class="tell"><h3 class="who">'+L('Wo du warst','Where you went')+'</h3><ul class="rcl">'+d.countries.map(function(c){return '<li><b>'+esc(cn(c.name))+'</b>'+(c.isNew?'<i>'+L('neu','new')+'</i>':c.home?'<i class="rch">'+L('Zuhause','home')+'</i>':'')+'<span>'+esc(c.places.join(', '))+(c.met?' · '+c.met+' '+(c.met===1?L('Mensch','person'):L('Menschen','people')):'')+'</span></li>'}).join('')+'</ul></section>';
+  if(d.busy>=0){var mx=d.months[d.busy].n;h+='<section class="tell"><h3 class="who">'+(y==='all'?L('Deine Reisemonate','Your travel months'):L('Dein Jahr in Monaten','Your year in months'))+'</h3><div class="rcm">'+d.months.map(function(m,i){return '<div><i'+(m.n?' class="on" style="height:'+Math.max(12,Math.round(m.n/mx*100))+'%"':'')+'></i><span>'+esc(rcMon(i).slice(0,3))+'</span></div>'}).join('')+'</div></section>'}
+  var ls=[],n=d.people.length;
+  if(n)ls.push(_t('Du hast ')+n+(n===1?_t(' neuen Menschen'):_t(' neue Menschen'))+_t(' kennengelernt')+(d.top?_t(', die meisten davon in ')+d.top.place+' ('+d.top.met+').':'.'));
+  if(nC>1)ls.push(LT('Du warst in {0} Ländern, davon {1} neu.','You were in {0} countries, {1} of them new.',[nC,d.newC.length]));
+  if(d.far&&d.far.km>200)ls.push(_t('Am weitesten weg von zu Hause warst du in ')+d.far.place+' ('+tw(4,rcNum(d.far.km))+').');
+  if(d.busy>=0&&d.items.length>2)ls.push(LT('Am meisten los im {0}','Busiest month: {0}',[rcMon(d.busy,1)])+'.');
+  if(d.ch)ls.push(d.ch+(d.ch===1?' Challenge':' Challenges')+_t(' geschafft und dafür ')+d.xp+_t(' XP bekommen.'));
+  h+=ls.length?'<ul class="recap">'+ls.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>':_t('<p class="hint">In diesem Zeitraum ist noch nichts eingetragen.</p>');
   return h;
 }
 function openRecap(){
-  var y=String(new Date().getFullYear()),el=openSheet(recapHTML(y),'recap');
+  var y=String(new Date().getFullYear()),st='map',tok=0;try{st=localStorage.getItem('waypals-recap-style')||'map'}catch(e){}
+  if(!rcStyles().some(function(s){return s[0]===st}))st='map';
+  var el=openSheet(recapHTML(y,st),'recap');
+  var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my!==tok)return;var b=$('[data-rcv]',el);if(b){b.innerHTML='';b.appendChild(c)}})};
+  var redo=function(){$('.sheet-in',el).innerHTML=recapHTML(y,st);paint()};
   el.addEventListener('click',function(e){
-    
     if(e.target.closest('[data-act=close]')){closeSheet(el);return}
-    if(e.target.closest('[data-act=share-recap]')){shareRecap(y);return}
-    if(e.target.closest('[data-act=share-story]')){shareYearStory(y);return}
-    var b=e.target.closest('[data-year]');if(b){y=b.getAttribute('data-year');$('.sheet-in',el).innerHTML=recapHTML(y)}
+    if(e.target.closest('[data-act=share-story]')){recapShare(y,st);return}
+    var b=e.target.closest('[data-year]');if(b){y=b.getAttribute('data-year');redo();return}
+    b=e.target.closest('[data-rs]');if(b){st=b.getAttribute('data-rs');try{localStorage.setItem('waypals-recap-style',st)}catch(x){}redo()}
   });
+  paint();
 }
 function birthdayList(){
   var out=[];
@@ -6610,7 +6756,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=139;/* gleiche Nummer wie V in sw.js */
+var APP_VER=140;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -10315,7 +10461,7 @@ function yearPeople(y){
   var doves=0;try{if(circle.me)mailsList().forEach(function(m){if(m.from===circle.me&&m.sentAt&&inY(String(new Date(m.sentAt).getFullYear())))doves++})}catch(e){}
   return {nw:nw,mom:mom,best:best,meet:meet,doves:doves};
 }
-function shareYearStory(y){
+function yearStoryCanvas(y,cb){
   var s=recapStats(y),pp=yearPeople(y),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
   var F='"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif',SF='"Cormorant Garamond",Georgia,serif',HF='Caveat,"Segoe Print",cursive',GOLD='#E9C46A';
   var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#16213E');g.addColorStop(.55,'#123E4A');g.addColorStop(1,'#0B6E65');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -10344,34 +10490,12 @@ function shareYearStory(y){
   var tw=(W-180-3*24)/4;cells.forEach(function(cl,i){var cx=90+i*(tw+24),cy=by+20;x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.roundRect?x.roundRect(cx,cy,tw,190,30):x.rect(cx,cy,tw,190);x.fill();
     x.fillStyle='#fff';x.font='700 84px '+F;x.textAlign='center';x.fillText(String(cl[0]),cx+tw/2,cy+105);x.font='500 30px '+F;x.fillStyle='rgba(255,255,255,.75)';x.fillText(cl[1],cx+tw/2,cy+155);x.textAlign='left'});
   x.fillStyle='rgba(255,255,255,.55)';x.font='600 32px '+F;x.fillText('loliskos-hash.github.io/waypals-web',90,H-80);
-  var fin=function(){c.toBlob(function(b){if(!b){toast(L('Das Bild konnte nicht erstellt werden.','The image could not be created.'));return}shareBlob(b,'waypals-jahr-'+y+'.png')},'image/png')};
+  var fin=function(){cb(c)};
   var fig=function(){if(!(store.post.profile||{}).av){fin();return}stickerCanvas(function(sc){if(sc)x.drawImage(sc,W-400,40,360,360);fin()})};
   var dove=function(){var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
     var im=new Image();im.onload=function(){x.drawImage(im,W-330,H-215,240,175);fig()};im.onerror=fig;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '))};
   var k=todo.length;if(!k){dove();return}
   todo.forEach(function(t){var im=new Image();im.onload=function(){x.save();x.beginPath();x.arc(t.cx,t.cy,R,0,7);x.clip();var sc=Math.max(2*R/im.width,2*R/im.height);x.drawImage(im,t.cx-im.width*sc/2,t.cy-im.height*sc/2,im.width*sc,im.height*sc);x.restore();if(!--k)dove()};im.onerror=function(){if(!--k)dove()};im.src=t.src});
-}
-function shareRecap(y){
-  var s=recapStats(y),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0B6E65');g.addColorStop(1,'#1A9C8E');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(W-120,160,260,0,7);x.fill();x.beginPath();x.arc(80,H-100,200,0,7);x.fill();
-  var F='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillStyle='#FFD166';x.font='800 46px '+F;x.fillText('Waypals',80,120);
-  var SF='"Cormorant Garamond",Georgia,serif',nm=myCircleName()||(store.post.profile||{}).name||'';
-  x.fillStyle='#fff';x.font='700 96px '+SF;x.fillText(y==='all'?L('Mein Reisebuch','My travel book'):L('Mein Reisejahr','My travel year'),80,260);
-  if(nm){x.fillStyle='rgba(255,255,255,.85)';x.font='600 40px '+F;x.fillText(nm.length>22?nm.slice(0,21)+'…':nm,80,y==='all'?320:470)}
-  if(y!=='all'){x.fillStyle='#FFD166';x.font='800 150px '+F;x.fillText(y,80,410)}
-  var cells=[[s.people,L('Menschen','people')],[s.countries,L('neue Länder','new countries')],[s.places,L('Orte','places')],[s.days,L('Reisetage','travel days')]];
-  cells.forEach(function(cl,i){var cx=80+(i%2)*470,cy=500+Math.floor(i/2)*270;x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect?x.roundRect(cx,cy,440,230,36):x.rect(cx,cy,440,230);x.fill();
-    x.fillStyle='#fff';x.font='800 120px '+F;x.fillText(String(cl[0]),cx+36,cy+130);x.font='600 40px '+F;x.fillStyle='rgba(255,255,255,.85)';x.fillText(cl[1],cx+36,cy+192)});
-  var Lv=levelOf(xpMe().total);x.fillStyle='#fff';x.font='700 48px '+F;x.fillText(LT("Level {0} · {1}","Level {0} · {1}",[Lv.level,Lv.title]),80,1110);
-  x.fillStyle='rgba(255,255,255,.85)';x.font='500 38px '+F;
-  if(s.names.length){var line=s.names.map(function(n){return dexCN(n)}).join(', ');x.fillText(line.length>46?line.slice(0,45)+'…':line,80,1170)}
-  x.fillStyle='rgba(255,255,255,.6)';x.font='600 34px '+F;x.fillText('loliskos-hash.github.io/waypals-web',80,1270);
-  var done0=function(){c.toBlob(function(b){if(!b){toast(L('Das Bild konnte nicht erstellt werden.','The image could not be created.'));return}shareBlob(b,'waypals-rueckblick-'+y+'.png')},'image/png')};
-  var done=function(){if(!(store.post.profile||{}).av){done0();return}stickerCanvas(function(sc){if(sc)x.drawImage(sc,W-390,60,350,350);done0()})};
-  var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
-  var im=new Image();im.onload=function(){x.drawImage(im,690,1010,330,240);done()};im.onerror=done;
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '));
 }
 /* Heute-Karte */
 function todayItems(){
