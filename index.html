@@ -406,6 +406,7 @@ textarea.ruled:focus{box-shadow:none}
 .recap{display:grid;gap:8px;padding-left:1.1em;margin:0}
 .rcv{width:min(64%,250px);margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.22);aspect-ratio:9/16;background:#123E4A;display:grid}
 .rcv canvas{display:block;width:100%;height:auto}.rcv-w{place-self:center;color:#fff;font-size:.8rem;opacity:.7}.rcs{justify-content:center}
+.rck span{align-self:center;font-size:.8rem;color:var(--muted)}.rcb{flex-wrap:wrap;justify-content:center}
 .rcl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rcl li{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.rcl i{font-style:normal;font-size:.7rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:#E9C46A;color:#3a2c00}.rcl i.rch{background:var(--line);color:inherit}.rcl span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
 .rcm{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:96px}.rcm div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}.rcm i{display:block;width:100%;height:3px;border-radius:5px;background:var(--line)}.rcm i.on{background:#1A9C8E}.rcm span{font-size:.62rem;color:var(--muted)}
 .fig.small .lab{transform:translateX(-50%) scale(1.6);transform-origin:50% 0;margin-top:1px}
@@ -4665,7 +4666,7 @@ function Globe(opts){
     ptrs.delete(e.pointerId);
     if(wasTap){
       var t=down,fg=t&&t.closest&&t.closest('.fig'),dv=t&&t.closest&&t.closest('.dove');
-      if(fg)figTap(fg);
+      if(fg)figTap(fg,e);
       else if(dv){if(opts.onDove)opts.onDove(dv.getAttribute('data-dove'))}
       else if(opts.onTap){var ll=unproject(e.clientX,e.clientY);opts.onTap(ll?ll[0]:null,ll?ll[1]:null)}
     }else if(moved&&ptrs.size===0&&vel){if(performance.now()-lastMove>90)vel=null;else schedule()}
@@ -4673,10 +4674,22 @@ function Globe(opts){
   }
   host.addEventListener('pointerup',function(e){endPtr(e,false)});
   host.addEventListener('pointercancel',function(e){endPtr(e,true)});
-  function figTap(btn){
+  /* Orte, die so nah beieinander liegen, dass auch der stärkste Zoom sie nicht trennt: direkt öffnen statt nur heranzoomen */
+  function noSplit(g){
+    if(v.zoom>=MAXZ*0.9)return true;var A=vec(g.blat==null?g.lat:g.blat,g.blon==null?g.lon:g.blon),b0=g.base||g.key;
+    return groups.some(function(h){return (h.base||h.key)!==b0&&angBetween(A,vec(h.blat==null?h.lat:h.blat,h.blon==null?h.lon:h.blon))*base*MAXZ<30});
+  }
+  /* Im Haufen die Figur nehmen, die dem Finger am nächsten steht (die vordere verdeckt sonst die hintere) */
+  function nearFig(btn,ev){
+    if(!ev||!btn.dataset.cl||btn.dataset.cty)return btn;var r=host.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,best=btn,bd=1e9;
+    groups.forEach(function(g){var e=els[g.key];if(!e||e.hid||!e.el.dataset.cl)return;var d=Math.abs(e.cx-x)+0.5*Math.abs(e.cy-(e.small?18:28)-y);if(d<bd&&d<40){bd=d;best=e.el}});
+    return best;
+  }
+  function figTap(btn,ev){
+    btn=nearFig(btn,ev);
     var key=btn.getAttribute('data-key'),e=els[key];
     if(btn.dataset.cty&&e){goTo(e.lat,e.lon,Math.max(v.zoom*2.2,6371/(base*5)),reduce?0:800);return}
-    if(btn.dataset.cl){var g=groups.find(function(x){return x.key===key});if(g)goTo(g.lat,g.lon,Math.max(v.zoom*2.6,2.2),reduce?0:800);return}
+    if(btn.dataset.cl){var g=groups.find(function(x){return x.key===key});if(g&&!noSplit(g)){goTo(g.lat,g.lon,Math.max(v.zoom*2.6,2.2),reduce?0:800);return}}
     if(opts.onPin)opts.onPin(btn.getAttribute('data-base')||key);
   }
   function unproject(cx_,cy_){
@@ -5153,8 +5166,8 @@ function hashStr(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>
 function fmtStamp(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m[3]+'.'+m[2]+'.'+m[1]:''}
 function journeyItems(){
   var today=todayISO(),out=[];
-  allFriends().forEach(function(f){if(f.place)out.push({place:f.place,country:f.country,lat:f.lat,lon:f.lon,date:f.metDate||'',to:'',kind:'met',fid:f.id,ex:!!f.example})});
-  tripsAllOf('me').forEach(function(tr){if(tr.from<=today)out.push({place:tr.dest.name,lat:tr.dest.lat,lon:tr.dest.lon,date:tr.from,to:tr.to,kind:tr.kind==='work'?'work':'trip',ex:!!tr.example})});
+  allFriends().forEach(function(f){if(f.place)out.push({place:f.place,country:f.country,lat:f.lat,lon:f.lon,date:f.metDate||'',to:'',kind:'met',via:f.via||'',fid:f.id,ex:!!f.example})});
+  tripsAllOf('me').forEach(function(tr){if(tr.from<=today)out.push({place:tr.dest.name,lat:tr.dest.lat,lon:tr.dest.lon,date:tr.from,to:tr.to,via:tr.via||'',kind:tr.kind==='work'?'work':'trip',ex:!!tr.example})});
   out.forEach(function(it){it.c=it.country||countryOfPlace(it.place,it.lat,it.lon)});
   return out;
 }
@@ -5245,11 +5258,15 @@ function recapData(y){
   var days=0;tripsAllOf('me').forEach(function(tr){days+=tripDaysIn(tr,y)});
   var ch=postsAll().filter(function(p){return inY(p.date)}),xp=0;ch.forEach(function(p){xp+=p.xp||0});
   var busy=-1;months.forEach(function(m,j){if(m.n&&(busy<0||m.n>months[busy].n))busy=j});
-  return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
+  var pe={};people.forEach(function(f){pe[f.id]=f});
+  var stops=[];items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(q){var it=q.it,short=String(it.place||'').split(',')[0],k=NORM(short),s=stops[stops.length-1];
+    if(!s||s.k!==k){s={k:k,place:short,lat:it.lat,lon:it.lon,date:q.d,via:'',people:[]};stops.push(s)}
+    if(it.via&&!s.via)s.via=it.via;if(it.kind==='met'&&pe[it.fid])s.people.push(pe[it.fid])});
+  return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,stops:stops,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
 }
 var RC_F='"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif',RC_SF='"Cormorant Garamond",Georgia,serif',RC_HF='Caveat,"Segoe Print",cursive';
 var RC_TH={map:{g:['#16213E','#123E4A','#0B6E65'],ink:'#fff',acc:'#E9C46A'},num:{g:['#2B1B3D','#7A2E4D','#D9773F'],ink:'#fff',acc:'#FFD9A0'},lands:{g:['#F6EEDD','#EFE2C6','#E6D3AE'],ink:'#2B2A33',acc:'#A8452F'},months:{g:['#0F2A22','#17503C','#2F7D4F'],ink:'#fff',acc:'#F2D27A'}};
-function rcStyles(){return [['map',L('Karte','Map')],['people',L('Menschen','People')],['num',L('Zahlen','Numbers')],['lands',L('Länder','Countries')],['months',L('Monate','Months')]]}
+function rcStyles(){return [['map',L('Karte','Map')],['route',L('Route','Route')],['crew',L('Karte & Freunde','Map & friends')],['world',L('Weltkarte','World map')],['people',L('Menschen','People')],['num',L('Zahlen','Numbers')],['lands',L('Länder','Countries')],['months',L('Monate','Months')]]}
 function rcA(th,a){return th.ink==='#fff'?'rgba(255,255,255,'+a+')':'rgba(43,42,51,'+a+')'}
 function rcRR(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
 function rcFit(x,t,maxW){t=String(t);if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
@@ -5270,11 +5287,21 @@ function rcBase(y,key,title){
   x.fillStyle=th.acc;x.font='700 130px '+RC_SF;x.fillText(y==='all'?L('Gesamt','All time'):y,90,410);
   return {c:c,x:x,W:W,H:H,th:th,top:480};
 }
+var RC_MAPS={map:1,route:1,crew:1,world:1},RC_VIA={plane:'✈️',car:'🚗',train:'🚆',bus:'🚌',ship:'⛴️',bike:'🚲',foot:'🚶'};
+var RC_LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0B7F78"/><circle cx="256" cy="256" r="150" fill="#FFF8EE"/><path d="M106 256h300M256 106c-60 60-60 240 0 300M256 106c60 60 60 240 0 300" fill="none" stroke="#0B7F78" stroke-width="14" stroke-linecap="round" opacity=".35"/><path d="M256 150c-40 0-70 30-70 68 0 48 70 118 70 118s70-70 70-118c0-38-30-68-70-68z" fill="#FF6B5B"/><circle cx="256" cy="216" r="26" fill="#FFF8EE"/><circle cx="388" cy="140" r="26" fill="#FFD166"/></svg>';
+function rcViaOpts(){return [['',L('Automatisch','Automatic')],['plane',L('Flugzeug','Plane')],['car',L('Auto','Car')],['train',L('Zug','Train')],['bus',L('Bus','Bus')],['ship',L('Schiff','Ship')],['bike',L('Fahrrad','Bike')],['foot',L('Zu Fuß','On foot')]]}
+function rcViaSel(v){return '<label class="fl"><span>'+L('Angereist mit (optional)','Arrived by (optional)')+'</span><select name="via">'+rcViaOpts().map(function(o){return '<option value="'+o[0]+'"'+((v||'')===o[0]?' selected':'')+'>'+(RC_VIA[o[0]]?RC_VIA[o[0]]+' ':'')+esc(o[1])+'</option>'}).join('')+'</select></label>'}
+function rcMarkGet(){try{return localStorage.getItem('waypals-recap-mark')==='logo'?'logo':'dove'}catch(e){return 'dove'}}
+function rcMark(x,W,H,cb){
+  var im=new Image();im.onerror=cb;
+  if(rcMarkGet()==='logo'){im.onload=function(){x.save();rcRR(x,W-260,H-250,170,170,40);x.clip();x.drawImage(im,W-260,H-250,170,170);x.restore();cb()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(RC_LOGO);return}
+  var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
+  im.onload=function(){x.drawImage(im,W-330,H-215,240,175);cb()};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '));
+}
 function rcDone(o,cb){
   var x=o.x;x.textAlign='left';x.fillStyle=rcA(o.th,.55);x.font='600 32px '+RC_F;x.fillText('loliskos-hash.github.io/waypals-web',90,o.H-80);
-  var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
-  var im=new Image(),fin=function(){cb(o.c)};im.onload=function(){x.drawImage(im,o.W-330,o.H-215,240,175);fin()};im.onerror=fin;
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '));
+  rcMark(x,o.W,o.H,function(){cb(o.c)});
 }
 function rcCells(o,cells,y0){
   var x=o.x,th=o.th,n=cells.length,gap=24,w=(o.W-180-(n-1)*gap)/n;
@@ -5282,9 +5309,22 @@ function rcCells(o,cells,y0){
     x.textAlign='center';x.fillStyle=th.ink;var fs=84;x.font='700 '+fs+'px '+RC_F;while(fs>40&&x.measureText(String(cl[0])).width>w-30){fs-=6;x.font='700 '+fs+'px '+RC_F}
     x.fillText(String(cl[0]),cx+w/2,y0+105);x.font='500 30px '+RC_F;x.fillStyle=rcA(th,.75);x.fillText(rcFit(x,cl[1],w-16),cx+w/2,y0+155);x.textAlign='left'});
 }
-function rcMap(y,cb){
-  var d=recapData(y),o=rcBase(y,'map',L('Wo ich war','Where I went')),x=o.x,th=o.th,W=o.W;
-  var px=60,py=o.top,pw=960,ph=800,pts=d.places.filter(function(p){return p.lat!=null&&p.lon!=null}),me=store.post.me,hm=me&&me.lat!=null&&me.lon!=null?me:null;
+/* Figur für die Bildkarten: 3D wie in der App, sonst (Gerät kann/schafft es nicht) die gezeichnete Figur */
+var rcSlow=false;
+function rcFig(f,cb){
+  var done=false,flat=function(){if(done)return;done=true;
+    try{var v=figSVG2D({name:f.name,av:f.av},'rc'+hashStr(String(f.id||f.name)),{flat:1}),vb=/viewBox="([\d.\- ]+)"/.exec(v),b=vb?vb[1].split(' '):[0,0,60,90],k=375/+b[3],im=new Image();
+      if(v.indexOf('xmlns=')<0)v=v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');v=v.replace('<svg ','<svg width="'+Math.round(+b[2]*k)+'" height="375" ');
+      im.onload=function(){var c=document.createElement('canvas');c.width=300;c.height=375;var w=Math.min(300,+b[2]*k);c.getContext('2d').drawImage(im,(300-w)/2,0,w,375);cb(c)};im.onerror=function(){cb(null)};
+      im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)}catch(e){cb(null)}};
+  if(rcSlow||F3.fail){flat();return}
+  var tm=setTimeout(function(){rcSlow=true;flat()},9000);
+  try{figCanvas(f,300,375,function(c){clearTimeout(tm);rcSlow=false;if(done)return;if(!c){flat();return}done=true;cb(c)})}catch(e){clearTimeout(tm);flat()}
+}
+/* Karten-Szene: fester Hintergrund + frame(x,t) für Bild (t=Infinity) und Animation */
+function rcScene(y,st,cb){
+  var d=recapData(y),o=rcBase(y,'map',st==='route'?L('Meine Route','My route'):st==='crew'?L('Wen ich traf','Who I met'):st==='world'?L('Meine Weltkarte','My world map'):L('Wo ich war','Where I went')),x=o.x,th=o.th,W=o.W;
+  var px=60,py=o.top,pw=960,ph=st==='world'?520:st==='crew'?700:800,pts=d.places.filter(function(p){return p.lat!=null&&p.lon!=null}),me=store.post.me,hm=me&&me.lat!=null&&me.lon!=null?me:null;
   var bb=pts.concat(hm?[hm]:[]),mnA=90,mxA=-90,mnO=180,mxO=-180;
   bb.forEach(function(p){mnA=Math.min(mnA,p.lat);mxA=Math.max(mxA,p.lat);mnO=Math.min(mnO,p.lon);mxO=Math.max(mxO,p.lon)});
   if(!bb.length){mnA=-50;mxA=70;mnO=-170;mxO=180}
@@ -5292,30 +5332,69 @@ function rcMap(y,cb){
   if(sO*k/sA<asp)sO=sA*asp/k;else sA=sO*k/asp;
   if(sO>360){sO=360;sA=sO*k/asp}
   cA=sA<170?Math.max(-88+sA/2,Math.min(88-sA/2,cA)):12;cO=sO<360?Math.max(-180+sO/2,Math.min(180-sO/2,cO)):0;
+  if((st==='map'||st==='crew')&&pts.length){var hr=(cA+sA/2-Math.max.apply(null,pts.map(function(p){return p.lat})))/sA*ph;if(hr<150)cA+=(150-hr)/ph*sA}
+  if(st==='world'){cO=0;sO=360;sA=sO/asp;cA=12}
   var PX=function(lon){return px+(lon-(cO-sO/2))/sO*pw},PY=function(lat){return py+((cA+sA/2)-lat)/sA*ph};
   x.save();rcRR(x,px,py,pw,ph,36);x.fillStyle='rgba(4,20,34,.5)';x.fill();x.clip();
-  var st={},home=myCountry();if(home)st[home]=1;d.countries.forEach(function(c){st[c.name]=c.home?1:c.isNew?3:2});
+  var stc={},home=myCountry();if(home)stc[home]=1;d.countries.forEach(function(c){stc[c.name]=c.home?1:c.isNew?3:2});
   var fine=sO<140,vb=[cO-sO/2,cA-sA/2,cO+sO/2,cA+sA/2];
-  COUNTRIES.forEach(function(C){var rs=fine||!C.lo.length?C.fine:C.lo,s=st[C.name]||0,any=false;
+  COUNTRIES.forEach(function(C){var rs=fine||!C.lo.length?C.fine:C.lo,s=stc[C.name]||0,any=false;
     x.beginPath();
     rs.forEach(function(r){if(r.bb[2]<vb[0]||r.bb[0]>vb[2]||r.bb[3]<vb[1]||r.bb[1]>vb[3])return;any=true;var ll=r.ll,n=ll.length/2,i;for(i=0;i<n;i++){var X=PX(ll[2*i]),Y=PY(ll[2*i+1]);if(i)x.lineTo(X,Y);else x.moveTo(X,Y)}x.closePath()});
     if(any){x.fillStyle=s===3?th.acc:s===2?'#5FD0C0':s===1?'rgba(255,255,255,.45)':'rgba(255,255,255,.13)';x.fill();x.strokeStyle='rgba(6,24,38,.6)';x.lineWidth=1.5;x.stroke()}});
-  if(hm){var hx=PX(hm.lon),hy=PY(hm.lat);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;x.setLineDash([10,10]);
-    pts.forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat),dx=qx-hx,dy=qy-hy,dl=Math.hypot(dx,dy);if(dl<30)return;x.beginPath();x.moveTo(hx,hy);x.quadraticCurveTo((hx+qx)/2+dy*.18,(hy+qy)/2-dx*.18-dl*.06,qx,qy);x.stroke()});
-    x.setLineDash([]);x.fillStyle='#16213E';x.beginPath();x.arc(hx,hy,13,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.stroke()}
-  pts.forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat);x.fillStyle='#fff';x.beginPath();x.arc(qx,qy,12,0,7);x.fill();x.fillStyle='#D9532F';x.beginPath();x.arc(qx,qy,7,0,7);x.fill()});
-  var used=[];x.font='700 30px '+RC_F;x.lineJoin='round';
-  pts.slice(0,8).forEach(function(p){var qx=PX(p.lon),qy=PY(p.lat),t=rcFit(x,p.place,280),w=x.measureText(t).width,lx=qx+18,ly=qy+10;if(lx+w>px+pw-12)lx=qx-18-w;
-    var r=[lx-6,ly-32,lx+w+6,ly+10];if(r[1]<py+6||r[3]>py+ph-6||used.some(function(u){return !(r[2]<u[0]||r[0]>u[2]||r[3]<u[1]||r[1]>u[3])}))return;used.push(r);
-    x.strokeStyle='rgba(6,24,38,.85)';x.lineWidth=7;x.strokeText(t,lx,ly);x.fillStyle='#fff';x.fillText(t,lx,ly)});
   x.restore();
   var lx0=90,ly0=py+ph+50;x.font='500 30px '+RC_F;
   [[th.acc,L('neues Land','new country')],['#5FD0C0',L('besucht','visited')],['rgba(255,255,255,.45)',L('Zuhause','home')]].forEach(function(l){x.fillStyle=l[0];x.beginPath();x.arc(lx0+12,ly0-10,12,0,7);x.fill();x.fillStyle=rcA(th,.85);x.fillText(l[1],lx0+34,ly0);lx0+=34+x.measureText(l[1]).width+44});
-  rcCells(o,[[d.countries.length,d.countries.length===1?L('Land','country'):L('Länder','countries')],[d.places.length,d.places.length===1?L('Ort','place'):L('Orte','places')],d.km>50?[rcNum(d.km),L('km gereist','km travelled')]:[d.days,L('Reisetage','travel days')]],py+ph+90);
-  x.fillStyle=rcA(th,.9);x.font='500 40px '+RC_F;
-  if(d.countries.length)rcWrap(x,d.countries.map(function(c){return cn(c.name)}).join(' · '),90,py+ph+350,900,52,2);
-  else{x.font='500 56px '+RC_HF;x.fillText(L('Noch nichts eingetragen','Nothing added yet'),90,py+ph+350)}
-  rcDone(o,cb);
+  /* Etappen in zeitlicher Reihenfolge */
+  var legs=[],prev=null,tally={};
+  d.stops.forEach(function(s,i){var from=prev&&(new Date(s.date)-new Date(prev.date))/864e5<=14?prev:hm||prev,km=from?haversine({lat:from.lat,lon:from.lon},{lat:s.lat,lon:s.lon}):0,via=RC_VIA[s.via]?s.via:km>700?'plane':'car';
+    legs.push({s:s,from:from,km:km,via:via,n:i+1,qx:PX(s.lon),qy:PY(s.lat)});if(km>20)tally[via]=(tally[via]||0)+1;prev=s});
+  var used=[];x.font='700 30px '+RC_F;
+  legs.forEach(function(l){var t=rcFit(x,l.s.place,280),nm=l.s.people.map(function(f){return first(f.name)}).join(', '),t2=st==='route'&&nm?rcFit(x,'♥ '+nm,300):'',w=Math.max(x.measureText(t).width,t2?x.measureText(t2).width:0),lx=l.qx+22,ly=l.qy+10;if(lx+w>px+pw-12)lx=l.qx-22-w;
+    var r=[lx-6,ly-32,lx+w+6,ly+(t2?46:10)];if(lx<px+6||r[1]<py+6||r[3]>py+ph-6||used.some(function(u){return !(r[2]<u[0]||r[0]>u[2]||r[3]<u[1]||r[1]>u[3])}))return;used.push(r);l.lab={x:lx,y:ly,t:t,t2:t2}});
+  var n=legs.length,STEP=Math.min(1.6,Math.max(.5,22/(n||1))),DUR=STEP*.65,T0=.5;
+  legs.forEach(function(l,i){l.t0=T0+i*STEP});
+  var tl=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a]}).slice(0,3).map(function(v){return RC_VIA[v]+tally[v]}).join(' ');
+  var nC=d.countries.length,cC=[nC,nC===1?L('Land','country'):L('Länder','countries')],cP=[d.places.length,d.places.length===1?L('Ort','place'):L('Orte','places')],cK=d.km>50?[rcNum(d.km),L('km gereist','km travelled')]:[d.days,L('Reisetage','travel days')];
+  if(st==='route')rcCells(o,[[n,n===1?L('Station','stop'):L('Stationen','stops')],cK,[tl||'–',L('unterwegs mit','travelled by')]],py+ph+90);
+  else if(st!=='crew')rcCells(o,[cC,cP,cK],py+ph+90);
+  if(st==='map'||st==='route'){x.fillStyle=rcA(th,.9);x.font='500 40px '+RC_F;
+    if(nC)rcWrap(x,d.countries.map(function(c){return cn(c.name)}).join(' · '),90,py+ph+350,900,52,2);
+    else{x.font='500 56px '+RC_HF;x.fillText(L('Noch nichts eingetragen','Nothing added yet'),90,py+ph+350)}}
+  /* Gruppe der neuen Menschen (Figuren) */
+  var crew=(st==='crew'||st==='world')?d.people.slice().sort(function(a,b){return (a.metDate||'').localeCompare(b.metDate||'')}).slice(-7):[],figs=[],gy=st==='world'?py+ph+286:py+ph+90,FW=232,FH=290;
+  var sp=crew.length>1?Math.min(200,(900-FW)/(crew.length-1)):0,gx0=(W-((crew.length-1)*sp+FW))/2;
+  crew.forEach(function(f,i){var at=0;legs.forEach(function(l){if(l.s.people.indexOf(f)>=0)at=l.t0+DUR});figs.push({f:f,img:null,x:gx0+i*sp,y:gy+(i%2?0:18),at:at,i:i})});
+  if(st==='crew'&&!crew.length){x.fillStyle=rcA(th,.9);x.font='500 56px '+RC_HF;x.fillText(L('Noch niemand eingetragen','Nobody added yet'),90,gy+120)}
+  var tints=['#C8665A','#5A8FC8','#C9A23A','#6BA86F','#9A6BC8','#C8865A','#4FA3A0'];
+  function frame(c,t){
+    c.drawImage(o.c,0,0);c.save();rcRR(c,px,py,pw,ph,36);c.clip();c.lineJoin='round';c.lineCap='round';
+    legs.forEach(function(l){var p=(t-l.t0)/DUR;if(p<=0)return;if(p>1)p=1;
+      if(l.from){var ax=PX(l.from.lon),ay=PY(l.from.lat),dx=l.qx-ax,dy=l.qy-ay,dl=Math.hypot(dx,dy);
+        if(dl>30){var mx=(ax+l.qx)/2+dy*.18,my=(ay+l.qy)/2-dx*.18-dl*.06,i,N=28,pt=function(u){var v=1-u;return [v*v*ax+2*v*u*mx+u*u*l.qx,v*v*ay+2*v*u*my+u*u*l.qy]};
+          c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=st==='route'?5:3;c.setLineDash(st==='route'?[]:[10,10]);c.beginPath();c.moveTo(ax,ay);for(i=1;i<=N;i++){var q=pt(p*i/N);c.lineTo(q[0],q[1])}c.stroke();c.setLineDash([]);
+          if(p<1||st==='route'){var e=pt(p<1?p:.5);c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(e[0],e[1],p<1?34:26,0,7);c.fill();c.font=(p<1?44:32)+'px '+RC_F;c.textAlign='center';c.fillStyle='#000';c.fillText(RC_VIA[l.via],e[0],e[1]+(p<1?16:12));c.textAlign='left'}}}
+    });
+    if(hm){var hx=PX(hm.lon),hy=PY(hm.lat);c.fillStyle='#16213E';c.beginPath();c.arc(hx,hy,st==='world'?7:13,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=st==='world'?3:5;c.stroke()}
+    legs.forEach(function(l){var a=(t-l.t0-DUR)/.35;if(a<=0)return;if(a>1)a=1;var sc=1+.5*Math.sin(Math.PI*a)*(1-a)+0*a,R=(st==='route'?19:st==='world'?7:12)*(a<1?sc*a+.2:1);
+      c.fillStyle='#fff';c.beginPath();c.arc(l.qx,l.qy,R,0,7);c.fill();
+      if(st==='route'){c.fillStyle='#D9532F';c.beginPath();c.arc(l.qx,l.qy,R-4,0,7);c.fill();c.fillStyle='#fff';c.font='700 22px '+RC_F;c.textAlign='center';c.fillText(String(l.n),l.qx,l.qy+8);c.textAlign='left'}
+      else{c.fillStyle='#D9532F';c.beginPath();c.arc(l.qx,l.qy,R*.58,0,7);c.fill()}
+      if(l.lab&&st!=='world'){c.globalAlpha=a;c.font='700 30px '+RC_F;c.strokeStyle='rgba(6,24,38,.85)';c.lineWidth=7;c.strokeText(l.lab.t,l.lab.x,l.lab.y);c.fillStyle='#fff';c.fillText(l.lab.t,l.lab.x,l.lab.y);
+        if(l.lab.t2){c.font='600 26px '+RC_F;c.strokeText(l.lab.t2,l.lab.x,l.lab.y+34);c.fillStyle=th.acc;c.fillText(l.lab.t2,l.lab.x,l.lab.y+34)}c.globalAlpha=1}
+      if(st==='map'||st==='crew'){var pp=l.s.people.slice(0,4),fw=92,fh=115,gap=62,fx=l.qx-(pp.length-1)*gap/2,fs=a<1?a*(1+.25*Math.sin(Math.PI*a)):1;
+        pp.forEach(function(f,j){var im=img[f.id];c.save();c.translate(fx+j*gap,l.qy-12);c.scale(fs,fs);if(im)c.drawImage(im,-fw/2,-fh,fw,fh);else{c.fillStyle='#fff';c.beginPath();c.arc(0,-36,32,0,7);c.fill();c.fillStyle=tints[hashStr(f.id||f.name||'')%7];c.beginPath();c.arc(0,-36,28,0,7);c.fill();c.fillStyle='#fff';c.font='600 30px '+RC_SF;c.textAlign='center';c.fillText((first(f.name)||'?').charAt(0).toUpperCase(),0,-26);c.textAlign='left'}c.restore()})}});
+    c.restore();
+    figs.slice().sort(function(a,b){return (b.i%2)-(a.i%2)}).forEach(function(g){var a=(t-g.at)/.4;if(a<=0)return;if(a>1)a=1;var s=a<1?a*(1+.25*Math.sin(Math.PI*a)):1,cx=g.x+FW/2,by=g.y+FH;
+      c.save();c.translate(cx,by);c.scale(s,s);
+      if(img[g.f.id])c.drawImage(img[g.f.id],-FW/2,-FH,FW,FH);
+      else{c.fillStyle='#fff';c.beginPath();c.arc(0,-FH/2,84,0,7);c.fill();c.fillStyle=tints[g.i%7];c.beginPath();c.arc(0,-FH/2,76,0,7);c.fill();c.fillStyle='#fff';c.font='600 76px '+RC_SF;c.textAlign='center';c.fillText((first(g.f.name)||'?').charAt(0).toUpperCase(),0,-FH/2+26)}
+      c.restore();c.globalAlpha=a;c.textAlign='center';c.font='600 28px '+RC_F;c.fillStyle='#fff';c.fillText(rcFit(c,first(g.f.name)||'',Math.max(110,sp*2-16)),cx,gy+FH+52+(g.i%2?34:0));c.textAlign='left';c.globalAlpha=1});
+  }
+  var sc={d:d,T:T0+n*STEP+1.4,frame:frame,W:W,H:o.H},i=0,img={},todo=[];
+  if(st==='map'||st==='crew')legs.forEach(function(l){l.s.people.slice(0,4).forEach(function(f){if(todo.indexOf(f)<0)todo.push(f)})});
+  crew.forEach(function(f){if(todo.indexOf(f)<0)todo.push(f)});todo=todo.slice(0,16);
+  (function next(){if(i>=todo.length){rcDone(o,function(){cb(sc)});return}var f=todo[i++];rcFig(f,function(fc){img[f.id]=fc;next()})})();
 }
 function rcNumbers(y,cb){
   var d=recapData(y),o=rcBase(y,'num',y==='all'?L('Meine Reisen','My travels'):L('Mein Reisejahr','My travel year')),x=o.x,th=o.th;
@@ -5363,15 +5442,20 @@ function rcMonths(y,cb){
   x.fillText(rcFit(x,d.busy>=0?LT('Am meisten los im {0}','Busiest month: {0}',[rcMon(d.busy,1)]):L('Noch nichts eingetragen','Nothing added yet'),640),90,1740);
   rcDone(o,cb);
 }
-function recapCard(y,st,cb){(st==='people'?yearStoryCanvas:st==='num'?rcNumbers:st==='lands'?rcLands:st==='months'?rcMonths:rcMap)(y,cb)}
+function recapCard(y,st,cb){
+  if(RC_MAPS[st]){rcScene(y,st,function(sc){var c=document.createElement('canvas');c.width=sc.W;c.height=sc.H;sc.frame(c.getContext('2d'),Infinity);cb(c)});return}
+  (st==='people'?yearStoryCanvas:st==='num'?rcNumbers:st==='lands'?rcLands:rcMonths)(y,cb);
+}
 function recapShare(y,st){recapCard(y,st,function(c){c.toBlob(function(b){if(!b){toast(L('Das Bild konnte nicht erstellt werden.','The image could not be created.'));return}shareBlob(b,'waypals-'+st+'-'+y+'.png')},'image/png')})}
+function rcVidMime(){try{if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)return '';var m=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],i;for(i=0;i<m.length;i++)if(MediaRecorder.isTypeSupported(m[i]))return m[i]}catch(e){}return ''}
 function recapHTML(y,st){
   var d=recapData(y),yrs=recapYears(),nC=d.countries.length;
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button></div><h2 class="stitle">Reiserückblick</h2>');
   h+='<div class="chips">'+yrs.map(function(v){return '<button type="button" class="cb" data-year="'+v+'" aria-pressed="'+(y===v)+'">'+v+'</button>'}).join('')+'<button type="button" class="cb" data-year="all" aria-pressed="'+(y==='all')+_t('">Gesamt</button></div>');
   h+='<div class="rcv" data-rcv><div class="rcv-w">'+L('Bild wird erstellt …','Creating image …')+'</div></div>';
   h+='<div class="chips rcs">'+rcStyles().map(function(s){return '<button type="button" class="cb" data-rs="'+s[0]+'" aria-pressed="'+(st===s[0])+'">'+esc(s[1])+'</button>'}).join('')+'</div>';
-  h+='<div class="btnrow"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button></div>';
+  var mk=rcMarkGet();h+='<div class="chips rcs rck"><span>'+L('Zeichen unten:','Corner mark:')+'</span><button type="button" class="cb" data-rk="dove" aria-pressed="'+(mk==='dove')+'">'+L('Taube','Pigeon')+'</button><button type="button" class="cb" data-rk="logo" aria-pressed="'+(mk==='logo')+'">'+L('Waypals-Logo','Waypals logo')+'</button></div>';
+  h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button>'+(rcVidMime()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+'</div>';
   h+='<div class="stiles"><div><b>'+d.people.length+_t('</b><span>Menschen</span></div><div><b>')+nC+'</b><span>'+(nC===1?L('Land','country'):L('Länder','countries'))+'</span></div><div><b>'+d.newC.length+_t('</b><span>neue Länder</span></div><div><b>')+d.places.length+_t('</b><span>Orte</span></div><div><b>')+d.days+_t('</b><span>Reisetage</span></div>')+(d.km>50?'<div><b>'+rcNum(d.km)+'</b><span>'+L('km gereist','km travelled')+'</span></div>':'')+'</div>';
   if(nC)h+='<section class="tell"><h3 class="who">'+L('Wo du warst','Where you went')+'</h3><ul class="rcl">'+d.countries.map(function(c){return '<li><b>'+esc(cn(c.name))+'</b>'+(c.isNew?'<i>'+L('neu','new')+'</i>':c.home?'<i class="rch">'+L('Zuhause','home')+'</i>':'')+'<span>'+esc(c.places.join(', '))+(c.met?' · '+c.met+' '+(c.met===1?L('Mensch','person'):L('Menschen','people')):'')+'</span></li>'}).join('')+'</ul></section>';
   if(d.busy>=0){var mx=d.months[d.busy].n;h+='<section class="tell"><h3 class="who">'+(y==='all'?L('Deine Reisemonate','Your travel months'):L('Dein Jahr in Monaten','Your year in months'))+'</h3><div class="rcm">'+d.months.map(function(m,i){return '<div><i'+(m.n?' class="on" style="height:'+Math.max(12,Math.round(m.n/mx*100))+'%"':'')+'></i><span>'+esc(rcMon(i).slice(0,3))+'</span></div>'}).join('')+'</div></section>'}
@@ -5385,16 +5469,36 @@ function recapHTML(y,st){
   return h;
 }
 function openRecap(){
-  var y=String(new Date().getFullYear()),st='map',tok=0;try{st=localStorage.getItem('waypals-recap-style')||'map'}catch(e){}
+  var y=String(new Date().getFullYear()),st='map',tok=0,vid=null;try{st=localStorage.getItem('waypals-recap-style')||'map'}catch(e){}
   if(!rcStyles().some(function(s){return s[0]===st}))st='map';
   var el=openSheet(recapHTML(y,st),'recap');
-  var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my!==tok)return;var b=$('[data-rcv]',el);if(b){b.innerHTML='';b.appendChild(c)}})};
-  var redo=function(){$('.sheet-in',el).innerHTML=recapHTML(y,st);paint()};
+  var put=function(c){var b=$('[data-rcv]',el);if(b){b.innerHTML='';b.appendChild(c)}};
+  var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my===tok)put(c)})};
+  var redo=function(){vid=null;$('.sheet-in',el).innerHTML=recapHTML(y,st);paint()};
+  var play=function(rec){
+    var my=++tok,btn=$('[data-act=rc-rec]',el);vid=null;
+    rcScene(y,st,function(sc){if(my!==tok)return;
+      var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');x.scale(720/sc.W,1280/sc.H);sc.frame(x,0);put(c);
+      var mr=null,chunks=[],mime=rec?rcVidMime():'';
+      if(mime){try{mr=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:5e6});mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+        mr.onstop=function(){if(my!==tok||!chunks.length)return;var mp4=mime.indexOf('mp4')>=0;vid={b:new Blob(chunks,{type:mp4?'video/mp4':'video/webm'}),n:'waypals-reise-'+y+(mp4?'.mp4':'.webm')};if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=L('Video teilen','Share video');btn.classList.add('pri')}toast(L('Video ist fertig.','Video is ready.'))};
+        mr.start();if(btn){btn.disabled=true;btn.textContent=L('Video wird erstellt …','Creating video …')}}catch(e){mr=null}}
+      var t0=performance.now();
+      (function loop(){
+        if(my!==tok||!c.isConnected){if(mr&&mr.state!=='inactive'){mr.onstop=null;try{mr.stop()}catch(e){}}return}
+        var t=(performance.now()-t0)/1000;sc.frame(x,Math.min(t,sc.T));
+        if(t<sc.T+(mr?.5:0))requestAnimationFrame(loop);else if(mr&&mr.state!=='inactive')mr.stop();
+      })();
+    });
+  };
   el.addEventListener('click',function(e){
-    if(e.target.closest('[data-act=close]')){closeSheet(el);return}
+    if(e.target.closest('[data-act=close]')){tok++;closeSheet(el);return}
     if(e.target.closest('[data-act=share-story]')){recapShare(y,st);return}
+    if(e.target.closest('[data-act=rc-play]')){play(false);return}
+    if(e.target.closest('[data-act=rc-rec]')){if(vid)shareBlob(vid.b,vid.n);else play(true);return}
     var b=e.target.closest('[data-year]');if(b){y=b.getAttribute('data-year');redo();return}
-    b=e.target.closest('[data-rs]');if(b){st=b.getAttribute('data-rs');try{localStorage.setItem('waypals-recap-style',st)}catch(x){}redo()}
+    b=e.target.closest('[data-rs]');if(b){st=b.getAttribute('data-rs');try{localStorage.setItem('waypals-recap-style',st)}catch(x){}redo();return}
+    b=e.target.closest('[data-rk]');if(b){try{localStorage.setItem('waypals-recap-mark',b.getAttribute('data-rk'))}catch(x){}redo()}
   });
   paint();
 }
@@ -6756,7 +6860,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=140;/* gleiche Nummer wie V in sw.js */
+var APP_VER=141;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7416,7 +7520,7 @@ function openTripForm(who,trip){
   if(who&&who!=='me'){var ff=fr.find(function(x){return x.id===who});sel=_t('<p class="hint">Reise von <b>')+esc(ff?ff.name:'?')+'</b></p>'}
   else sel=_t('<label class="fl"><span>Wer reist?</span><select name="who"><option value="me">Ich</option>')+fr.map(function(f){return '<option value="'+esc(f.id)+'"'+(d.who===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></label>';
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Abbrechen</button><button type="button" class="btn pri" data-act="save">Speichern</button></div><h2 class="stitle">')+(trip?_t('Reise bearbeiten'):_t('Reise eintragen'))+'</h2>'+
-    '<form class="form" novalidate autocomplete="off">'+sel+'<div data-pp="dest"></div><div data-cp="with"></div>'+fld(L('Von','From'),'from',d.from,'type="date"')+fld(L('Bis','To'),'to',tripOpen(d)?todayISO():d.to,'type="date"')+'<label class="fl"><span>'+L('Art','Type')+'</span><select name="kind"><option value="trip"'+(d.kind==='work'?'':' selected')+'>'+L('Reise oder Urlaub','Trip or vacation')+'</option><option value="work"'+(d.kind==='work'?' selected':'')+'>'+L('Arbeiten oder Leben dort','Work or live there')+' (+'+XP_WORK+' XP)</option></select></label>'+'<label class="chk tchk" data-openrow'+(d.kind==='work'?'':' hidden')+'><input type="checkbox" name="open"'+(tripOpen(d)?' checked':'')+'> <span>'+L('Noch dort (ohne Enddatum)','Still there (no end date)')+'</span></label>'+'<label class="chk tchk"><input type="checkbox" name="vague"'+(d.vague?' checked':'')+'> <span>'+L('Datum noch unsicher (ungefähr)','Dates not sure yet (approximate)')+'</span></label>'+((d.who||'me')==='me'?'<label class="chk tchk"><input type="checkbox" name="tell"'+(trip?(d.tell?' checked':''):' checked')+'> <span>'+L('Meinen Freunden im Kreis Bescheid geben','Let my friends in the circle know')+'</span></label>':'')+fld(L('Notiz (optional)','Note (optional)'),'note',d.note,'placeholder="'+L('z. B. Surfurlaub, Besuch bei Familie','e.g. surf trip, visiting family')+'"')+'<p class="err" role="alert" hidden></p></form>'+
+    '<form class="form" novalidate autocomplete="off">'+sel+'<div data-pp="dest"></div><div data-cp="with"></div>'+fld(L('Von','From'),'from',d.from,'type="date"')+fld(L('Bis','To'),'to',tripOpen(d)?todayISO():d.to,'type="date"')+'<label class="fl"><span>'+L('Art','Type')+'</span><select name="kind"><option value="trip"'+(d.kind==='work'?'':' selected')+'>'+L('Reise oder Urlaub','Trip or vacation')+'</option><option value="work"'+(d.kind==='work'?' selected':'')+'>'+L('Arbeiten oder Leben dort','Work or live there')+' (+'+XP_WORK+' XP)</option></select></label>'+'<label class="chk tchk" data-openrow'+(d.kind==='work'?'':' hidden')+'><input type="checkbox" name="open"'+(tripOpen(d)?' checked':'')+'> <span>'+L('Noch dort (ohne Enddatum)','Still there (no end date)')+'</span></label>'+'<label class="chk tchk"><input type="checkbox" name="vague"'+(d.vague?' checked':'')+'> <span>'+L('Datum noch unsicher (ungefähr)','Dates not sure yet (approximate)')+'</span></label>'+((d.who||'me')==='me'?'<label class="chk tchk"><input type="checkbox" name="tell"'+(trip?(d.tell?' checked':''):' checked')+'> <span>'+L('Meinen Freunden im Kreis Bescheid geben','Let my friends in the circle know')+'</span></label>':'')+rcViaSel(d.via)+fld(L('Notiz (optional)','Note (optional)'),'note',d.note,'placeholder="'+L('z. B. Surfurlaub, Besuch bei Familie','e.g. surf trip, visiting family')+'"')+'<p class="err" role="alert" hidden></p></form>'+
     (trip?_t('<div class="dz"><button type="button" class="btn danger" data-act="del">Reise löschen</button></div>'):''),'fsheet');
   var pp=placePicker($('[data-pp=dest]',el),{label:_t('Wohin?'),text:d.dest?d.dest.name:'',lat:d.dest?d.dest.lat:null,lon:d.dest?d.dest.lon:null,tz:d.dest?d.dest.tz:'',placeholder:_t('Stadt oder Ort'),pinText:_t('Ziel gefunden'),noPinText:_t('Wähle einen Vorschlag oder markiere den Ort auf der Karte.')});
   var cp=companionPicker($('[data-cp=with]',el),d.with);
@@ -7444,6 +7548,7 @@ function openTripForm(who,trip){
       if(to<from){var x=from;from=to;to=x}
       var whoSel=$('[name=who]',el),w=whoSel?whoSel.value:(who||'me');
       var rec={id:trip?trip.id:uid(),who:w,dest:{name:s.text,lat:s.lat,lon:s.lon,tz:s.tz||''},from:from,to:to,kind:$('[name=kind]',el).value==='work'?'work':'trip',note:($('[name=note]',el).value||'').trim()};
+      var vv=$('[name=via]',el).value;if(vv)rec.via=vv;
       var wl=cp.get();if(wl.length)rec.with=wl;if(trip&&trip.src)rec.src=trip.src;if(trip&&trip.shared)rec.shared=trip.shared;if($('[name=vague]',el).checked)rec.vague=true;var tc=$('[name=tell]',el);if(tc&&tc.checked&&w==='me')rec.tell=true;
       store.post.trips=(store.post.trips||[]).filter(function(t){return t.id!==rec.id}).concat(rec);
       store.savePost();try{tsSend(rec)}catch(e){}closeSheet(el);toast(rec.tell&&circleOn()&&pubCfg().on?L('Reise gespeichert. Deine Freunde sehen sie jetzt.','Trip saved. Your friends can see it now.'):_t('Reise gespeichert'));try{circlePublish()}catch(e){}
@@ -9377,7 +9482,7 @@ function openForm(existing,draft){
     '<form class="form" novalidate autocomplete="off">'+
     _t('<section class="grp"><h3>Wer ist das?</h3><div class="photoblock"><div data-ph></div><div class="pcol"><label class="btn pri" for="photo-cam">')+ic('cam')+_t('Selfie aufnehmen</label><input id="photo-cam" type="file" accept="image/*" capture="user"><label class="btn sm" for="photo-in">Aus Galerie</label><input id="photo-in" type="file" accept="image/*"><button type="button" class="btn ghost sm" data-act="nophoto">Foto entfernen</button></div></div><details class="avdet"><summary>Figur gestalten</summary><div data-av></div></details>')+
     fld(_t('Name'),'name',d.name,'class="hand-input" required')+fld(_t('Spitzname'),'nick',d.nick,'')+'</section>'+
-    _t('<section class="grp"><h3>Kennengelernt</h3><div data-pp="met"></div>')+fld(_t('Datum'),'metDate',d.metDate,'type="date"')+
+    _t('<section class="grp"><h3>Kennengelernt</h3><div data-pp="met"></div>')+fld(_t('Datum'),'metDate',d.metDate,'type="date"')+rcViaSel(d.via)+
     area(_t('Meine Version der Story'),'story',d.story,_t('Wo, wie und warum habt ihr euch getroffen?'))+
     area(_t('Seine oder ihre Version'),'theirStory',d.theirStory,_t('Optional: wie hat die andere Person es erlebt?'))+'</section>'+
     _t('<section class="grp"><h3>Kontakt</h3>')+fld(_t('Instagram'),'insta',d.insta?('@'+d.insta):'','placeholder="@name" autocapitalize="none" autocorrect="off"')+
@@ -9423,7 +9528,7 @@ function openForm(existing,draft){
       {t:L('Wie heißt die Person?','What is their name?'),nodes:[F('name'),F('nick')],check:function(){var ok=!!$('[name=name]',el).value.trim();err.hidden=ok;if(!ok){err.textContent=_t('Bitte gib einen Namen ein.');$('[name=name]',el).focus()}return ok}},
       {t:L('Ein Foto von der Person?','A photo of them?'),sub:L('Ein Selfie oder ein Bild aus der Galerie.','A selfie or a picture from your gallery.'),nodes:[Q('.photoblock')],opt:1},
       {t:L('Gestalte die Figur','Design their figure'),nodes:[Q('.figown'),avd],opt:1},
-      {t:L('Wo und wann habt ihr euch kennengelernt?','Where and when did you meet?'),nodes:[Q('[data-pp=met]'),F('metDate')],opt:1},
+      {t:L('Wo und wann habt ihr euch kennengelernt?','Where and when did you meet?'),nodes:[Q('[data-pp=met]'),F('metDate'),F('via')],opt:1},
       {t:L('Wie war das?','How did it happen?'),nodes:[F('story'),F('theirStory')],opt:1},
       {t:L('Wo wohnt die Person?','Where do they live?'),sub:L('Damit sie auf deiner Freunde-Karte erscheint.','So they show up on your friends map.'),nodes:[Q('[data-pp=home]')],opt:1},
       {t:L('Wie erreichst du die Person?','How can you reach them?'),nodes:[F('insta'),F('phone'),F('email')],opt:1},
@@ -9470,7 +9575,7 @@ function openForm(existing,draft){
       else capsule=null;
       var f=Object.assign({},existing||draft||{},{
         id:existing?existing.id:uid(),name:name,nick:String(fd.get('nick')||'').trim(),photo:photo,av:d.figSync&&d.uid?d.av:avEd.get(),
-        place:met.text,lat:met.lat,lon:met.lon,country:met.country||'',metDate:String(fd.get('metDate')||''),
+        place:met.text,lat:met.lat,lon:met.lon,country:met.country||'',metDate:String(fd.get('metDate')||''),via:String(fd.get('via')||''),
         story:String(fd.get('story')||'').trim(),theirStory:String(fd.get('theirStory')||'').trim(),
         insta:cleanInsta(fd.get('insta')),phone:String(fd.get('phone')||'').trim(),email:String(fd.get('email')||'').trim().toLowerCase().slice(0,120),birthday:String(fd.get('birthday')||''),
         home:home.text,homeLat:home.lat,homeLon:home.lon,homeTz:home.tz||'',langs:String(fd.get('langs')||'').trim(),
@@ -10492,8 +10597,7 @@ function yearStoryCanvas(y,cb){
   x.fillStyle='rgba(255,255,255,.55)';x.font='600 32px '+F;x.fillText('loliskos-hash.github.io/waypals-web',90,H-80);
   var fin=function(){cb(c)};
   var fig=function(){if(!(store.post.profile||{}).av){fin();return}stickerCanvas(function(sc){if(sc)x.drawImage(sc,W-400,40,360,360);fin()})};
-  var dove=function(){var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
-    var im=new Image();im.onload=function(){x.drawImage(im,W-330,H-215,240,175);fig()};im.onerror=fig;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '))};
+  var dove=function(){rcMark(x,W,H,fig)};
   var k=todo.length;if(!k){dove();return}
   todo.forEach(function(t){var im=new Image();im.onload=function(){x.save();x.beginPath();x.arc(t.cx,t.cy,R,0,7);x.clip();var sc=Math.max(2*R/im.width,2*R/im.height);x.drawImage(im,t.cx-im.width*sc/2,t.cy-im.height*sc/2,im.width*sc,im.height*sc);x.restore();if(!--k)dove()};im.onerror=function(){if(!--k)dove()};im.src=t.src});
 }
