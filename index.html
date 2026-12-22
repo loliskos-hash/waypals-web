@@ -406,6 +406,7 @@ textarea.ruled:focus{box-shadow:none}
 .recap{display:grid;gap:8px;padding-left:1.1em;margin:0}
 .rcv{width:min(64%,250px);margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.22);aspect-ratio:9/16;background:#123E4A;display:grid}
 .rcv canvas{display:block;width:100%;height:auto}.rcv-w{place-self:center;color:#fff;font-size:.8rem;opacity:.7}.rcs{justify-content:center}
+.rce-map{border-radius:18px;overflow:hidden;background:#123E4A;aspect-ratio:6/5;margin:8px 0 10px}.rce-map canvas{display:block;width:100%;height:auto;cursor:pointer}.rce-p{max-height:150px;overflow:auto}.rce{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}.rce li:not(.hint){display:flex;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.rce li.on{border-color:var(--pen);box-shadow:0 0 0 1px var(--pen)}.rce button{border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:6px 4px 6px 12px}.rce button+button{padding:6px 14px 6px 8px;opacity:.6;font-size:1.2rem}
 .rck span{align-self:center;font-size:.8rem;color:var(--muted)}.rcb{flex-wrap:wrap;justify-content:center}
 .rcl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.rcl li{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}.rcl i{font-style:normal;font-size:.7rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:#E9C46A;color:#3a2c00}.rcl i.rch{background:var(--line);color:inherit}.rcl span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
 .rcm{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:96px}.rcm div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}.rcm i{display:block;width:100%;height:3px;border-radius:5px;background:var(--line)}.rcm i.on{background:#1A9C8E}.rcm span{font-size:.62rem;color:var(--muted)}
@@ -5168,7 +5169,7 @@ function fmtStamp(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m
 function journeyItems(){
   var today=todayISO(),out=[];
   allFriends().forEach(function(f){if(f.place)out.push({place:f.place,country:f.country,lat:f.lat,lon:f.lon,date:f.metDate||'',to:'',kind:'met',via:f.via||'',fid:f.id,ex:!!f.example})});
-  tripsAllOf('me').forEach(function(tr){if(tr.from<=today)out.push({place:tr.dest.name,lat:tr.dest.lat,lon:tr.dest.lon,date:tr.from,to:tr.to,via:tr.via||'',kind:tr.kind==='work'?'work':'trip',ex:!!tr.example})});
+  tripsAllOf('me').forEach(function(tr){if(tr.from<=today)out.push({place:tr.dest.name,lat:tr.dest.lat,lon:tr.dest.lon,date:tr.from,to:tr.to,via:tr.via||'',back:tr.back,kind:tr.kind==='work'?'work':'trip',ex:!!tr.example})});
   out.forEach(function(it){it.c=it.country||countryOfPlace(it.place,it.lat,it.lon)});
   return out;
 }
@@ -5237,21 +5238,21 @@ function recapYears(){
   return Object.keys(ys).sort().reverse();
 }
 /* ---------- Rückblick: Daten, Ansichten und Bildkarten zum Auswählen ---------- */
-function recapData(y){
+function recapData(y,draft){
   var inY=function(d){return y==='all'||String(d||'').slice(0,4)===y},home=myCountry(),me=store.post.me,all=journeyItems();
   var real=all.some(function(it){return !it.ex});if(real)all=all.filter(function(it){return !it.ex});
   var firstOf={};all.forEach(function(it){if(it.c&&it.date&&(!firstOf[it.c]||it.date<firstOf[it.c]))firstOf[it.c]=it.date});
   var items=all.filter(function(it){return inY(it.date)||inY(it.to)});
-  var cm={},pm={},months=[],i,km=0,seen={},far=null;for(i=0;i<12;i++)months.push({n:0,places:[]});
+  var cm={},pm={},months=[],i,km=0,far=null;for(i=0;i<12;i++)months.push({n:0,places:[]});
   items.forEach(function(it){
-    var short=String(it.place||'').split(',')[0],pk=NORM(short),p=pm[pk]||(pm[pk]={place:short,lat:it.lat,lon:it.lon,c:it.c,met:0});
+    var short=String(it.place||'').split(',')[0],pk=NORM(short),p=pm[pk]||(pm[pk]={k:pk,place:short,lat:it.lat,lon:it.lon,c:it.c,met:0});
     if(p.lat==null&&it.lat!=null){p.lat=it.lat;p.lon=it.lon}
     if(it.kind==='met')p.met++;
     if(it.c){var c=cm[it.c]||(cm[it.c]={name:it.c,places:[],met:0,first:'',home:it.c===home,isNew:it.c!==home&&!!firstOf[it.c]&&inY(firstOf[it.c])});
       if(c.places.indexOf(short)<0)c.places.push(short);if(it.kind==='met')c.met++;
       var dd=inY(it.date)?it.date:'';if(dd&&(!c.first||dd<c.first))c.first=dd}
     var m=inY(it.date)?+String(it.date).slice(5,7):0;if(m>=1&&m<=12){months[m-1].n++;if(months[m-1].places.indexOf(short)<0)months[m-1].places.push(short)}
-    if(me&&me.lat!=null&&it.lat!=null){var k=haversine(me,{lat:it.lat,lon:it.lon}),sk=pk+'|'+(it.date||'');if(!seen[sk]){seen[sk]=1;km+=2*k}if(!far||k>far.km)far={km:k,place:short}}
+    if(me&&me.lat!=null&&it.lat!=null){var k=haversine(me,{lat:it.lat,lon:it.lon});if(!far||k>far.km)far={km:k,place:short}}
   });
   var countries=Object.keys(cm).map(function(k){return cm[k]}).sort(function(a,b){return (a.home-b.home)||(a.first||'9999').localeCompare(b.first||'9999')||a.name.localeCompare(b.name,'de')});
   var places=Object.keys(pm).map(function(k){return pm[k]}).sort(function(a,b){return b.met-a.met});
@@ -5260,11 +5261,37 @@ function recapData(y){
   var ch=postsAll().filter(function(p){return inY(p.date)}),xp=0;ch.forEach(function(p){xp+=p.xp||0});
   var busy=-1;months.forEach(function(m,j){if(m.n&&(busy<0||m.n>months[busy].n))busy=j});
   var pe={};people.forEach(function(f){pe[f.id]=f});
-  var stops=[];items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(q){var it=q.it,short=String(it.place||'').split(',')[0],k=NORM(short),s=stops[stops.length-1];
-    if(!s||s.k!==k){s={k:k,place:short,lat:it.lat,lon:it.lon,date:q.d,via:'',people:[]};stops.push(s)}
-    if(it.via&&!s.via)s.via=it.via;if(it.kind==='met'&&pe[it.fid])s.people.push(pe[it.fid])});
-  return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,stops:stops,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
+  /* Route: nach jeder Reise geht es nach Hause, außer die nächste beginnt noch währenddessen oder „weitergereist“ ist angegeben */
+  var hm=me&&me.lat!=null&&me.lon!=null?me:null,td=todayISO(),path=[],end='',cont=null,trip=false,last='';
+  var isNear=function(p){return !!hm&&haversine(hm,p)<15},lst=function(){return path[path.length-1]};
+  var goHome=function(){var l=lst();if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:String(hm.name||'').split(',')[0],lat:hm.lat,lon:hm.lon,via:l?l.via:'',people:[]})};
+  var geo=items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,k:NORM(String(it.place||'').split(',')[0]),d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  geo.forEach(function(q){
+    var it=q.it,d=q.d,p=pm[q.k],near=isNear(p),l,gap=last&&d?(new Date(d)-new Date(last))/864e5:99;
+    if(!path.length||!(cont===false||(d&&(cont===true?d<end:d<=end))||(!trip&&gap<=1))){goHome();end='';cont=null;trip=false}
+    l=lst();if(near&&l&&l.home){path.pop();l=lst()}
+    if(!l||l.k!==q.k){l={k:q.k,near:near,place:p.place,lat:p.lat,lon:p.lon,via:'',people:[]};path.push(l)}
+    if(it.via&&!l.via)l.via=it.via;if(it.kind==='met'&&pe[it.fid])l.people.push(pe[it.fid]);
+    if(it.kind!=='met'){trip=true;var e=it.to||d;if(e>=end){end=e;cont=it.back===false?false:it.back===true?true:null}}else if(d>end)end=d;
+    last=d;
+  });
+  if(path.length&&cont!==false&&end<td)goHome();
+  /* Selbst festgelegte Route (Liste von Orten, '@' = Zuhause); später eingetragene Orte kommen hinten dazu */
+  var cr=draft?{p:draft,s:null}:rcRouteGet(y),custom=false,added=[],can=places.filter(function(p){return p.lat!=null&&p.lon!=null&&!isNear(p)});
+  if(cr){
+    var ks=cr.p.slice();if(cr.s)can.forEach(function(p){if(cr.s.indexOf(p.k)<0&&ks.indexOf(p.k)<0){added.push(p.place);if(hm)ks.push('@');ks.push(p.k);if(hm)ks.push('@')}});
+    var cp=[],ppl={},vias={};geo.forEach(function(q){var k=isNear(pm[q.k])?'@':q.k;if(q.it.via&&!vias[k])vias[k]=q.it.via;if(q.it.kind==='met'&&pe[q.it.fid])(ppl[k]=ppl[k]||[]).push(pe[q.it.fid])});
+    ks.forEach(function(k){var p=k==='@'?hm:can.find(function(c){return c.k===k}),l=cp[cp.length-1];if(!p||(l&&l.k===k))return;
+      cp.push({k:k,home:k==='@',place:k==='@'?String(hm.name||'').split(',')[0]:p.place,lat:p.lat,lon:p.lon,via:vias[k]||(k==='@'&&l?l.via:''),people:ppl[k]||[]});delete ppl[k]});
+    if(cp.some(function(p){return !p.home})||draft){path=cp;custom=true}
+  }
+  for(i=1;i<path.length;i++)km+=haversine(path[i-1],path[i]);
+  var undated=y==='all'?[]:all.filter(function(it){return !it.date&&it.place}).map(function(it){return String(it.place).split(',')[0]}).filter(function(p,i,a){return a.indexOf(p)===i&&!pm[NORM(p)]});
+  return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,path:path,custom:custom,added:added,undated:undated,can:can,hm:hm,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
 }
+/* Eigene Route je Jahr: liegt in post.plus, wird also mit dem Konto abgeglichen. p = Reihenfolge, s = Orte, die es beim Speichern schon gab */
+function rcRouteGet(y){var r=(plusState().route||{})[y];return r&&Array.isArray(r.p)&&r.p.length?{p:r.p,s:Array.isArray(r.s)?r.s:[]}:null}
+function rcRouteSet(y,p,s){var o=plusState(),r=Object.assign({},o.route||{});if(p)r[y]={p:p,s:s};else delete r[y];o.route=r;store.savePost()}
 var RC_F='"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif',RC_SF='"Cormorant Garamond",Georgia,serif',RC_HF='Caveat,"Segoe Print",cursive';
 var RC_TH={map:{g:['#16213E','#123E4A','#0B6E65'],ink:'#fff',acc:'#E9C46A'},num:{g:['#2B1B3D','#7A2E4D','#D9773F'],ink:'#fff',acc:'#FFD9A0'},lands:{g:['#F6EEDD','#EFE2C6','#E6D3AE'],ink:'#2B2A33',acc:'#A8452F'},months:{g:['#0F2A22','#17503C','#2F7D4F'],ink:'#fff',acc:'#F2D27A'}};
 function rcStyles(){return [['map',L('Karte','Map')],['route',L('Route','Route')],['crew',L('Karte & Freunde','Map & friends')],['world',L('Weltkarte','World map')],['people',L('Menschen','People')],['num',L('Zahlen','Numbers')],['lands',L('Länder','Countries')],['months',L('Monate','Months')]]}
@@ -5289,13 +5316,13 @@ function rcBase(y,key,title){
   return {c:c,x:x,W:W,H:H,th:th,top:480};
 }
 var RC_MAPS={map:1,route:1,crew:1,world:1},RC_VIA={plane:'✈️',car:'🚗',train:'🚆',bus:'🚌',ship:'⛴️',bike:'🚲',foot:'🚶'};
-var RC_LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0B7F78"/><circle cx="256" cy="256" r="150" fill="#FFF8EE"/><path d="M106 256h300M256 106c-60 60-60 240 0 300M256 106c60 60 60 240 0 300" fill="none" stroke="#0B7F78" stroke-width="14" stroke-linecap="round" opacity=".35"/><path d="M256 150c-40 0-70 30-70 68 0 48 70 118 70 118s70-70 70-118c0-38-30-68-70-68z" fill="#FF6B5B"/><circle cx="256" cy="216" r="26" fill="#FFF8EE"/><circle cx="388" cy="140" r="26" fill="#FFD166"/></svg>';
+var RC_LOGO='icons/icon-512.png';/* echtes App-Logo (Taube mit Brief), wie im App Store */
 function rcViaOpts(){return [['',L('Automatisch','Automatic')],['plane',L('Flugzeug','Plane')],['car',L('Auto','Car')],['train',L('Zug','Train')],['bus',L('Bus','Bus')],['ship',L('Schiff','Ship')],['bike',L('Fahrrad','Bike')],['foot',L('Zu Fuß','On foot')]]}
 function rcViaSel(v){return '<label class="fl"><span>'+L('Angereist mit (optional)','Arrived by (optional)')+'</span><select name="via">'+rcViaOpts().map(function(o){return '<option value="'+o[0]+'"'+((v||'')===o[0]?' selected':'')+'>'+(RC_VIA[o[0]]?RC_VIA[o[0]]+' ':'')+esc(o[1])+'</option>'}).join('')+'</select></label>'}
-function rcMarkGet(){try{return localStorage.getItem('waypals-recap-mark')==='logo'?'logo':'dove'}catch(e){return 'dove'}}
+function rcMarkGet(){try{return localStorage.getItem('waypals-recap-mark')==='dove'?'dove':'logo'}catch(e){return 'logo'}}
 function rcMark(x,W,H,cb){
   var im=new Image();im.onerror=cb;
-  if(rcMarkGet()==='logo'){im.onload=function(){x.save();rcRR(x,W-260,H-250,170,170,40);x.clip();x.drawImage(im,W-260,H-250,170,170);x.restore();cb()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(RC_LOGO);return}
+  if(rcMarkGet()==='logo'){im.onload=function(){x.save();rcRR(x,W-260,H-250,170,170,40);x.clip();x.drawImage(im,W-260,H-250,170,170);x.restore();cb()};im.src=RC_LOGO;return}
   var fv=favMine(),bird=fv?{skin:fv}:dexBirds().slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],svg=bird?skinSVG(bird.skin):doveSVG(3);
   im.onload=function(){x.drawImage(im,W-330,H-215,240,175);cb()};
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '));
@@ -5323,9 +5350,9 @@ function rcFig(f,cb){
   try{figCanvas(f,300,375,function(c){clearTimeout(tm);rcSlow=false;if(done)return;if(!c){flat();return}done=true;cb(c)})}catch(e){clearTimeout(tm);flat()}
 }
 /* Karten-Szene: fester Hintergrund + frame(x,t) für Bild (t=Infinity) und Animation */
-function rcScene(y,st,cb){
-  var d=recapData(y),o=rcBase(y,'map',st==='route'?L('Meine Route','My route'):st==='crew'?L('Wen ich traf','Who I met'):st==='world'?L('Meine Weltkarte','My world map'):L('Wo ich war','Where I went')),x=o.x,th=o.th,W=o.W;
-  var px=60,py=o.top,pw=960,ph=st==='world'?520:st==='crew'?700:800,pts=d.places.filter(function(p){return p.lat!=null&&p.lon!=null}),me=store.post.me,hm=me&&me.lat!=null&&me.lon!=null?me:null;
+function rcScene(y,st,cb,draft){
+  var d=recapData(y,draft),o=rcBase(y,'map',st==='route'?L('Meine Route','My route'):st==='crew'?L('Wen ich traf','Who I met'):st==='world'?L('Meine Weltkarte','My world map'):L('Wo ich war','Where I went')),x=o.x,th=o.th,W=o.W;
+  var px=60,py=o.top,pw=960,ph=st==='world'?520:st==='crew'?700:800,pts=d.places.filter(function(p){return p.lat!=null&&p.lon!=null}),hm=d.hm;
   var bb=pts.concat(hm?[hm]:[]),mnA=90,mxA=-90,mnO=180,mxO=-180;
   bb.forEach(function(p){mnA=Math.min(mnA,p.lat);mxA=Math.max(mxA,p.lat);mnO=Math.min(mnO,p.lon);mxO=Math.max(mxO,p.lon)});
   if(!bb.length){mnA=-50;mxA=70;mnO=-170;mxO=180}
@@ -5348,16 +5375,17 @@ function rcScene(y,st,cb){
   [[th.acc,L('neues Land','new country')],['#5FD0C0',L('besucht','visited')],['rgba(255,255,255,.45)',L('Zuhause','home')]].forEach(function(l){x.fillStyle=l[0];x.beginPath();x.arc(lx0+12,ly0-10,12,0,7);x.fill();x.fillStyle=rcA(th,.85);x.fillText(l[1],lx0+34,ly0);lx0+=34+x.measureText(l[1]).width+44});
   /* Etappen in zeitlicher Reihenfolge */
   var legs=[],prev=null,tally={};
-  d.stops.forEach(function(s,i){var from=prev&&(new Date(s.date)-new Date(prev.date))/864e5<=14?prev:hm||prev,km=from?haversine({lat:from.lat,lon:from.lon},{lat:s.lat,lon:s.lon}):0,via=RC_VIA[s.via]?s.via:km>700?'plane':'car';
-    legs.push({s:s,from:from,km:km,via:via,n:i+1,qx:PX(s.lon),qy:PY(s.lat)});if(km>20)tally[via]=(tally[via]||0)+1;prev=s});
+  var nS=0;d.path.forEach(function(s){var from=prev,km=from?haversine(from,s):0,via=RC_VIA[s.via]?s.via:km>700?'plane':'car';prev=s;
+    if(!from&&s.home&&!s.people.length)return;
+    legs.push({s:s,from:from,km:km,via:via,n:s.home?0:++nS,qx:PX(s.lon),qy:PY(s.lat)});if(km>20)tally[via]=(tally[via]||0)+1});
   var used=[];x.font='700 30px '+RC_F;
-  legs.forEach(function(l){var t=rcFit(x,l.s.place,280),nm=l.s.people.map(function(f){return first(f.name)}).join(', '),t2=st==='route'&&nm?rcFit(x,'♥ '+nm,300):'',w=Math.max(x.measureText(t).width,t2?x.measureText(t2).width:0),lx=l.qx+22,ly=l.qy+10;if(lx+w>px+pw-12)lx=l.qx-22-w;
+  legs.forEach(function(l){if(l.s.home)return;var t=rcFit(x,l.s.place,280),nm=l.s.people.map(function(f){return first(f.name)}).join(', '),t2=st==='route'&&nm?rcFit(x,'♥ '+nm,300):'',w=Math.max(x.measureText(t).width,t2?x.measureText(t2).width:0),lx=l.qx+22,ly=l.qy+10;if(lx+w>px+pw-12)lx=l.qx-22-w;
     var r=[lx-6,ly-32,lx+w+6,ly+(t2?46:10)];if(lx<px+6||r[1]<py+6||r[3]>py+ph-6||used.some(function(u){return !(r[2]<u[0]||r[0]>u[2]||r[3]<u[1]||r[1]>u[3])}))return;used.push(r);l.lab={x:lx,y:ly,t:t,t2:t2}});
-  var n=legs.length,STEP=Math.min(1.6,Math.max(.5,22/(n||1))),DUR=STEP*.65,T0=.5;
+  var n=legs.length,STEP=Math.min(1.6,Math.max(.4,22/(n||1))),DUR=STEP*.65,T0=.5;
   legs.forEach(function(l,i){l.t0=T0+i*STEP});
   var tl=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a]}).slice(0,3).map(function(v){return RC_VIA[v]+tally[v]}).join(' ');
   var nC=d.countries.length,cC=[nC,nC===1?L('Land','country'):L('Länder','countries')],cP=[d.places.length,d.places.length===1?L('Ort','place'):L('Orte','places')],cK=d.km>50?[rcNum(d.km),L('km gereist','km travelled')]:[d.days,L('Reisetage','travel days')];
-  if(st==='route')rcCells(o,[[n,n===1?L('Station','stop'):L('Stationen','stops')],cK,[tl||'–',L('unterwegs mit','travelled by')]],py+ph+90);
+  if(st==='route')rcCells(o,[[nS,nS===1?L('Station','stop'):L('Stationen','stops')],cK,[tl||'–',L('unterwegs mit','travelled by')]],py+ph+90);
   else if(st!=='crew')rcCells(o,[cC,cP,cK],py+ph+90);
   if(st==='map'||st==='route'){x.fillStyle=rcA(th,.9);x.font='500 40px '+RC_F;
     if(nC)rcWrap(x,d.countries.map(function(c){return cn(c.name)}).join(' · '),90,py+ph+350,900,52,2);
@@ -5374,12 +5402,12 @@ function rcScene(y,st,cb){
       if(l.from){var ax=PX(l.from.lon),ay=PY(l.from.lat),dx=l.qx-ax,dy=l.qy-ay,dl=Math.hypot(dx,dy);
         if(dl>30){var mx=(ax+l.qx)/2+dy*.18,my=(ay+l.qy)/2-dx*.18-dl*.06,i,N=28,pt=function(u){var v=1-u;return [v*v*ax+2*v*u*mx+u*u*l.qx,v*v*ay+2*v*u*my+u*u*l.qy]};
           c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=st==='route'?5:3;c.setLineDash(st==='route'?[]:[10,10]);c.beginPath();c.moveTo(ax,ay);for(i=1;i<=N;i++){var q=pt(p*i/N);c.lineTo(q[0],q[1])}c.stroke();c.setLineDash([]);
-          if(p<1||st==='route'){var e=pt(p<1?p:.5);c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(e[0],e[1],p<1?34:26,0,7);c.fill();c.font=(p<1?44:32)+'px '+RC_F;c.textAlign='center';c.fillStyle='#000';c.fillText(RC_VIA[l.via],e[0],e[1]+(p<1?16:12));c.textAlign='left'}}}
+          if(p<1||(st==='route'&&dl>(l.s.home?170:90))){var e=pt(p<1?p:.5);c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(e[0],e[1],p<1?34:26,0,7);c.fill();c.font=(p<1?44:32)+'px '+RC_F;c.textAlign='center';c.fillStyle='#000';c.fillText(RC_VIA[l.via],e[0],e[1]+(p<1?16:12));c.textAlign='left'}}}
     });
     if(hm){var hx=PX(hm.lon),hy=PY(hm.lat);c.fillStyle='#16213E';c.beginPath();c.arc(hx,hy,st==='world'?7:13,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=st==='world'?3:5;c.stroke()}
     legs.forEach(function(l){var a=(t-l.t0-DUR)/.35;if(a<=0)return;if(a>1)a=1;var sc=1+.5*Math.sin(Math.PI*a)*(1-a)+0*a,R=(st==='route'?19:st==='world'?7:12)*(a<1?sc*a+.2:1);
-      c.fillStyle='#fff';c.beginPath();c.arc(l.qx,l.qy,R,0,7);c.fill();
-      if(st==='route'){c.fillStyle='#D9532F';c.beginPath();c.arc(l.qx,l.qy,R-4,0,7);c.fill();c.fillStyle='#fff';c.font='700 22px '+RC_F;c.textAlign='center';c.fillText(String(l.n),l.qx,l.qy+8);c.textAlign='left'}
+      if(!l.s.home){c.fillStyle='#fff';c.beginPath();c.arc(l.qx,l.qy,R,0,7);c.fill();}
+      if(l.s.home){}else if(st==='route'){c.fillStyle='#D9532F';c.beginPath();c.arc(l.qx,l.qy,R-4,0,7);c.fill();c.fillStyle='#fff';c.font='700 22px '+RC_F;c.textAlign='center';c.fillText(String(l.n),l.qx,l.qy+8);c.textAlign='left'}
       else{c.fillStyle='#D9532F';c.beginPath();c.arc(l.qx,l.qy,R*.58,0,7);c.fill()}
       if(l.lab&&st!=='world'){c.globalAlpha=a;c.font='700 30px '+RC_F;c.strokeStyle='rgba(6,24,38,.85)';c.lineWidth=7;c.strokeText(l.lab.t,l.lab.x,l.lab.y);c.fillStyle='#fff';c.fillText(l.lab.t,l.lab.x,l.lab.y);
         if(l.lab.t2){c.font='600 26px '+RC_F;c.strokeText(l.lab.t2,l.lab.x,l.lab.y+34);c.fillStyle=th.acc;c.fillText(l.lab.t2,l.lab.x,l.lab.y+34)}c.globalAlpha=1}
@@ -5392,7 +5420,7 @@ function rcScene(y,st,cb){
       else{c.fillStyle='#fff';c.beginPath();c.arc(0,-FH/2,84,0,7);c.fill();c.fillStyle=tints[g.i%7];c.beginPath();c.arc(0,-FH/2,76,0,7);c.fill();c.fillStyle='#fff';c.font='600 76px '+RC_SF;c.textAlign='center';c.fillText((first(g.f.name)||'?').charAt(0).toUpperCase(),0,-FH/2+26)}
       c.restore();c.globalAlpha=a;c.textAlign='center';c.font='600 28px '+RC_F;c.fillStyle='#fff';c.fillText(rcFit(c,first(g.f.name)||'',Math.max(110,sp*2-16)),cx,gy+FH+52+(g.i%2?34:0));c.textAlign='left';c.globalAlpha=1});
   }
-  var sc={d:d,T:T0+n*STEP+1.4,frame:frame,W:W,H:o.H},i=0,img={},todo=[];
+  var sc={d:d,box:[px,py,pw,ph],pts:d.can.map(function(p){return {k:p.k,place:p.place,x:PX(p.lon),y:PY(p.lat)}}).concat(hm?[{k:'@',place:String(hm.name||'').split(',')[0],x:PX(hm.lon),y:PY(hm.lat)}]:[]),T:T0+n*STEP+1.4,frame:frame,W:W,H:o.H},i=0,img={},todo=[];
   if(st==='map'||st==='crew')legs.forEach(function(l){l.s.people.slice(0,4).forEach(function(f){if(todo.indexOf(f)<0)todo.push(f)})});
   crew.forEach(function(f){if(todo.indexOf(f)<0)todo.push(f)});todo=todo.slice(0,16);
   (function next(){if(i>=todo.length){rcDone(o,function(){cb(sc)});return}var f=todo[i++];rcFig(f,function(fc){img[f.id]=fc;next()})})();
@@ -5456,7 +5484,9 @@ function recapHTML(y,st){
   h+='<div class="rcv" data-rcv><div class="rcv-w">'+L('Bild wird erstellt …','Creating image …')+'</div></div>';
   h+='<div class="chips rcs">'+rcStyles().map(function(s){return '<button type="button" class="cb" data-rs="'+s[0]+'" aria-pressed="'+(st===s[0])+'">'+esc(s[1])+'</button>'}).join('')+'</div>';
   var mk=rcMarkGet();h+='<div class="chips rcs rck"><span>'+L('Zeichen unten:','Corner mark:')+'</span><button type="button" class="cb" data-rk="dove" aria-pressed="'+(mk==='dove')+'">'+L('Taube','Pigeon')+'</button><button type="button" class="cb" data-rk="logo" aria-pressed="'+(mk==='logo')+'">'+L('Waypals-Logo','Waypals logo')+'</button></div>';
-  h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button>'+(rcVidMime()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+'</div>';
+  h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button>'+(rcVidMime()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+(d.can.length?'<button type="button" class="btn sm" data-act="rc-edit">'+ic('map')+L('Route selbst antippen','Tap your own route')+'</button>':'')+'<button type="button" class="btn sm" data-act="rc-add">'+ic('plane')+L('Reise eintragen','Add a trip')+'</button></div>';
+  if(d.added.length&&RC_MAPS[st])h+='<p class="hint">'+LT('Neu dazugekommen und hinten an deine Route angehängt: {0}','Newly added and put at the end of your route: {0}',[esc(d.added.join(', '))])+'</p>';
+  if(d.undated.length)h+='<p class="hint">'+LT('Ohne Datum und deshalb nicht im Jahr dabei: {0}','No date, so not part of this year: {0}',[esc(d.undated.slice(0,8).join(', '))])+'</p>';
   h+='<div class="stiles"><div><b>'+d.people.length+_t('</b><span>Menschen</span></div><div><b>')+nC+'</b><span>'+(nC===1?L('Land','country'):L('Länder','countries'))+'</span></div><div><b>'+d.newC.length+_t('</b><span>neue Länder</span></div><div><b>')+d.places.length+_t('</b><span>Orte</span></div><div><b>')+d.days+_t('</b><span>Reisetage</span></div>')+(d.km>50?'<div><b>'+rcNum(d.km)+'</b><span>'+L('km gereist','km travelled')+'</span></div>':'')+'</div>';
   if(nC)h+='<section class="tell"><h3 class="who">'+L('Wo du warst','Where you went')+'</h3><ul class="rcl">'+d.countries.map(function(c){return '<li><b>'+esc(cn(c.name))+'</b>'+(c.isNew?'<i>'+L('neu','new')+'</i>':c.home?'<i class="rch">'+L('Zuhause','home')+'</i>':'')+'<span>'+esc(c.places.join(', '))+(c.met?' · '+c.met+' '+(c.met===1?L('Mensch','person'):L('Menschen','people')):'')+'</span></li>'}).join('')+'</ul></section>';
   if(d.busy>=0){var mx=d.months[d.busy].n;h+='<section class="tell"><h3 class="who">'+(y==='all'?L('Deine Reisemonate','Your travel months'):L('Dein Jahr in Monaten','Your year in months'))+'</h3><div class="rcm">'+d.months.map(function(m,i){return '<div><i'+(m.n?' class="on" style="height:'+Math.max(12,Math.round(m.n/mx*100))+'%"':'')+'></i><span>'+esc(rcMon(i).slice(0,3))+'</span></div>'}).join('')+'</div></section>'}
@@ -5469,13 +5499,55 @@ function recapHTML(y,st){
   h+=ls.length?'<ul class="recap">'+ls.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>':_t('<p class="hint">In diesem Zeitraum ist noch nichts eingetragen.</p>');
   return h;
 }
+/* Route selbst antippen: Orte auf der Karte (oder als Knopf) nacheinander wählen */
+function openRouteEdit(y){
+  var d0=recapData(y),seq=d0.path.map(function(p){return p.near?'@':p.k}).filter(function(k,i,a){return k!==a[i-1]}),sel=-1,tok=0,pts=[],box=[0,0,1,1];
+  var nm={};d0.can.forEach(function(p){nm[p.k]=p.place});if(d0.hm)nm['@']=String(d0.hm.name||L('Zuhause','home')).split(',')[0];
+  var lab=function(k){return (k==='@'?'🏠 ':'')+esc(nm[k])};
+  var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Abbrechen','Cancel')+'</button><button type="button" class="btn pri" data-act="save">'+L('Speichern','Save')+'</button></div><h2 class="stitle">'+L('Meine Route','My route')+' '+(y==='all'?'':y)+'</h2><p class="hint">'+L('Tippe die Orte in der Reihenfolge an, in der du gereist bist, auch dein Zuhause für den Rückflug. Um etwas dazwischen einzufügen, tippe unten erst auf die Station davor.','Tap the places in the order you travelled, including your home for the way back. To insert a stop, first tap the station before it in the list below.')+'</p><div class="rce-map" data-map></div><div class="chips rce-p">'+Object.keys(nm).sort(function(a,b){return a==='@'?-1:b==='@'?1:nm[a].localeCompare(nm[b])}).map(function(k){return '<button type="button" class="cb" data-add="'+esc(k)+'">'+lab(k)+'</button>'}).join('')+'</div><h3 class="who">'+L('Deine Reihenfolge','Your order')+'</h3><ol class="rce" data-seq></ol><div class="btnrow"><button type="button" class="btn sm" data-act="undo">'+L('Letzten Schritt entfernen','Remove last step')+'</button><button type="button" class="btn sm" data-act="clear">'+L('Neu anfangen','Start over')+'</button><button type="button" class="btn ghost sm" data-act="auto">'+L('Wieder automatisch','Back to automatic')+'</button></div>','recap');
+  function paint(){
+    if(sel>=seq.length)sel=-1;
+    $('[data-seq]',el).innerHTML=seq.length?seq.map(function(k,i){return '<li'+(i===sel?' class="on"':'')+'><button type="button" data-sel="'+i+'" aria-pressed="'+(i===sel)+'">'+(i+1)+'. '+lab(k)+'</button><button type="button" data-rm="'+i+'" aria-label="'+L('Entfernen','Remove')+'">×</button></li>'}).join(''):'<li class="hint">'+L('Noch leer. Tippe auf den ersten Ort.','Still empty. Tap the first place.')+'</li>';
+    var my=++tok;
+    rcScene(y,'route',function(sc){if(my!==tok)return;pts=sc.pts;box=sc.box;
+      var c=document.createElement('canvas');c.width=box[2];c.height=box[3];var x=c.getContext('2d');x.translate(-box[0],-box[1]);sc.frame(x,Infinity);
+      x.font='600 28px '+RC_F;x.lineJoin='round';var used=[];
+      pts.forEach(function(p){if(seq.indexOf(p.k)>=0&&p.k!=='@')return;
+        if(p.k!=='@'){x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,15,0,7);x.fill();x.fillStyle='#8A94A0';x.beginPath();x.arc(p.x,p.y,10,0,7);x.fill()}
+        var w=x.measureText(p.place).width,tx=p.x+22+w>box[0]+box[2]-8?p.x-22-w:p.x+22,r=[tx,p.y-20,tx+w,p.y+12];if(used.some(function(u){return !(r[2]<u[0]||r[0]>u[2]||r[3]<u[1]||r[1]>u[3])}))return;used.push(r);
+        x.strokeStyle='rgba(6,24,38,.85)';x.lineWidth=6;x.strokeText(p.place,tx,p.y+9);x.fillStyle='#fff';x.fillText(p.place,tx,p.y+9)});
+      var m=$('[data-map]',el);if(m){m.innerHTML='';m.appendChild(c)}
+    },seq);
+  }
+  function add(k){
+    var at=sel>=0?sel+1:seq.length;
+    if(seq[at-1]===k||seq[at]===k){toast(L('Dort bist du an dieser Stelle schon.','You are already there at this point.'));return}
+    seq.splice(at,0,k);if(sel>=0)sel=at;paint();
+  }
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('[data-add]');if(b){add(b.getAttribute('data-add'));return}
+    b=e.target.closest('[data-sel]');if(b){var i=+b.getAttribute('data-sel');sel=sel===i?-1:i;paint();return}
+    b=e.target.closest('[data-rm]');if(b){seq.splice(+b.getAttribute('data-rm'),1);seq=seq.filter(function(k,i,a){return k!==a[i-1]});sel=-1;paint();return}
+    b=e.target.closest('[data-map] canvas');if(b){var r=b.getBoundingClientRect(),f=box[2]/r.width,X=box[0]+(e.clientX-r.left)*f,Y=box[1]+(e.clientY-r.top)*f,best=null,bd=80;
+      pts.forEach(function(p){var q=Math.hypot(p.x-X,p.y-Y);if(q<bd){bd=q;best=p}});if(best)add(best.k);return}
+    b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
+    if(a==='close'){tok++;closeSheet(el)}
+    else if(a==='undo'){seq.pop();sel=-1;paint()}
+    else if(a==='clear'){seq=[];sel=-1;paint()}
+    else if(a==='auto'){tok++;closeSheet(el);rcRouteSet(y,null);toast(L('Route wird wieder automatisch erstellt.','Route is created automatically again.'))}
+    else if(a==='save'){if(!seq.some(function(k){return k!=='@'})){toast(L('Tippe mindestens einen Ort an.','Tap at least one place.'));return}
+      tok++;closeSheet(el);rcRouteSet(y,seq,d0.can.map(function(p){return p.k}));toast(L('Route gespeichert.','Route saved.'))}
+  });
+  paint();
+}
 function openRecap(){
   var y=String(new Date().getFullYear()),st='map',tok=0,vid=null;try{st=localStorage.getItem('waypals-recap-style')||'map'}catch(e){}
   if(!rcStyles().some(function(s){return s[0]===st}))st='map';
   var el=openSheet(recapHTML(y,st),'recap');
   var put=function(c){var b=$('[data-rcv]',el);if(b){b.innerHTML='';b.appendChild(c)}};
   var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my===tok)put(c)})};
-  var redo=function(){vid=null;$('.sheet-in',el).innerHTML=recapHTML(y,st);paint()};
+  var sig=function(){var d=recapData(y);return JSON.stringify([d.path.map(function(p){return [p.k,p.via,p.people.map(function(f){return [f.id,f.name,f.av]})]}),d.items.map(function(i){return [i.place,i.date,i.to]}),d.people.map(function(f){return [f.id,f.name,f.metDate]}),d.undated,d.ch,recapYears()])},cur=sig();
+  var redo=function(){vid=null;cur=sig();$('.sheet-in',el).innerHTML=recapHTML(y,st);paint()};
   var play=function(rec){
     var my=++tok,btn=$('[data-act=rc-rec]',el);vid=null;
     rcScene(y,st,function(sc){if(my!==tok)return;
@@ -5499,8 +5571,12 @@ function openRecap(){
     if(e.target.closest('[data-act=rc-rec]')){if(vid)shareBlob(vid.b,vid.n);else play(true);return}
     var b=e.target.closest('[data-year]');if(b){y=b.getAttribute('data-year');redo();return}
     b=e.target.closest('[data-rs]');if(b){st=b.getAttribute('data-rs');try{localStorage.setItem('waypals-recap-style',st)}catch(x){}redo();return}
+    if(e.target.closest('[data-act=rc-edit]')){if(!RC_MAPS[st]){st='route';redo()}openRouteEdit(y);return}
+    if(e.target.closest('[data-act=rc-add]')){openTripForm(null,null);return}
     b=e.target.closest('[data-rk]');if(b){try{localStorage.setItem('waypals-recap-mark',b.getAttribute('data-rk'))}catch(x){}redo()}
   });
+  /* Neue Orte, Reisen oder Menschen erscheinen sofort, auch wenn der Rückblick schon offen ist */
+  var fn=function(){if(document.contains(el)&&sig()!==cur)redo()};repaints.push(fn);el._onClose=function(){var i=repaints.indexOf(fn);if(i>=0)repaints.splice(i,1)};
   paint();
 }
 function birthdayList(){
@@ -6861,7 +6937,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=142;/* gleiche Nummer wie V in sw.js */
+var APP_VER=143;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7515,13 +7591,13 @@ function tsSheet(){
     if(tsOpen().length)paint();else closeSheet(el);
   });
 }
-function openTripForm(who,trip){
-  var d=Object.assign({who:who||'me',from:'',to:'',dest:null,note:''},trip||{});
+function openTripForm(who,trip,pre){
+  var d=Object.assign({who:who||'me',from:'',to:'',dest:null,note:''},pre||{},trip||{});
   var fr=store.friends,sel='';
   if(who&&who!=='me'){var ff=fr.find(function(x){return x.id===who});sel=_t('<p class="hint">Reise von <b>')+esc(ff?ff.name:'?')+'</b></p>'}
   else sel=_t('<label class="fl"><span>Wer reist?</span><select name="who"><option value="me">Ich</option>')+fr.map(function(f){return '<option value="'+esc(f.id)+'"'+(d.who===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></label>';
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Abbrechen</button><button type="button" class="btn pri" data-act="save">Speichern</button></div><h2 class="stitle">')+(trip?_t('Reise bearbeiten'):_t('Reise eintragen'))+'</h2>'+
-    '<form class="form" novalidate autocomplete="off">'+sel+'<div data-pp="dest"></div><div data-cp="with"></div>'+fld(L('Von','From'),'from',d.from,'type="date"')+fld(L('Bis','To'),'to',tripOpen(d)?todayISO():d.to,'type="date"')+'<label class="fl"><span>'+L('Art','Type')+'</span><select name="kind"><option value="trip"'+(d.kind==='work'?'':' selected')+'>'+L('Reise oder Urlaub','Trip or vacation')+'</option><option value="work"'+(d.kind==='work'?' selected':'')+'>'+L('Arbeiten oder Leben dort','Work or live there')+' (+'+XP_WORK+' XP)</option></select></label>'+'<label class="chk tchk" data-openrow'+(d.kind==='work'?'':' hidden')+'><input type="checkbox" name="open"'+(tripOpen(d)?' checked':'')+'> <span>'+L('Noch dort (ohne Enddatum)','Still there (no end date)')+'</span></label>'+'<label class="chk tchk"><input type="checkbox" name="vague"'+(d.vague?' checked':'')+'> <span>'+L('Datum noch unsicher (ungefähr)','Dates not sure yet (approximate)')+'</span></label>'+((d.who||'me')==='me'?'<label class="chk tchk"><input type="checkbox" name="tell"'+(trip?(d.tell?' checked':''):' checked')+'> <span>'+L('Meinen Freunden im Kreis Bescheid geben','Let my friends in the circle know')+'</span></label>':'')+rcViaSel(d.via)+fld(L('Notiz (optional)','Note (optional)'),'note',d.note,'placeholder="'+L('z. B. Surfurlaub, Besuch bei Familie','e.g. surf trip, visiting family')+'"')+'<p class="err" role="alert" hidden></p></form>'+
+    '<form class="form" novalidate autocomplete="off">'+sel+'<div data-pp="dest"></div><div data-cp="with"></div>'+fld(L('Von','From'),'from',d.from,'type="date"')+fld(L('Bis','To'),'to',tripOpen(d)?todayISO():d.to,'type="date"')+'<label class="fl"><span>'+L('Art','Type')+'</span><select name="kind"><option value="trip"'+(d.kind==='work'?'':' selected')+'>'+L('Reise oder Urlaub','Trip or vacation')+'</option><option value="work"'+(d.kind==='work'?' selected':'')+'>'+L('Arbeiten oder Leben dort','Work or live there')+' (+'+XP_WORK+' XP)</option></select></label>'+'<label class="chk tchk" data-openrow'+(d.kind==='work'?'':' hidden')+'><input type="checkbox" name="open"'+(tripOpen(d)?' checked':'')+'> <span>'+L('Noch dort (ohne Enddatum)','Still there (no end date)')+'</span></label>'+'<label class="chk tchk"><input type="checkbox" name="vague"'+(d.vague?' checked':'')+'> <span>'+L('Datum noch unsicher (ungefähr)','Dates not sure yet (approximate)')+'</span></label>'+((d.who||'me')==='me'?'<label class="chk tchk"><input type="checkbox" name="tell"'+(trip?(d.tell?' checked':''):' checked')+'> <span>'+L('Meinen Freunden im Kreis Bescheid geben','Let my friends in the circle know')+'</span></label>':'')+rcViaSel(d.via)+((d.who||'me')==='me'?'<label class="chk tchk"><input type="checkbox" name="back"'+(d.back===false?'':' checked')+'> <span>'+L('Danach zurück nach Hause (sonst: weitergereist zum nächsten Ziel)','Back home afterwards (otherwise: travelled on to the next place)')+'</span></label>':'')+fld(L('Notiz (optional)','Note (optional)'),'note',d.note,'placeholder="'+L('z. B. Surfurlaub, Besuch bei Familie','e.g. surf trip, visiting family')+'"')+'<p class="err" role="alert" hidden></p></form>'+
     (trip?_t('<div class="dz"><button type="button" class="btn danger" data-act="del">Reise löschen</button></div>'):''),'fsheet');
   var pp=placePicker($('[data-pp=dest]',el),{label:_t('Wohin?'),text:d.dest?d.dest.name:'',lat:d.dest?d.dest.lat:null,lon:d.dest?d.dest.lon:null,tz:d.dest?d.dest.tz:'',placeholder:_t('Stadt oder Ort'),pinText:_t('Ziel gefunden'),noPinText:_t('Wähle einen Vorschlag oder markiere den Ort auf der Karte.')});
   var cp=companionPicker($('[data-cp=with]',el),d.with);
@@ -7550,9 +7626,12 @@ function openTripForm(who,trip){
       var whoSel=$('[name=who]',el),w=whoSel?whoSel.value:(who||'me');
       var rec={id:trip?trip.id:uid(),who:w,dest:{name:s.text,lat:s.lat,lon:s.lon,tz:s.tz||''},from:from,to:to,kind:$('[name=kind]',el).value==='work'?'work':'trip',note:($('[name=note]',el).value||'').trim()};
       var vv=$('[name=via]',el).value;if(vv)rec.via=vv;
+      var bk=$('[name=back]',el),on=false;if(bk&&w==='me'){if(!bk.checked){rec.back=false;on=!trip||trip.back!==false}else if(trip&&(trip.back===true||trip.back===false))rec.back=true}
       var wl=cp.get();if(wl.length)rec.with=wl;if(trip&&trip.src)rec.src=trip.src;if(trip&&trip.shared)rec.shared=trip.shared;if($('[name=vague]',el).checked)rec.vague=true;var tc=$('[name=tell]',el);if(tc&&tc.checked&&w==='me')rec.tell=true;
       store.post.trips=(store.post.trips||[]).filter(function(t){return t.id!==rec.id}).concat(rec);
       store.savePost();try{tsSend(rec)}catch(e){}closeSheet(el);toast(rec.tell&&circleOn()&&pubCfg().on?L('Reise gespeichert. Deine Freunde sehen sie jetzt.','Trip saved. Your friends can see it now.'):_t('Reise gespeichert'));try{circlePublish()}catch(e){}
+      /* Weitergereist, aber das nächste Ziel fehlt noch: gleich danach fragen */
+      if(on&&!isOpen&&!tripsAllOf('me').some(function(t){return t.id!==rec.id&&!t.example&&t.from>=rec.from&&t.to>=rec.to})){openTripForm(null,null,{from:rec.to,to:rec.to});toast(L('Wohin ging es als Nächstes?','Where did you go next?'),5000)}
     }
   });
 }
