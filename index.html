@@ -262,6 +262,9 @@ textarea.ruled:focus{box-shadow:none}
 .chooser{width:min(560px,100%);background:var(--sheet);border:1.5px solid var(--line);border-radius:28px 28px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:20px;background:var(--paper);align-items:center}
 .opt .ic{width:30px;height:30px;color:var(--pen)}
+.optpri{background:var(--pen);border-color:var(--pen);color:var(--on-pen)}.optpri .ic,.optpri span{color:inherit!important}.optor{margin:4px 2px 0}.chooser{max-height:94vh;max-height:94dvh;overflow-y:auto}.chooser [data-pane=fr]{display:grid;gap:8px}.chooser [data-pane=fr][hidden]{display:none}.chooser [data-pane=fr] .opt{padding:9px 14px}.chooser [data-pane=fr] .opt span{font-size:.84rem;line-height:1.35}.dxd .xpb{justify-self:start}
+.pgpick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}.pgp{flex:0 0 96px;display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--sheet);color:inherit;text-align:center}.pgp b{font-size:13px;line-height:1.2;max-width:100%;overflow-wrap:break-word}.pgp small{color:var(--muted);font-size:12px}.pgp[aria-pressed="true"]{border-color:var(--pen);box-shadow:0 0 0 2px var(--pen)}.pgp:disabled{opacity:.5}
+.dxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:8px 0}.dxt{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:8px 4px;border:2px solid var(--rc,var(--line));border-radius:14px;background:var(--sheet);color:inherit;text-align:center}.dxt:not(.on):not(.can){border:2px dashed var(--line)}.dxt .pgico{width:52px;height:65px}.dxt .fest{width:66px;height:72px}.dxt .pgico.lockd{filter:brightness(0);opacity:.18}.dxt b{font-size:12px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:manual}.dxt small{font-size:11.5px;color:var(--muted);line-height:1.2}.dxt.can{border-color:var(--pen);box-shadow:0 0 0 2px var(--pen-soft)}.dxt .go{background:var(--pen);color:var(--on-pen);border-radius:99px;padding:3px 9px;font-weight:700}.dxt.sel{box-shadow:0 0 0 3px var(--pen)}.dxt .hrt{position:absolute;left:6px;top:3px;font-style:normal;color:var(--accent,#b0413e)}.dxv{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 8px}.dxv .cb{padding:7px 4px;border-radius:16px;line-height:1.2;min-width:0;overflow-wrap:break-word}.dxv .cb small{display:block;opacity:.75;font-size:.8rem}.dxv .cb .dt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pin);margin-left:5px}.dxv .cb[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.birdl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dxd .birdl small{flex:1 1 100px}
 .opt b{display:block;font-size:1.05rem}
 .opt span{color:var(--muted);font-size:.9rem}
 .form{display:grid;gap:26px}
@@ -366,13 +369,12 @@ textarea.ruled:focus{box-shadow:none}
 .chk{display:flex;flex-wrap:wrap;gap:8px 16px}.chk label{display:flex;align-items:center;gap:8px;min-height:40px}
 .avtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.avdet .avprev{margin-top:8px}
 .dove.gold svg{filter:drop-shadow(0 0 5px rgba(255,214,90,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.tab.dot{position:relative}.tab.dot::after{content:'';position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--pin);box-shadow:0 0 0 2px var(--paper)}.phbt{display:flex;gap:4px;align-items:center;flex:none}.people .phead .h2{white-space:nowrap}.frbox{margin:4px 0 14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--sheet)}.frbox .who{margin:0 0 6px}.frrow{display:flex;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}.frrow+.frrow{border-top:1px solid var(--line)}.frrow .av{width:44px;height:44px;flex:none}.frtx{flex:1 1 150px;min-width:0;display:grid}.frtx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frtx small{color:var(--muted)}.frbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.frmore{margin:0 0 12px;color:var(--muted);font-size:14px}.frmore summary{cursor:pointer;padding:4px 0}.mecard{margin:0 0 12px}.mecard .unprev{margin:4px 0 0}.mefig{background:none;border:0;padding:0;display:grid;justify-items:center;gap:2px;color:var(--pen);font-size:12px}.avsl{display:flex;align-items:center;gap:8px;width:100%}.avsl input{flex:1;accent-color:var(--pen)}.avsl small{color:var(--muted);font-size:12px}.avflip{perspective:360px;border:0!important;background:none!important;overflow:visible;display:block;position:relative}.avflip>i{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:avflip 10s ease-in-out infinite;animation-delay:var(--fd,0s)}.avflip .avf,.avflip .avb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.avflip .avb{transform:rotateY(180deg)}.avflip .av{width:100%;height:100%}.pflip{display:block;width:100%;aspect-ratio:1;perspective:500px}.pflip>i{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:avflip 10s ease-in-out infinite}.pflip .pf,.pflip .pb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#E7ECF8;display:grid;place-items:center;overflow:hidden}.pflip .pb{transform:rotateY(180deg)}.pflip img{width:100%;height:100%;object-fit:cover}.pfig{display:grid;place-items:center;background:#E7ECF8;width:100%;aspect-ratio:1;overflow:hidden}.pfig svg,.pfig .p3{max-height:96%}@keyframes avflip{0%,42%{transform:rotateY(0)}50%,92%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}@media (prefers-reduced-motion:reduce){.avflip>i{animation:none}.avflip .avb{display:none}.pflip>i{animation:none}.pflip .pb{display:none}}.mephoto{width:72px;height:72px;display:grid;place-items:center;object-fit:cover;border-radius:50%}.mename{background:none;border:0;padding:0;text-align:left;display:grid;color:inherit;min-width:0}.mename small{color:var(--muted)}.banner.soft{display:flex;gap:8px;align-items:flex-start}
+.tab.dot{position:relative}.tab.dot::after{content:'';position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--pin);box-shadow:0 0 0 2px var(--paper)}.phbt{display:flex;gap:4px;align-items:center;flex:none}.people .phead .h2{white-space:nowrap}.frbox{margin:4px 0 14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--sheet)}.frbox .who{margin:0 0 6px}.frrow{display:flex;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}.frrow+.frrow{border-top:1px solid var(--line)}.frrow .av{width:44px;height:44px;flex:none}.frtx{flex:1 1 150px;min-width:0;display:grid}.frtx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frtx small{color:var(--muted)}.frbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.frmore{margin:0 0 12px;color:var(--muted);font-size:14px}.frmore summary{cursor:pointer;padding:4px 0}.mecard{margin:0 0 12px}.mecard .unprev{margin:4px 0 0}.mefig{background:none;border:0;padding:0;display:grid;justify-items:center;gap:2px;color:var(--pen);font-size:12px}.avsl{display:flex;align-items:center;gap:8px;width:100%}.avsl input{flex:1;accent-color:var(--pen)}.avsl small{color:var(--muted);font-size:12px}.avflip{perspective:360px;border:0!important;background:none!important;overflow:visible;display:block;position:relative}.avflip>i{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:avflip 10s ease-in-out infinite;animation-delay:var(--fd,0s)}.avflip .avf,.avflip .avb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.avflip .avb{transform:rotateY(180deg)}.avflip .av{width:100%;height:100%}.pflip{display:block;width:100%;aspect-ratio:1;perspective:500px}.pflip>i{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:avflip 10s ease-in-out infinite}.pflip .pf,.pflip .pb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#E7ECF8;display:grid;place-items:center;overflow:hidden}.pflip .pb{transform:rotateY(180deg)}.pflip img{width:100%;height:100%;object-fit:cover}.pfig{display:grid;place-items:center;background:#E7ECF8;width:100%;aspect-ratio:1;overflow:hidden}.pfig svg,.pfig .p3{max-height:96%}@keyframes avflip{0%,42%{transform:rotateY(0)}50%,92%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}@media (prefers-reduced-motion:reduce){.avflip>i{animation:none}.avflip .avb{display:none}.pflip>i{animation:none}.pflip .pb{display:none}}.mephoto{width:72px;height:72px;display:grid;place-items:center;object-fit:cover;border-radius:50%}.mecard .mename{flex:1}.mename{background:none;border:0;padding:0;text-align:left;display:grid;color:inherit;min-width:0}.mename small{color:var(--muted)}.banner.soft{display:flex;gap:8px;align-items:flex-start}
 .sugg .osm{font-size:11px;color:var(--muted);padding:4px 12px;text-align:right}
 .lkcmp{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}.lkcmp figure{margin:0;text-align:center}.lkcmp .avprev .p3{width:96px;height:120px}.lkcmp figcaption{font:600 12px var(--f-ui);color:var(--muted,#777)}.lkar{font-size:22px;color:var(--muted,#999)}
 .rprow{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:2px;margin-top:6px}.rpt{color:var(--muted)!important;font-size:12px}.rplist{display:grid;gap:6px;margin:4px 0 12px}.rpopt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--sheet);cursor:pointer}.rpopt input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pen)}.rpopt:has(input:checked){border-color:var(--pen)}
 .unin{display:flex;align-items:center;gap:4px;border-bottom:1.5px solid var(--line)}.unin:focus-within{border-color:var(--pen)}.unin i{font-style:normal;color:var(--muted);font-size:18px}.unin input{flex:1;min-width:0;border:0!important;box-shadow:none!important}.unst{min-height:1.3em;margin:4px 0 0;font-size:14px;color:var(--muted)}.unst.ok{color:var(--ok)}.unst.bad{color:var(--danger)}.unbig{font-family:var(--f-serif);font-size:34px;font-weight:600;text-align:center;margin:6px 0 2px;word-break:break-all}.unlink{margin:0;font-size:12px;color:var(--muted);word-break:break-all;text-align:center}.unprev{display:flex;align-items:center;gap:14px;margin:8px 0 14px}.unprev .av{width:72px;height:72px;flex:none}
-.avfav{position:relative;display:inline-flex;align-items:flex-end;padding-right:36px}
-.avfav .favdv{position:absolute;right:-10px;bottom:-6px;width:56px;height:70px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.favbox{margin-left:auto;flex:none;width:92px;display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:center}.favbox small{color:var(--muted);font-size:12px;line-height:1.2;max-width:100%;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.favpic{position:relative;display:block}.favpic .pgico{width:72px;height:90px}.favpic .pgico.lockd{filter:brightness(0);opacity:.2}.favpic>i{position:absolute;right:-6px;bottom:2px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--sheet);border:1.5px solid var(--line);color:var(--pen)}.favpic>i .ic{width:13px;height:13px}.unprev .unname{min-width:0;overflow-wrap:anywhere}
 .favon{color:var(--accent,#b0413e);font-weight:600}.unname{font-family:var(--f-serif);font-size:26px;font-weight:600}
 .sharebox{display:grid;gap:12px;justify-items:center;margin:8px 0}.qrbox{padding:10px;border-radius:18px;background:#fff;border:1.5px solid var(--line);box-shadow:var(--shadow)}.qrsvg{display:block;width:min(260px,70vw);height:auto}
 .codebox{width:100%;min-width:0;box-sizing:border-box;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);word-break:break-all;resize:vertical}
@@ -506,7 +508,6 @@ html,body{transition:background-color .35s ease,color .35s ease}
 .bookcard{background:var(--sheet);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;min-width:0}
 .drawfig{margin:0;display:grid;gap:6px}.drawsvg{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
 .drawfig figcaption{text-align:center;font-size:1.1rem}
-.loftcard{display:flex;gap:12px;align-items:center}.loftcard>div{min-width:0;display:grid;gap:3px}
 .p3{display:block;width:100%;height:100%;position:relative}.p3 svg{display:block;width:100%;height:100%}.p3s{display:block;width:100%;height:100%;background-size:800% 100%;background-repeat:no-repeat;animation:p3a .9s steps(8) infinite;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}.p3s.fly{animation-duration:.5s}@keyframes p3a{to{background-position:114.2857% 0}}@keyframes p3a12{to{background-position:109.0909% 0}}.dxs .p3s{animation:none}.dove .p3{width:100%;height:100%}.dove .p3s{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.dove.gold .p3s{filter:drop-shadow(0 0 5px rgba(255,214,90,.95))}.dove.rest .p3s{animation-play-state:paused}.pgico.gold .p3s{filter:drop-shadow(0 0 5px rgba(255,214,90,.9))}.p3lv{display:block;line-height:0}.p3live-c{display:block;margin:0 auto;filter:drop-shadow(0 0 10px var(--rc,transparent))}.dxd .p3box{flex:none;display:block;width:100px;min-height:100px}.dxd .p3box .pgico{width:80px;height:100px}.dexbig .p3box{display:block}.dexcard .p3live-c{max-width:100%}
 .pgico{display:inline-block;width:44px;height:55px;flex:none}.pgico svg{display:block;width:100%;height:100%;overflow:visible}
 .pgico.gold svg{filter:drop-shadow(0 0 5px rgba(255,214,90,.95))}
@@ -6408,16 +6409,38 @@ function frPreviewBtns(d){
 function meAvatarHTML(pr,nm){
   return avatar({name:nm,photo:pr.photo||'',av:pr.av||null});
 }
-function favMine(){var pr=store.post.profile||{},s=pr.fav;return s&&dexState().dex[s]?s:''}
-function favWrap(av,skin,nm){
-  if(!skin||!DEX_BY[skinParse(skin).c])return av;
-  return '<span class="avfav">'+av+'<span class="favdv" title="'+esc(L('Lieblingstaube','Favourite pigeon')+(nm?': '+nm:''))+'">'+dexIcon(skin,'pgico')+'</span></span>';
+/* Ausgesuchte Lieblingstaube; ohne Auswahl die seltenste aus der Sammlung */
+function favSet(){var pr=store.post.profile||{},s=pr.fav;return s&&dexState().dex[s]?s:''}
+function favMine(){
+  var s=favSet();if(s)return s;var d=dexState().dex,b='';
+  Object.keys(d).forEach(function(k){if(!DEX_BY[skinParse(k).c])return;var a=skinParse(k).i,c=b?skinParse(b).i:-1;if(a>c||(a===c&&((d[k].at||0)<(d[b].at||0)||((d[k].at||0)===(d[b].at||0)&&k<b))))b=k});
+  return b;
+}
+function favChoose(id){
+  var pr=store.post.profile=store.post.profile||{};pr.fav=id;store.savePost();try{circlePublish()}catch(x){}
+  toast(LT('{0} ist jetzt deine Lieblingstaube.','{0} is now your favourite pigeon.',[skinTitle(id)]));try{renderMain()}catch(x){}
+}
+/* Taube oben rechts im Profil: mine = antippen zum Auswählen */
+function favBox(skin,nm,mine){
+  if(!skin||!DEX_BY[skinParse(skin).c]){if(!mine)return '';skin=''}
+  var lab=L('Lieblingstaube','Favourite pigeon'),inn='<span class="favpic">'+(skin?dexIcon(skin,'pgico'):dexIcon('Deutschland|0','pgico',true))+(mine?'<i aria-hidden="true">'+ic('pen')+'</i>':'')+'</span><small>'+esc(skin&&nm?nm:lab)+'</small>';
+  return mine?'<button type="button" class="favbox" data-act="favpick" aria-label="'+esc(lab+(nm&&skin?': '+nm:'')+'. '+L('Antippen zum Auswählen','Tap to choose'))+'">'+inn+'</button>':'<span class="favbox" title="'+esc(lab)+'">'+inn+'</span>';
+}
+function openFavPick(){
+  var el=openSheet('','favp');
+  function paint(){
+    var d=dexState().dex,cur=favMine(),ks=Object.keys(d).filter(function(k){return DEX_BY[skinParse(k).c]}).sort(function(a,b){return skinParse(b).i-skinParse(a).i||skinTitle(a).localeCompare(skinTitle(b))});
+    $('.sheet-in',el).innerHTML='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Lieblingstaube','Favourite pigeon')+'</h2><p class="hint">'+L('Tippe auf eine Taube. Sie steht dann oben in deinem Profil, auch bei deinen Freunden, wenn du dein Profil mit ihnen teilst.','Tap a pigeon. It then sits at the top of your profile, and your friends see it too if you share your profile with them.')+'</p>'+
+      (ks.length?'<div class="dxgrid">'+ks.map(function(k){return dxTile(k,skinTitle(k),dexIcon(k,'pgico'),{on:1,col:skinRar(k).col,sel:k===cur,attr:'data-favp'})}).join('')+'</div>':'<p class="hint">'+L('Du hast noch keine Tauben. Trag ein Land ein, in dem du warst, dann kommt die erste.','You have no pigeons yet. Add a country you have been to and the first one arrives.')+'</p>');
+  }
+  paint();
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-favp]');if(b){favChoose(b.getAttribute('data-favp'));closeSheet(el);return}if(e.target.closest('[data-act=close]'))closeSheet(el)});
 }
 function meCardHTML(){
   var pr=store.post.profile||{},Lv=levelOf(xpMe().total),n=unMine(),nm=pr.name||myCircleName()||L('Dein Name','Your name');
   return '<section class="mecard"><p class="who">'+L('So sehen dich deine Freunde','How your friends see you')+'</p><div class="unprev">'+
-    '<button type="button" class="mefig" data-act="profile" aria-label="'+esc(L('Figur bearbeiten','Edit figure'))+'">'+favWrap(meAvatarHTML(pr,nm),favMine(),skinTitle(favMine()))+(pr.av?'':'<small>'+L('Figur erstellen','Create figure')+'</small>')+'</button>'+
-    '<button type="button" class="mename" data-act="uname"><b class="unname">'+esc(nm)+'</b><small>'+(n?'@'+esc(n):L('Benutzernamen wählen','Choose a username'))+' · Level '+Lv.level+(Lv.title?': '+esc(Lv.title):'')+'</small></button></div></section>';
+    '<button type="button" class="mefig" data-act="profile" aria-label="'+esc(L('Figur bearbeiten','Edit figure'))+'">'+meAvatarHTML(pr,nm)+(pr.av?'':'<small>'+L('Figur erstellen','Create figure')+'</small>')+'</button>'+
+    '<button type="button" class="mename" data-act="uname"><b class="unname">'+esc(nm)+'</b><small>'+(n?'@'+esc(n):L('Benutzernamen wählen','Choose a username'))+' · Level '+Lv.level+(Lv.title?': '+esc(Lv.title):'')+'</small></button>'+favBox(favMine(),favMine()?skinTitle(favMine()):'',true)+'</div></section>';
 }
 /* ---------- Melden (Personen und Inhalte) ---------- */
 var RP_REASONS=[['kids',['Gefährdung von Kindern','Child safety concern']],['harass',['Belästigung oder Mobbing','Harassment or bullying']],['sexual',['Sexuelle oder anstößige Inhalte','Sexual or offensive content']],['violence',['Gewalt oder Drohung','Violence or threats']],['spam',['Spam oder Betrug','Spam or scam']],['fake',['Falsches Profil','Fake profile']],['other',['Etwas anderes','Something else']]];
@@ -6537,7 +6560,7 @@ function remoteTripsOf(fid){
 }
 function palCardHTML(p,f){
   var rec=(p.recent||[]).slice(0,4).map(function(r){return '<li><b>'+esc(r.t)+'</b> <span class="xpb">+'+(r.xp||0)+' XP</span>'+(r.x?'<small>'+esc(r.x)+'</small>':'')+'</li>'}).join('');
-  return '<section class="tell"><h3 class="who">'+esc(first(f?f.name:p.name))+_t(' bei Waypals</h3>')+(p.photo||p.fav?'<div class="unprev">'+favWrap(meAvatarHTML(p,p.name||''),p.fav,p.favName||'')+(p.fav?'<small class="hint">'+L('Lieblingstaube','Favourite pigeon')+(p.favName?': <b>'+esc(p.favName)+'</b>':'')+'</small>':'')+'</div>':'')+_t('<div class="pgbox"><b>Level ')+p.level+': '+esc(p.title||'')+'</b><span>'+p.xp+_t(' XP · ')+(p.countries||0)+_t(' Länder · ')+(p.people||0)+_t(' Menschen</span></div>')+
+  return '<section class="tell"><h3 class="who">'+esc(first(f?f.name:p.name))+_t(' bei Waypals</h3>')+(p.photo||p.fav?'<div class="unprev">'+meAvatarHTML(p,p.name||'')+'<b class="unname">'+esc(p.name||'')+'</b>'+favBox(p.fav,p.favName||'')+'</div>':'')+_t('<div class="pgbox"><b>Level ')+p.level+': '+esc(p.title||'')+'</b><span>'+p.xp+_t(' XP · ')+(p.countries||0)+_t(' Länder · ')+(p.people||0)+_t(' Menschen</span></div>')+
     (!QUESTS_ON?'':rec?'<ul class="recap">'+rec+'</ul>':_t('<p class="hint">Noch keine Challenge geteilt.</p>'))+
     shotsHTML(p)+trPalHTML(p)+(f&&QUESTS_ON?'<div><button type="button" class="btn pri sm" data-act="send-quest" data-id="'+esc(f.id)+'">'+ic('plane')+_t('Challenge per Taube schicken</button></div>'):'')+'<div class="rprow">'+rpBtn('user',p.uid,'pals/'+p.uid,p.name)+blkBtns({uid:p.uid,name:p.name||(f&&f.name)||'',user:(f&&f.uname)||''},frIsFriend(p.uid))+'</div></section>';
 }
@@ -7150,7 +7173,6 @@ document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');
   if(act==='circle')openCircle();
   else if(act==='settings')openSettings();
-  else if(act==='loft')openLoft();
   else if(act==='flash')openFlashbacks();
   else if(act==='send-quest')openSendQuest(a.getAttribute('data-id'));
 });
@@ -7219,7 +7241,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=147;/* gleiche Nummer wie V in sw.js */
+var APP_VER=148;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7507,7 +7529,7 @@ function pigeonDests(f){
   return a;
 }
 
-/* ---------- Taubenschlag: mehrere Tauben, Zucht ---------- */
+/* ---------- Eigene Tauben: Tempo, Namen, unterwegs (Daten in store.post.loft; die Seite „Taubenschlag" gibt es nicht mehr, alles steht im Taubendex) ---------- */
 var PG_TIERS=[{tier:0,lvl:1,kmh:60},{tier:1,lvl:3,kmh:90},{tier:2,lvl:5,kmh:120},{tier:3,lvl:7,kmh:150}];
 var PG_NAMES=['Flocke','Pünktchen','Sturm','Wölkchen','Kiwi','Mango','Nelly','Pepe','Luna','Ziggy','Fritzi','Momo'];
 var PG_HUES=[0,35,70,150,190,250,300,330],PG_EGG_MS=8*3600000,PG_BRED_MAX=8,PG_BREED_LVL=4;
@@ -7518,14 +7540,14 @@ function pigeonBusyUntil(id){var n=Date.now(),u=0;(store.post.pigeons||[]).forEa
 function myPigeons(){
   var Lv=levelOf(xpMe().total).level,ls=loftState(),list=[];
   PG_TIERS.forEach(function(t){if(t.lvl<=Lv){var id='t'+t.tier;list.push({id:id,tier:t.tier,name:ls.names[id]||PIGEON_NAMES[t.tier],base:t.kmh,hue:0,bred:false})}});
-  dexBirds().forEach(function(b){var ri=skinParse(b.skin).i;list.push({id:b.id,tier:Math.min(3,ri),name:ls.names[b.id]||b.name,base:DEX_RAR[ri].kmh,hue:0,bred:false,skin:b.skin})});
+  dexBirds().forEach(function(b){var ri=skinParse(b.skin).i;list.push({id:b.id,tier:Math.min(3,ri),name:ls.names[b.id]||(store.post.loft.skinNames||{})[b.skin]||b.name,base:DEX_RAR[ri].kmh,hue:0,bred:false,skin:b.skin})});
   ls.bred.forEach(function(b){list.push({id:b.id,tier:b.tier,name:ls.names[b.id]||b.name,base:b.kmh,hue:b.hue||0,bred:true,skin:b.skin||''})});
   list.forEach(function(p){p.train=pigeonTrained(p.id);p.kmh=p.base+p.train;p.until=pigeonBusyUntil(p.id);p.busy=p.until>Date.now()});
   return list;
 }
 function freePigeon(){var best=null;myPigeons().forEach(function(p){if(!p.busy&&(!best||p.kmh>best.kmh))best=p});return best}
 function pigeonById(id){return myPigeons().find(function(p){return p.id===id})}
-function pickPigeonFor(){return freePigeon()||myPigeons().sort(function(a,b){return a.until-b.until})[0]}
+function pickPigeonFor(){var fs=favSet(),fp=fs&&myPigeons().find(function(p){return p.skin===fs&&!p.busy});return fp||freePigeon()||myPigeons().sort(function(a,b){return a.until-b.until})[0]}
 function pigeonIcon(p,cls){if(p.skin)return dexIcon(p.skin,cls||'pgico');return '<span class="'+(cls||'pgico')+(p.tier>=3?' gold':'')+'">'+doveSVG(p.tier||0).replace('<svg ','<svg style="'+(p.hue?'filter:hue-rotate('+p.hue+'deg)':'')+'" ')+'</span>'}
 function loftTick(){
   var ls=loftState(),e=ls.egg;if(!e||Date.now()<e.at+PG_EGG_MS)return false;
@@ -7538,52 +7560,6 @@ function loftTick(){
   saveLoft({bred:ls.bred.concat(chick),egg:null});
   toast(LT("Ein Küken ist geschlüpft: {0}!","A chick has hatched: {0}!",[name]));setTimeout(function(){dexReveal([{skin:skin,isNew:isNew}],L('Geschlüpft','Hatched'))},400);return true;
 }
-function friendBirds(){
-  var out=[];try{if(!circleOn())return out;Object.keys(circle.pals).forEach(function(k){if(k===circle.me)return;var p=circle.pals[k];(p.pgs||[]).forEach(function(b,i){if(b&&b.skin)out.push({key:k+':'+i,skin:b.skin,name:b.name||'',kmh:b.kmh||70,owner:p.name||''})})})}catch(e){}
-  return out;
-}
-function friendBirdByKey(k){return friendBirds().find(function(b){return b.key===k})||null}
-function friendBirdsHTML(sel){
-  var fb=friendBirds();
-  if(!fb.length)return '<p class="hint">'+L('Mit Freunden aus dem Kreis kannst du auch ihre Tauben zum Brüten nutzen. Sobald sie Tauben gesammelt haben, erscheinen sie hier.','With friends from the Circle you can also breed with their pigeons. They show up here once they have collected some.')+'</p>';
-  return '<div class="fl"><span>'+L('Oder die Taube eines Freundes','Or a friend\u2019s pigeon')+'</span><div class="chips">'+fb.map(function(b){return '<button type="button" class="cb" data-fp="'+esc(b.key)+'" aria-pressed="'+(!!sel&&sel.key===b.key)+'">'+esc(b.owner)+': '+esc(skinTitle(b.skin))+'</button>'}).join('')+'</div></div>';
-}
-function openLoft(){
-  var parents=[],fpar=null,el=openSheet('','loft');
-  function paint(){
-    loftTick();
-    var Lv=levelOf(xpMe().total).level,ls=loftState(),ps=myPigeons(),n=Date.now();
-    var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Taubenschlag','Pigeon loft')+'</h2><div class="btnrow"><button type="button" class="btn sm" data-act="dex">'+ic('star')+L('Taubendex','Pigeondex')+'</button></div><p class="hint">'+L('Jede Taube fliegt für sich und ist unterwegs, bis sie ankommt. Mit jedem zugestellten Brief wird sie etwas schneller (bis +15 km/h).','Each pigeon flies on its own and is away until it arrives. Every delivered letter makes it a little faster (up to +15 km/h).')+'</p><div class="pg">';
-    h+=ps.map(function(p){
-      return '<div class="pgi loftcard">'+pigeonIcon(p)+'<div><b>'+esc(p.name)+'</b> <span class="xpb">'+p.kmh+' km/h'+(p.train?' (+'+p.train+')':'')+'</span><small>'+(p.busy?L('Unterwegs, zurück in ','Away, back in ')+fmtDur(p.until-n):L('Bereit','Ready'))+(p.bred?L(' · gezüchtet',' · bred'):'')+'</small>'+
-        '<input class="pgname" data-rn="'+esc(p.id)+'" value="'+esc(p.name)+'" maxlength="16" aria-label="'+L('Name','Name')+'"></div></div>'}).join('')+'</div>';
-    var nxt=PG_TIERS.find(function(t){return t.lvl>Lv});
-    if(nxt)h+='<p class="hint">'+LT("Nächste Taube ab Level {0}: {1}.","Next pigeon at level {0}: {1}.",[nxt.lvl,PIGEON_NAMES[nxt.tier]])+'</p>';
-    var hb=h.length;h+='<h3 class="who">'+L('Zucht','Breeding')+'</h3>';
-    if(Lv<PG_BREED_LVL)h+='<p class="hint">'+LT("Ab Level {0} kannst du zwei Tauben zusammen brüten lassen.","From level {0} you can let two pigeons breed.",[PG_BREED_LVL])+'</p>';
-    else if(ls.egg)h+='<div class="pgbox"><b>'+L('Ein Ei wird bebrütet','An egg is being incubated')+'</b><span>'+L('Schlüpft in ','Hatches in ')+fmtDur(ls.egg.at+PG_EGG_MS-n)+'.</span></div>';
-    else if(ls.bred.length>=PG_BRED_MAX)h+='<p class="hint">'+LT("Dein Schlag ist voll ({0} gezüchtete Tauben).","Your loft is full ({0} bred pigeons).",[PG_BRED_MAX])+'</p>';
-    else if(ps.length<2)h+='<p class="hint">'+L('Du brauchst mindestens zwei Tauben.','You need at least two pigeons.')+'</p>';
-    else h+='<p class="hint">'+L('Wähle zwei Eltern. Das Küken erbt Tempo und Federn und schlüpft nach 8 Stunden.','Pick two parents. The chick inherits speed and feathers and hatches after 8 hours.')+'</p><div class="chips">'+ps.map(function(p){return '<button type="button" class="cb" data-par="'+esc(p.id)+'" aria-pressed="'+(parents.indexOf(p.id)>=0)+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+friendBirdsHTML(fpar)+'<div class="btnrow"><button type="button" class="btn pri sm" data-act="breed"'+((parents.length===2&&!fpar)||(parents.length===1&&fpar)?'':' disabled')+'>'+L('Brüten lassen','Start breeding')+'</button></div>';
-    h=h.slice(0,hb);/* Zucht abgeschaltet: neue Tauben nur noch aus Challenge-Eiern */
-    $('.sheet-in',el).innerHTML=h;
-  }
-  paint();var iv=setInterval(function(){if(!document.contains(el)){clearInterval(iv);return}if(!el.querySelector('input:focus'))paint()},20000);
-  el.addEventListener('change',function(e){
-    var r=e.target.closest('[data-rn]');if(!r)return;var id=r.getAttribute('data-rn'),v=(r.value||'').trim().slice(0,16),ls=loftState(),nm=Object.assign({},ls.names);
-    if(v)nm[id]=v;else delete nm[id];saveLoft({names:nm,bred:ls.bred,egg:ls.egg});
-  });
-  el.addEventListener('click',function(e){
-    var pr=e.target.closest('[data-par]');
-    if(pr){var id=pr.getAttribute('data-par'),i=parents.indexOf(id);if(i>=0)parents.splice(i,1);else{if(parents.length>=2)parents.shift();parents.push(id)}if(fpar&&parents.length>1)parents=[parents[parents.length-1]];paint();return}
-    var fp=e.target.closest('[data-fp]');if(fp){var k=fp.getAttribute('data-fp');fpar=(fpar&&fpar.key===k)?null:friendBirdByKey(k);if(fpar&&parents.length>1)parents=[parents[parents.length-1]];paint();return}
-    var a=e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');
-    if(act==='close')closeSheet(el);
-    else if(act==='dex'){closeSheet(el);openDex()}
-    else if(act==='breed'&&((parents.length===2&&!fpar)||(parents.length===1&&fpar))){var ls=loftState();saveLoft({names:ls.names,bred:ls.bred,egg:{a:parents[0],b:fpar?null:parents[1],f:fpar?{skin:fpar.skin,kmh:fpar.kmh,name:fpar.name,owner:fpar.owner}:null,at:Date.now()}});parents=[];fpar=null;toast(L('Die beiden brüten. In 8 Stunden schlüpft ein Küken.','The two are breeding. A chick hatches in 8 hours.'));paint()}
-  });
-}
-
 /* ---------- Flashbacks: Erinnerungen von vor einem Jahr (oder mehr) ---------- */
 function fbItems(maxBack,maxFwd){
   var now=new Date(),y=now.getFullYear(),t0=new Date(y,now.getMonth(),now.getDate()).getTime(),out=[];
@@ -8965,10 +8941,10 @@ function installApp(){if(instEv){var ev=instEv;instEv=null;ev.prompt();try{ev.us
 function mainAct(gx){
   if(gx==='install'){installApp();return true}
 if(gx==='push'){if(pushOn())pushDisable();else pushEnable();return true}
-  var m={mail:function(){openMail()},sticker:openSticker,rank:openRank,trades:function(){openTrades()},wish:openWish,flock:function(){openFlock()},questlab:function(){openQuestLab()},challenges:openChallenges,trips:openTrips,rules:openRules,passport:openPassport,recap:openRecap,bdays:openBirthdays,profile:openProfile,uname:openUsername,goalgo:function(){S.tab='me';renderMain()},dex:openDex,achv:openAchievements,meetups:function(){openMeetups()},claim:function(){claimGoal();renderMain()}};
+  var m={mail:function(){openMail()},sticker:openSticker,rank:openRank,trades:function(){openTrades()},wish:openWish,flock:function(){openFlock()},questlab:function(){openQuestLab()},challenges:openChallenges,trips:openTrips,rules:openRules,passport:openPassport,recap:openRecap,bdays:openBirthdays,profile:openProfile,uname:openUsername,goalgo:function(){S.tab='me';renderMain()},dex:function(){openDex()},favpick:function(){openFavPick()},achv:openAchievements,meetups:function(){openMeetups()},claim:function(){claimGoal();renderMain()}};
   if(m[gx]){m[gx]();return true}
   if(gx==='daily'){var dc=dailyChallenge();if(dc)openPost(dc);return true}
-  if(gx==='tfind'){var rd=eggState().eggs.filter(function(e){return e.ready<=Date.now()});if(rd.length){eggHatch(rd[0].id);renderMain()}else if(QUESTS_ON)openChallenges();else openDex();return true}
+  if(gx==='tfind'){var rd=eggState().eggs.filter(function(e){return e.ready<=Date.now()});if(rd.length){eggHatch(rd[0].id);renderMain()}else if(QUESTS_ON)openChallenges();else openDex('own');return true}
   return false;
 }
 /* ---------- Reisewunschliste und Freund im selben Land ---------- */
@@ -9108,14 +9084,6 @@ function festBase(){var fv=favMine();if(fv)return fv;var c=myCountry();return (D
 function festIcon(f,locked){var x3=SPEC3['X:'+f[0]];return '<span class="fest'+(locked?' lockd':'')+'" style="--f1:'+f[5][0]+';--f2:'+f[5][1]+'">'+dexIcon(x3?'X:'+f[0]+'|0':(locked?'Deutschland|0':festBase()),'pgico',false)+'<i class="femb" aria-hidden="true">'+f[4]+'</i></span>'}
 function festOpen(){return festFor().filter(function(f){var w=festNow(f);return w&&!festMine()[f[0]+'-'+w.y]})}
 function festClaim(id){var f=FESTS.filter(function(x){return x[0]===id})[0],w=f&&festNow(f);if(!w)return;var m=festMine(),k=id+'-'+w.y;if(m[k])return;m[k]=Date.now();festSave(m);try{sfx(3)}catch(e){}toast(LT("Neue Festtaube: {0}!","New festive pigeon: {0}!",[L(f[3][0],f[3][1])]))}
-function festHTML(){
-  var m=festMine(),list=festFor();
-  var h='<section class="festbox"><h3 class="who">'+L('Festtauben','Festive pigeons')+'</h3><p class="hint">'+L('Zu Festen im Jahr gibt es besondere Tauben, nur in diesem Zeitraum.','Special pigeons for festivals of the year, only during that time.')+(faithSel().length?'':' '+L('Religiöse Feste kannst du freiwillig in den Einstellungen auswählen.','You can choose religious festivals in the settings if you like.'))+'</p><div class="festg">';
-  h+=list.map(function(f){
-    var got=Object.keys(m).filter(function(k){return k.indexOf(f[0]+'-')===0}).length,w=festNow(f),nx=festNext(f),can=w&&!m[f[0]+'-'+w.y];
-    return '<div class="festi'+(can?' can':'')+'">'+festIcon(f,!got&&!can)+'<b>'+specShy(L(f[3][0],f[3][1]))+'</b><small>'+esc(L(f[2][0],f[2][1]))+(got>1?' · ×'+got:'')+'</small>'+(can?'<button type="button" class="btn pri sm" data-fest="'+f[0]+'">'+L('Abholen','Collect')+'</button>':(w?'<small>✓ '+L('Abgeholt','Collected')+'</small>':(nx?'<small>'+LT("Ab {0}","From {0}",[esc(fmtDM(nx.a))])+'</small>':'')))+'</div>'}).join('');
-  return h+'</div></section>';
-}
 function festCardHTML(){var o=festOpen();if(!o.length)return '';var f=o[0];return '<section class="herecard festc" style="--f1:'+f[5][0]+';--f2:'+f[5][1]+'">'+festIcon(f,false)+'<div><b>'+esc(LT("Zeit für {0}!","Time for {0}!",[L(f[2][0],f[2][1])]))+'</b><small>'+esc(LT("Hol dir die {0}, nur für kurze Zeit.","Get the {0}, only for a short time.",[L(f[3][0],f[3][1])]))+'</small><div class="btnrow"><button type="button" class="btn pri sm" data-fest="'+f[0]+'">'+L('Abholen','Collect')+'</button></div></div></section>'}
 function exploreTab(){
   var wrap=document.createElement('section');wrap.className='people tabpage';
@@ -9149,13 +9117,12 @@ function qprefHTML(){
 }
 function meTab(){
   var wrap=document.createElement('section');wrap.className='people tabpage';
-  var pr=store.post.profile||{},pd=passportData(),n=myPigeons().length;
+  var pr=store.post.profile||{},pd=passportData();
   wrap.innerHTML=meCardHTML()+levelCardHTML()+
     tileGroup(L('Mein Profil','My profile'),[
       tile('profile','qr',L('Mein Profil & QR','My profile & QR'),L('Einmal eintragen, per QR teilen','Fill in once, share by QR')),
       tile('uname','at',L('Mein Benutzername','My username'),unMine()?'@'+esc(unMine())+' · '+L('QR-Code und Link','QR code and link'):L('Wählen, dann per QR oder Link finden lassen','Pick one, then share it by QR or link'))])+
     tileGroup(L('Meine Sammlung','My collection'),[
-      tile('loft','dove',L('Taubenschlag','Pigeon loft'),LT("Tauben: {0}","Pigeons: {0}",[n])),
       tile('dex','grid',L('Taubendex','Pigeondex'),LT("{0} von {1} Skins","{0} of {1} skins",[dexOwnedCount(),dexTotal()])),
       tile('passport','passport',L('Reisepass','Passport'),LT("Länder: {0}","Countries: {0}",[pd.countries.length])),
       tile('achv','medal',L('Erfolge','Achievements'),LT("{0} von {1}","{0} of {1}",[achList().filter(function(a){return a.done}).length,achList().length]))])+
@@ -9784,6 +9751,8 @@ function openChooser(){
     '<button type="button" class="opt" data-go="fimp">'+ic('copy')+'<div><b>'+L('Flüge importieren','Import flights')+'</b><span>'+L('Aus einer Liste deiner Flüge (CSV), nur ergänzen.','From a list of your flights (CSV), only adds.')+'</span></div></button>'+
     '<button type="button" class="opt" data-go="trips">'+ic('pin')+'<div><b>'+L('Alle Reisen','All trips')+'</b><span>'+L('Ansehen und bearbeiten.','View and edit.')+'</span></div></button>'+
     '</div><div data-pane="fr">'+
+    '<button type="button" class="opt optpri" data-go="addfr">'+ic('at')+'<div><b>'+L('Freund hinzufügen','Add friend')+'</b><span>'+L('Hat schon Waypals: per Benutzername oder QR-Code verbinden.','Already on Waypals: connect by username or QR code.')+'</span></div></button>'+
+    '<p class="who optor">'+L('Neue Begegnung eintragen','Add someone you met')+'</p>'+
     '<button type="button" class="opt" data-go="own">'+ic('pen')+_t('<div><b>Ich trage ein</b><span>Du schreibst auf, wen du getroffen hast. Den Rest ergänzt du später.</span></div></button>')+
     '<button type="button" class="opt" data-go="guest">'+ic('phone')+_t('<div><b>Handy rüberreichen</b><span>Die andere Person trägt sich selbst ein: Selfie, Instagram, Geburtstag und ihre Version der Story.</span></div></button>')+
     '<button type="button" class="opt" data-go="invite">'+ic('copy')+_t('<div><b>Link oder QR-Code senden</b><span>Die andere Person trägt sich auf ihrem eigenen Handy ein und schickt dir einen Code zurück.</span></div></button>')+
@@ -9795,7 +9764,7 @@ function openChooser(){
     var b=e.target.closest('[data-go]');if(!b)return;
     var g=b.getAttribute('data-go');closeSheet(el);
     if(g==='trip')openTripForm(null,null);else if(g==='fimp')openFlightImport();else if(g==='trips')openTrips();else
-    if(g==='own')openForm(null);else if(g==='guest')openGuestPrep();else if(g==='invite')openInvite();else if(g==='paste')openPaste();
+    if(g==='addfr')openAddFriend();else if(g==='own')openForm(null);else if(g==='guest')openGuestPrep();else if(g==='invite')openInvite();else if(g==='paste')openPaste();
   });
 }
 
@@ -10020,7 +9989,7 @@ function achList(){
     A('h5','trophy',2,'Challenge-Fan','Challenge fan','5 Challenges geschafft.','Finish 5 challenges.',ch>=5,Math.min(ch,5)+'/5'),
     A('h10','trophy',3,'Draufgänger','Daredevil','10 Challenges geschafft.','Finish 10 challenges.',ch>=10,Math.min(ch,10)+'/10'),
     A('p1','dove',1,'Post für dich','Mail call','Schick deine erste Brieftaube.','Send your first carrier pigeon.',pg>=1,Math.min(pg,1)+'/1'),
-    A('p3','dove',2,'Taubenzüchter','Pigeon keeper','3 Tauben im Schlag.','3 pigeons in your loft.',myPigeons().length>=3,Math.min(myPigeons().length,3)+'/3'),
+    A('p3','dove',2,'Taubenzüchter','Pigeon keeper','3 Tauben gesammelt.','3 pigeons collected.',myPigeons().length>=3,Math.min(myPigeons().length,3)+'/3'),
     A('m1','note',1,'Erinnerungsfänger','Memory keeper','Halte deinen ersten Moment fest.','Save your first moment.',mo>=1,Math.min(mo,1)+'/1'),
     A('m10','note',2,'Geschichtenerzähler','Storyteller','10 Momente festgehalten.','Save 10 moments.',mo>=10,Math.min(mo,10)+'/10'),
     A('t1','cal',1,'Bis bald','See you there','Ein geplantes Treffen abschließen.','Complete a planned meetup.',md>=1,Math.min(md,1)+'/1'),
@@ -10428,15 +10397,6 @@ function fsCount(){
 }
 function fsWreath(col){var lv='';for(var k=0;k<8;k++){var a=105+k*19,ar=a*Math.PI/180,x=50+40*Math.cos(ar),y=52+40*Math.sin(ar);lv+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="3.6" ry="8.5" transform="rotate('+(a+20)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';x=100-x;lv+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="3.6" ry="8.5" transform="rotate('+(-a-20)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'}return '<svg class="fsw" viewBox="0 0 100 100" aria-hidden="true" fill="'+col+'" stroke="rgba(0,0,0,.18)" stroke-width=".6"><path d="M38 93 A40 40 0 0 1 12 40 M62 93 A40 40 0 0 0 88 40" fill="none" stroke="'+col+'" stroke-width="2"/>'+lv+'</svg>'}
 var FS_TWIG='<svg class="fst" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 14 Q30 8 58 12" stroke="#6B7A3A" stroke-width="2" fill="none"/><g fill="#8A9A4B"><ellipse cx="14" cy="9" rx="6" ry="2.6" transform="rotate(-25 14 9)"/><ellipse cx="22" cy="17" rx="6" ry="2.6" transform="rotate(20 22 17)"/><ellipse cx="32" cy="7" rx="6" ry="2.6" transform="rotate(-20 32 7)"/><ellipse cx="40" cy="16" rx="6" ry="2.6" transform="rotate(25 40 16)"/></g><circle cx="49" cy="9" r="3.2" fill="#3E4A2A"/></svg>';
-function fsTile(cn,n){
-  var st=fsStage(n),nx=FS_ST[st]||0,ttl=[L('Freund','Friend'),L('Ölzweig','Olive branch'),L('Silberkranz','Silver wreath'),L('Goldglanz','Golden glow')][st-1];
-  return '<div class="fsx fs'+st+'"><div class="fsi">'+(st>=3?fsWreath(st>=4?'#C9A23A':'#AEB4BE'):'')+dexIcon(cn+'|0','pgico')+(st>=2?FS_TWIG:'')+'<i class="fsh">♥</i></div><b>'+esc(dexCN(cn))+'</b><small>'+ttl+' · '+n+' '+(n===1?L('Freund','friend'):L('Freunde','friends'))+'</small>'+(nx?'<small class="hint">'+LT('Noch {0} bis zur nächsten Stufe','{0} more to the next stage',[nx-n])+'</small>':'')+'</div>';
-}
-function fsHTML(){
-  var c=fsCount(),ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});
-  return '<section class="pgbox fsbox"><b>♥ '+L('Freundschafts-Tauben','Friendship pigeons')+'</b><small class="hint">'+L('Für jedes Land, aus dem ein Freund im Kreis kommt, bekommst du dessen Freundschafts-Taube. Es zählt der Wohnort im Eintrag. Ab 3, 5 und 10 Freunden aus einem Land wird sie prächtiger.','For every country a friend in your circle comes from, you get its friendship pigeon. The home in the entry counts. At 3, 5 and 10 friends from one country it grows grander.')+'</small>'+
-    (ks.length?'<div class="fsrow">'+ks.map(function(k){return fsTile(k,c[k])}).join('')+'</div>':'<small class="hint">'+L('Noch keine. Verbinde dich mit jemandem per Freunde-Code und trag seinen Wohnort ein.','None yet. Connect with someone using the friend code and add where they live.')+'</small>')+'</section>';
-}
 /* Einlade-Taube: zählt Personen, die über deinen Link NEU ein Konto anlegen.
    Der Gast schreibt einmalig invites/{seineUid} = {by, at}. */
 var INV_ST=[1,3,10],INV_XP=[30,60,120];
@@ -10472,13 +10432,6 @@ function invStart(db,me){
     onChange();
   },function(){})}catch(e){}
 }
-function invHTML(){
-  var n=dexState().invN||0,st=invStage(n),nx=INV_ST[st]||0,base=festBase();
-  var ttl=[L('Erste Einladung','First invite'),L('Silberkranz','Silver wreath'),L('Goldkranz','Golden wreath')][st-1];
-  return '<section class="pgbox fsbox invbox"><b>✉ '+L('Einlade-Taube','Invite pigeon')+'</b><small class="hint">'+L('Lade Freunde zu Waypals ein. Es zählt jede Person, die über deinen Link neu ein Konto anlegt. Ab 1, 3 und 10 Freunden wird deine Taube prächtiger.','Invite friends to Waypals. Everyone counts who creates a new account through your link. At 1, 3 and 10 friends your pigeon grows grander.')+'</small>'+
-    '<div class="fsrow"><div class="fsx invx fs'+(st?st+1:0)+'"><div class="fsi">'+(st>=2?fsWreath(st>=3?'#C9A23A':'#AEB4BE'):'')+dexIcon(st?base:'Deutschland|0','pgico',!st)+(st?'<i class="fsh invh">✉</i>':'')+'</div><b>'+(st?ttl:L('Noch keine','None yet'))+'</b><small>'+n+' '+(n===1?L('Freund eingeladen','friend invited'):L('Freunde eingeladen','friends invited'))+'</small>'+(nx?'<small class="hint">'+LT('Noch {0} bis zur nächsten Stufe','{0} more to the next stage',[nx-n])+'</small>':'')+'</div></div>'+
-    '<div class="btnrow"><button type="button" class="btn pri sm" data-act="invshare">'+L('Freunde einladen','Invite friends')+'</button></div></section>';
-}
 /* Sondertauben ohne Land: Serie, Freundschafts-Jahrestag, eigener Geburtstag, Reise mit Begegnungen. Gespeichert in loft.spec {schlüssel: zeit} */
 function specInWin(t,d0,a,b){return t>=addDays(d0,a)&&t<=addDays(d0,b)}
 function specList(){
@@ -10509,10 +10462,6 @@ function specClaim(k){
   try{sfx(3)}catch(e){}toast(LT('Neue Sondertaube: {0}!','New special pigeon: {0}!',[L(x.n[0],x.n[1])]));
 }
 function specShy(t){return esc(t).replace(/(.{5,})(taube)$/,'$1&shy;$2')}
-function specHTML(){
-  return '<section class="festbox"><h3 class="who">'+L('Besondere Tauben','Special pigeons')+'</h3><p class="hint">'+L('Diese Tauben gehören zu keinem Land. Du bekommst sie für deine Serie, Jahrestage mit Freunden, deinen Geburtstag und Reisen voller Begegnungen.','These pigeons belong to no country. You get them for your streak, anniversaries with friends, your birthday and trips full of encounters.')+'</p><div class="festg">'+
-    specList().map(function(o){var f=[o.id,'',0,0,o.e,o.c];return '<div class="festi'+(o.can?' can':'')+'">'+festIcon(f,!o.got&&!o.can)+'<b>'+specShy(L(o.n[0],o.n[1]))+'</b><small>'+esc(o.sub)+(o.got>1?' · ×'+o.got:'')+'</small>'+(o.can?'<button type="button" class="btn pri sm" data-spec="'+esc(o.key)+'">'+L('Abholen','Collect')+'</button>':(o.got?'<small>✓ '+L('Gesammelt','Collected')+'</small>':''))+'</div>'}).join('')+'</div></section>';
-}
 var DEX_SRC=['travel','meet','travel','meet','both'];
 function dexSrcLabel(i){var k=DEX_SRC[i];return k==='travel'?L('Bereist','Travelled'):k==='meet'?L('Getroffen','Met'):L('Länder-Meister','Country master')}
 function dexRoll(cn,boost,mode){
@@ -10752,48 +10701,103 @@ function dexDesignMail(){
     'Hi Waypals,\n\nhere is my pigeon design (image attached).\n\nCountry: \nRarity (optional): \nName for the credit “Design by …”: \n\nI made this design myself and allow Waypals to use it in the app and to name me as its creator. If I am under 16, my parents agree.\n');
   location.href='mailto:ludeldoo@gmail.com?subject='+encodeURIComponent(L('Tauben-Entwurf','Pigeon design'))+'&body='+encodeURIComponent(b);
 }
-/* Taubendex-Fenster */
-function openDex(){
-  var el=openSheet('','dex'),sel=null,opn={};
-  /* Nebenbereiche einklappbar: offen bleibt nur die Ländersammlung */
-  function fold(k,h){
-    if(!h)return '';var m=/^<section class="([^"]*)"><(b|h3)[^>]*>([\s\S]*?)<\/\2>/.exec(h);if(!m||h.slice(-10)!=='</section>')return h;
-    return '<details class="'+m[1]+(/pgbox/.test(m[1])?'':' pgbox')+' dxfold" data-fold="'+k+'"'+(opn[k]?' open':'')+'><summary><b>'+m[3]+'</b></summary>'+h.slice(m[0].length,-10)+'</details>';
-  }
-  el.addEventListener('toggle',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-fold'))opn[t.getAttribute('data-fold')]=t.open},true);
+/* Taubendex: drei Ansichten (Meine, Besondere, Länder), jede ein Raster. Antippen zeigt Details oben. */
+function dxTile(id,name,icon,o){
+  return '<button type="button" class="dxt'+(o.on?' on':'')+(o.can?' can':'')+(o.sel?' sel':'')+'" '+(o.can?o.can:(o.attr||'data-sk')+'="'+esc(id)+'"')+(o.col?' style="--rc:'+o.col+'"':'')+'>'+(o.sel||o.fav?'<i class="hrt" aria-hidden="true">♥</i>':'')+icon+'<b>'+specShy(name)+'</b>'+(o.n>1?'<i class="dxn">×'+o.n+'</i>':'')+(o.can?'<small class="go">'+L('Abholen','Collect')+'</small>':(o.sub?'<small>'+esc(o.sub)+'</small>':''))+'</button>';
+}
+/* Alle Tauben ohne Land in einer Liste: g = Gruppe, st = Kurzzeile, tx = Erklärung */
+function evList(){
+  var out=[],m=festMine();
+  festFor().forEach(function(f){
+    var got=Object.keys(m).filter(function(k){return k.indexOf(f[0]+'-')===0}).length,w=festNow(f),nx=festNext(f),can=w&&!m[f[0]+'-'+w.y],nxt=nx?LT("Ab {0}","From {0}",[fmtDM(nx.a)]):'';
+    out.push({id:'X:'+f[0],g:'fest',n:L(f[3][0],f[3][1]),ic:festIcon(f,!got&&!can),got:got,can:can?'data-fest="'+f[0]+'"':'',st:got?L(f[2][0],f[2][1]):nxt,when:nx?nx.a:'',
+      tx:L(f[2][0],f[2][1])+(nxt?' · '+nxt:'')+'. '+L('Zu Festen im Jahr gibt es besondere Tauben, nur in diesem Zeitraum.','Special pigeons for festivals of the year, only during that time.')});
+  });
+  specList().forEach(function(o){out.push({id:'X:'+o.id,g:'spec',n:L(o.n[0],o.n[1]),ic:festIcon([o.id,'',0,0,o.e,o.c],!o.got&&!o.can),got:o.got,can:o.can?'data-spec="'+esc(o.key)+'"':'',st:'',tx:o.sub})});
+  var c=fsCount(),ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}),
+    fx=L('Für jedes Land, aus dem ein Freund im Kreis kommt, bekommst du dessen Freundschafts-Taube. Es zählt der Wohnort im Eintrag. Ab 3, 5 und 10 Freunden aus einem Land wird sie prächtiger.','For every country a friend in your circle comes from, you get its friendship pigeon. The home in the entry counts. At 3, 5 and 10 friends from one country it grows grander.');
+  ks.forEach(function(cn){
+    var n=c[cn],st=fsStage(n),nx=FS_ST[st]||0;
+    out.push({id:'X:fs:'+cn,g:'fs',n:dexCN(cn),got:1,ic:'<div class="fsi">'+(st>=3?fsWreath(st>=4?'#C9A23A':'#AEB4BE'):'')+dexIcon(cn+'|0','pgico')+(st>=2?FS_TWIG:'')+'<i class="fsh">♥</i></div>',st:n+' '+(n===1?L('Freund','friend'):L('Freunde','friends')),
+      h:L('Freundschafts-Tauben','Friendship pigeons'),tx:(nx?LT('Noch {0} bis zur nächsten Stufe','{0} more to the next stage',[nx-n])+'. ':'')+fx});
+  });
+  if(!ks.length)out.push({id:'X:fs:',g:'fs',n:L('Freundschafts-Tauben','Friendship pigeons'),got:0,ic:dexIcon('Deutschland|0','pgico',true),st:'',tx:fx});
+  var iv=dexState().invN||0,is=invStage(iv),inx=INV_ST[is]||0;
+  out.push({id:'X:inv',g:'fs',n:L('Einlade-Taube','Invite pigeon'),got:is?1:0,ic:'<div class="fsi">'+(is>=2?fsWreath(is>=3?'#C9A23A':'#AEB4BE'):'')+dexIcon(is?festBase():'Deutschland|0','pgico',!is)+(is?'<i class="fsh invh">✉</i>':'')+'</div>',st:is?iv+' '+(iv===1?L('Freund eingeladen','friend invited'):L('Freunde eingeladen','friends invited')):'',inv:1,
+    tx:(inx?LT('Noch {0} bis zur nächsten Stufe','{0} more to the next stage',[inx-iv])+'. ':'')+L('Lade Freunde zu Waypals ein. Es zählt jede Person, die über deinen Link neu ein Konto anlegt. Ab 1, 3 und 10 Freunden wird deine Taube prächtiger.','Invite friends to Waypals. Everyone counts who creates a new account through your link. At 1, 3 and 10 friends your pigeon grows grander.')});
+  return out;
+}
+var DEX_VIEW='own';
+function openDex(v){
+  var el=openSheet('','dex'),sel=null,view=v||DEX_VIEW,grp='';
   function slot(id,own){
     var r=skinRar(id),n=own?own.n:0;
     return '<button type="button" class="dxs'+(own?' on':'')+'" data-sk="'+esc(id)+'" style="--rc:'+r.col+'" aria-label="'+esc(skinTitle(id)+', '+rarName(r)+(own?'':', '+L('noch nicht gefunden','not found yet')))+'">'+dexIcon(own?id:'Deutschland|0','pgico',!own)+(n>1?'<i class="dxn">×'+n+'</i>':'')+'<em class="dxk" aria-hidden="true">'+({travel:'✈',meet:'☺',both:'★'})[DEX_SRC[skinParse(id).i]]+'</em></button>';
   }
-  function paint(){
-    var d=dexState(),vis=dexVisited(),all=DEX_C.map(function(c){return c[0]}),rest=all.filter(function(c){return vis.indexOf(c)<0});
+  function ownHTML(){
+    var d=dexState(),ps=myPigeons(),fv=favSet(),Lv=levelOf(xpMe().total).level,nxt=PG_TIERS.find(function(t){return t.lvl>Lv});
+    var ks=Object.keys(d.dex).sort(function(a,b){return (b===fv)-(a===fv)||skinParse(b).i-skinParse(a).i||skinTitle(a).localeCompare(skinTitle(b))});
+    return '<div class="dxgrid">'+ks.map(function(k){var bs=ps.filter(function(p){return p.skin===k}),aw=bs.length&&bs.every(function(p){return p.busy});return dxTile(k,skinTitle(k),dexIcon(k,'pgico'),{on:1,col:skinRar(k).col,fav:k===fv,n:d.dex[k].n,sub:aw?L('Unterwegs','Away'):''})}).join('')+
+      ps.filter(function(p){return !p.skin}).map(function(p){return dxTile((p.bred?'b:':'t:')+p.id,p.name,pigeonIcon(p),{on:1,sub:p.busy?L('Unterwegs','Away'):''})}).join('')+'</div>'+
+      (nxt?'<p class="hint">'+LT("Nächste Taube ab Level {0}: {1}.","Next pigeon at level {0}: {1}.",[nxt.lvl,PIGEON_NAMES[nxt.tier]])+'</p>':'');
+  }
+  function evHTML(ev){
+    var G=[['',L('Alle','All')],['fest',L('Feste','Festivals')],['spec',L('Anlässe','Occasions')],['fs',L('Freunde','Friends')]];
+    var l=ev.filter(function(x){return !grp||x.g===grp}).map(function(x,i){return {x:x,i:i,r:x.can?0:x.got?1:2}}).sort(function(a,b){return a.r-b.r||(a.r===2&&a.x.when&&b.x.when?(a.x.when<b.x.when?-1:1):0)||a.i-b.i});
+    return '<div class="chips" role="group">'+G.map(function(g){return '<button type="button" class="cb" data-dg="'+g[0]+'" aria-pressed="'+(grp===g[0])+'">'+g[1]+'</button>'}).join('')+'</div><div class="dxgrid">'+l.map(function(o){var x=o.x;return dxTile(x.id,x.n,x.ic,{on:x.got,can:x.can,n:x.g==='fs'?0:x.got,sub:x.st})}).join('')+'</div>'+
+      (faithSel().length||(grp&&grp!=='fest')?'':'<p class="hint">'+L('Religiöse Feste kannst du freiwillig in den Einstellungen auswählen.','You can choose religious festivals in the settings if you like.')+'</p>');
+  }
+  function ctrHTML(){
+    var d=dexState(),vis=dexVisited(),rest=DEX_C.map(function(c){return c[0]}).filter(function(c){return vis.indexOf(c)<0});
     Object.keys(d.dex).forEach(function(k){var c=skinParse(k).c;if(vis.indexOf(c)<0&&rest.indexOf(c)<0)vis.push(c)});
-    var cnt=dexOwnedCount(),tot=dexTotal(),today=d.daily===todayISO();
     var byR=DEX_RAR.map(function(r,i){var n=0;Object.keys(d.dex).forEach(function(k){if(skinParse(k).i===i)n++});return '<span class="xpb" style="background:'+r.col+'22;color:var(--ink)"><b style="color:'+r.col+'">●</b> '+rarName(r)+' '+n+'</span>'}).join(' ');
-    function row(cn){var k=dexInfo(cn);return '<section class="dxc"><h3 class="who">'+esc(dexCN(cn))+' <small>'+[0,1,2,3,4].filter(function(i){return d.dex[cn+'|'+i]}).length+'/5</small></h3><div class="dxrow">'+[0,1,2,3,4].map(function(i){return slot(cn+'|'+i,d.dex[cn+'|'+i])}).join('')+'</div></section>'}
-    var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Taubendex','Pigeondex')+'</h2>'+
-      '<section class="pgbox"><b>'+cnt+' / '+tot+' '+L('Skins gesammelt','skins collected')+'</b>'+dexContHTML()+((d.streak&&(d.daily===todayISO()||d.daily===(function(){var y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate())})()))?'<small class="hint">🔥 '+LT("Serie: {0} Tage · alle 7 Tage Bonus-Taube und ein Streak-Schutz","Streak: {0} days · every 7 days a bonus pigeon and a streak shield",[d.streak])+((d.freeze||0)>0?' · 🛡️×'+d.freeze:'')+'</small>':'')+(dexNextMs()?'<small class="hint">🎯 '+LT("Noch {0} bis zur Belohnung bei {1} Skins","Only {0} more for the reward at {1} skins",[dexNextMs().left,dexNextMs().at])+'</small>':'')+'<div class="dxbar"><i style="width:'+Math.round(100*cnt/Math.max(1,tot))+'%"></i></div><div class="chips">'+byR+'</div>'+
-      '<div class="btnrow">'+(QUESTS_ON?'<button type="button" class="btn pri sm" data-act="dexchal">'+ic('trophy')+L('Challenges mit Ei','Challenges with an egg')+'</button>':'<button type="button" class="btn pri sm" data-act="dextrade">'+ic('swap')+L('Tauschen','Trade')+'</button>')+'<button type="button" class="btn sm" data-act="loft">'+L('Zum Taubenschlag','To the loft')+'</button></div></section>'+(QUESTS_ON?'':nestHTML())+
-
-      '<!--dxextra--><p class="hint">✈ '+L('bereist','travelled')+' · ☺ '+L('getroffen','met')+' · ★ '+L('Länder-Meister','country master')+'</p><div class="dxinfo" data-info>'+L('Tippe auf eine Taube für Details.','Tap a pigeon for details.')+'</div>'+
+    function row(cn){return '<section class="dxc"><h3 class="who">'+esc(dexCN(cn))+' <small>'+[0,1,2,3,4].filter(function(i){return d.dex[cn+'|'+i]}).length+'/5</small></h3><div class="dxrow">'+[0,1,2,3,4].map(function(i){return slot(cn+'|'+i,d.dex[cn+'|'+i])}).join('')+'</div></section>'}
+    return '<div class="chips">'+byR+'</div><p class="hint">✈ '+L('bereist','travelled')+' · ☺ '+L('getroffen','met')+' · ★ '+L('Länder-Meister','country master')+'</p>'+
       (vis.length?'<h3 class="who">'+L('Meine Länder','My countries')+'</h3>'+vis.map(row).join(''):'')+
-      '<h3 class="who">'+L('Noch zu entdecken','Still to discover')+'</h3>'+rest.map(row).join('');
-    var extra=fold('how','<section class="pgbox"><b>💡 '+L('So bekommst du Tauben','How to get pigeons')+'</b><small class="hint">'+(QUESTS_ON?L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Alle weiteren schlüpfen aus Challenge-Eiern, nur dort gibt es goldene.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. All others hatch from challenge eggs, the only place to find golden ones.'):L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Was dir fehlt, kannst du mit Freunden tauschen.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. You can trade with friends for the ones you are missing.'))+'</small></section>')+
-      fold('fs',fsHTML())+fold('inv',invHTML())+fold('spec',specHTML())+fold('fest',festHTML())+
-      fold('des','<section class="pgbox dxdes"><b>🎨 '+L('Entwirf eine Taube','Design a pigeon')+'</b><small class="hint">'+L('Du kannst zeichnen? Mal eine Taube für ein Land und schick sie uns. Die schönsten kommen in die App, mit deinem Namen: „Design von …“.','Can you draw? Design a pigeon for a country and send it to us. The best ones go into the app with your name: “Design by …”.')+'</small><div class="btnrow"><a class="btn sm" href="vorlage-taube.png" download="waypals-vorlage-taube.png">'+L('Vorlage holen','Get template')+'</a><button type="button" class="btn pri sm" data-act="dxdesign">'+L('Entwurf einreichen','Send design')+'</button></div></section>');
-    h=h.replace('<!--dxextra-->',function(){return '<div class="dxfolds">'+extra+'</div>'});
-    $('.sheet-in',el).innerHTML=h;
+      '<h3 class="who">'+L('Noch zu entdecken','Still to discover')+'</h3>'+rest.map(row).join('')+
+      '<section class="pgbox dxdes"><b>🎨 '+L('Entwirf eine Taube','Design a pigeon')+'</b><small class="hint">'+L('Du kannst zeichnen? Mal eine Taube für ein Land und schick sie uns. Die schönsten kommen in die App, mit deinem Namen: „Design von …“.','Can you draw? Design a pigeon for a country and send it to us. The best ones go into the app with your name: “Design by …”.')+'</small><div class="btnrow"><a class="btn sm" href="vorlage-taube.png" download="waypals-vorlage-taube.png">'+L('Vorlage holen','Get template')+'</a><button type="button" class="btn pri sm" data-act="dxdesign">'+L('Entwurf einreichen','Send design')+'</button></div></section>';
+  }
+  function paint(){
+    DEX_VIEW=view;
+    var cnt=dexOwnedCount(),tot=dexTotal(),ev=evList(),eg=ev.filter(function(x){return x.got}).length,can=ev.some(function(x){return x.can}),nOwn=cnt+myPigeons().filter(function(p){return !p.skin}).length;
+    var how=QUESTS_ON?L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Alle weiteren schlüpfen aus Challenge-Eiern, nur dort gibt es goldene.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. All others hatch from challenge eggs, the only place to find golden ones.'):L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Was dir fehlt, kannst du mit Freunden tauschen.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. You can trade with friends for the ones you are missing.');
+    $('.sheet-in',el).innerHTML='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button>'+(QUESTS_ON?'<button type="button" class="btn pri sm" data-act="dexchal">'+ic('trophy')+L('Challenges mit Ei','Challenges with an egg')+'</button>':'<button type="button" class="btn pri sm" data-act="dextrade">'+ic('swap')+L('Tauschen','Trade')+'</button>')+'</div><h2 class="stitle">'+L('Taubendex','Pigeondex')+'</h2>'+
+      '<div class="chips dxv" role="group">'+[['own',L('Meine','Mine')+'<small>'+nOwn+'</small>'],['ev',L('Besondere','Special')+(can?'<i class="dt"></i>':'')+'<small>'+eg+' / '+ev.length+'</small>'],['ctr',L('Länder','Countries')+'<small>'+cnt+' / '+tot+'</small>']].map(function(x){return '<button type="button" class="cb" data-dv="'+x[0]+'" aria-pressed="'+(view===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+      (QUESTS_ON?'':nestHTML())+'<div class="dxinfo" data-info>'+L('Tippe auf eine Taube für Details.','Tap a pigeon for details.')+'</div>'+
+      (view==='ev'?evHTML(ev):view==='ctr'?ctrHTML():ownHTML())+
+      '<section class="pgbox"><b>💡 '+L('So bekommst du Tauben','How to get pigeons')+'</b><small class="hint">'+how+'</small></section>';
     if(sel)info(sel);
   }
+  /* Je Vogel eine Zeile: Name, Tempo, unterwegs, umbenennen */
+  function birdLines(id){
+    var ps=myPigeons().filter(function(p){return id.indexOf('|')>0?p.skin===id:p.id===id.slice(2)}),n=Date.now();
+    if(!ps.length)ps=[{id:'',name:skinTitle(id),kmh:skinRar(id).kmh}];
+    return ps.map(function(p,i){return '<div class="birdl"><small><b>'+esc(p.name)+'</b> · '+p.kmh+' km/h'+(p.train?' (+'+p.train+')':'')+' · '+(p.busy?L('Unterwegs, zurück in ','Away, back in ')+fmtDur(p.until-n):L('Bereit','Ready'))+'</small><button type="button" class="btn ghost sm" data-act="dexname">✎ '+L('Umbenennen','Rename')+'</button></div><form class="dxnf" data-nf="'+esc(p.id)+'"'+(!i&&id.indexOf('|')>0?' data-first':'')+' hidden><input type="text" maxlength="24" value="'+esc(p.name)+'" aria-label="'+esc(L('Name der Taube','Pigeon name'))+'"><button type="submit" class="btn pri sm">'+L('Speichern','Save')+'</button></form>'}).join('');
+  }
+  function infoX(id){
+    var box=$('[data-info]',el),x,p;
+    if(id.charAt(0)!=='X'){p=pigeonById(id.slice(2));if(!p)return;box.innerHTML='<div class="dxd">'+pigeonIcon(p)+'<div><b>'+esc(p.name)+'</b>'+birdLines(id)+'<small>'+L('Mit jedem zugestellten Brief wird eine Taube etwas schneller (bis +15 km/h).','With every delivered letter a pigeon gets a little faster (up to +15 km/h).')+'</small></div></div>';return}
+    x=evList().find(function(y){return y.id===id});if(!x)return;
+    box.innerHTML='<div class="dxd">'+x.ic+'<div><b>'+esc(x.n)+'</b>'+(x.got?' <span class="xpb">✓ '+L('Gesammelt','Collected')+(x.got>1?' ×'+x.got:'')+'</span>':'')+'<small>'+(x.h?esc(x.h)+'. ':'')+esc(x.tx)+'</small>'+(x.inv?'<div class="btnrow"><button type="button" class="btn pri sm" data-act="invshare">'+L('Freunde einladen','Invite friends')+'</button></div>':'')+'</div></div>';
+  }
   function info(id){
-    var d=dexState(),o=d.dex[id],r=skinRar(id),k=dexInfo(skinParse(id).c);sel=id;
-    $('[data-info]',el).innerHTML='<div class="dxd" style="--rc:'+r.col+'"><span class="p3box">'+dexIcon(o?id:'Deutschland|0','pgico',!o)+'</span><div><b>'+(o?esc(skinTitle(id)):'???')+'</b> <span class="xpb" style="background:'+r.col+';color:#fff">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+' · '+esc(dexSrcLabel(skinParse(id).i))+' · '+r.kmh+' km/h</small>'+(DEX_DESIGN[id]?'<small>🎨 '+L('Design von','Design by')+' '+esc(DEX_DESIGN[id])+'</small>':'')+(o?'<div class="btnrow dxnm"><button type="button" class="btn ghost sm" data-act="dexname">✎ '+L('Namen geben','Give a name')+'</button></div><form class="dxnf" data-nf hidden><input type="text" maxlength="24" value="'+esc((d.skinNames||{})[id]||'')+'" placeholder="'+esc(L('z. B. Pedro','e.g. Pedro'))+'" aria-label="'+esc(L('Name der Taube','Pigeon name'))+'"><button type="submit" class="btn pri sm">'+L('Speichern','Save')+'</button></form>':'')+(o?(favMine()===id?'<small class="favon">♥ '+L('Deine Lieblingstaube','Your favourite pigeon')+'</small>':'<button type="button" class="btn sm" data-act="dexfav" data-id="'+esc(id)+'">♥ '+L('Als Lieblingstaube','Make favourite')+'</button>'):'')+'<small>'+(o?LT("Gefunden am {0}{1}","Found on {0}{1}",[fmtDM(isoLocal(new Date(o.at))),o.n>1?' · '+o.n+'x':'']):(skinParse(id).i===0?L('Noch nicht gefunden. Du bekommst sie, wenn du in diesem Land warst.','Not found yet. You get it by travelling to this country.'):!QUESTS_ON?(skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst, oder im Tausch mit Freunden.','Not found yet. You get it by meeting a local on site or by trading with friends.'):L('Noch nicht gefunden. Vielleicht tauscht ein Freund sie mit dir.','Not found yet. Maybe a friend will trade it with you.')):skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst oder aus einem Challenge-Ei.','Not found yet. You get it by meeting a local on site or from a challenge egg.'):L('Noch nicht gefunden. Sie schlüpft nur aus einem Challenge-Ei dieses Landes.','Not found yet. It only hatches from a challenge egg of this country.')))+'</small>'+(o?trDexBtn(id,o)+'<button type="button" class="btn ghost sm dxdel" data-act="dexdel" data-id="'+esc(id)+'">'+L('Taube löschen','Delete pigeon')+'</button>':trDexBtn(id,null))+'</div></div>';
+    sel=id;if(/^[tbX]:/.test(id)){infoX(id);return}
+    var d=dexState(),o=d.dex[id],r=skinRar(id),k=dexInfo(skinParse(id).c);
+    $('[data-info]',el).innerHTML='<div class="dxd" style="--rc:'+r.col+'"><span class="p3box">'+dexIcon(o?id:'Deutschland|0','pgico',!o)+'</span><div><b>'+(o?esc(skinTitle(id)):'???')+'</b> <span class="xpb" style="background:'+r.col+';color:#fff">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+' · '+esc(dexSrcLabel(skinParse(id).i))+(o?'':' · '+r.kmh+' km/h')+'</small>'+(DEX_DESIGN[id]?'<small>🎨 '+L('Design von','Design by')+' '+esc(DEX_DESIGN[id])+'</small>':'')+(o?birdLines(id):'')+(o&&DEX_BY[skinParse(id).c]?(favSet()===id?'<small class="favon">♥ '+L('Deine Lieblingstaube','Your favourite pigeon')+'</small>':'<button type="button" class="btn sm" data-act="dexfav" data-id="'+esc(id)+'">♥ '+L('Als Lieblingstaube','Make favourite')+'</button>'):'')+'<small>'+(o?LT("Gefunden am {0}{1}","Found on {0}{1}",[fmtDM(isoLocal(new Date(o.at))),o.n>1?' · '+o.n+'x':'']):(skinParse(id).i===0?L('Noch nicht gefunden. Du bekommst sie, wenn du in diesem Land warst.','Not found yet. You get it by travelling to this country.'):!QUESTS_ON?(skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst, oder im Tausch mit Freunden.','Not found yet. You get it by meeting a local on site or by trading with friends.'):L('Noch nicht gefunden. Vielleicht tauscht ein Freund sie mit dir.','Not found yet. Maybe a friend will trade it with you.')):skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst oder aus einem Challenge-Ei.','Not found yet. You get it by meeting a local on site or from a challenge egg.'):L('Noch nicht gefunden. Sie schlüpft nur aus einem Challenge-Ei dieses Landes.','Not found yet. It only hatches from a challenge egg of this country.')))+'</small>'+(o?trDexBtn(id,o)+'<button type="button" class="btn ghost sm dxdel" data-act="dexdel" data-id="'+esc(id)+'">'+L('Taube löschen','Delete pigeon')+'</button>':trDexBtn(id,null))+'</div></div>';
     if(o)try{p3Live($('[data-info] .p3box',el),id,76,95)}catch(e){}
   }
   paint();
-  el.addEventListener('submit',function(e){var f=e.target.closest('[data-nf]');if(!f||!sel)return;e.preventDefault();var d=dexState(),v=String($('input',f).value||'').replace(/\s+/g,' ').trim().slice(0,24);d.skinNames=d.skinNames||{};if(v)d.skinNames[sel]=v;else delete d.skinNames[sel];store.savePost();try{circlePublish()}catch(x){}toast(v?LT("Deine Taube heißt jetzt {0}.","Your pigeon is now called {0}.",[v]):L('Name entfernt.','Name removed.'));paint();try{renderMain()}catch(x){}});
+  el.addEventListener('submit',function(e){
+    var f=e.target.closest('[data-nf]');if(!f||!sel)return;e.preventDefault();
+    var bid=f.getAttribute('data-nf'),v=String($('input',f).value||'').replace(/\s+/g,' ').trim().slice(0,24),d=dexState(),nm=Object.assign({},d.names||{});
+    if(bid){if(v)nm[bid]=v;else delete nm[bid];saveLoft({names:nm})}
+    if(f.hasAttribute('data-first')){d=dexState();d.skinNames=d.skinNames||{};if(v)d.skinNames[sel]=v;else delete d.skinNames[sel];store.savePost()}
+    try{circlePublish()}catch(x){}toast(v?LT("Deine Taube heißt jetzt {0}.","Your pigeon is now called {0}.",[v]):L('Name entfernt.','Name removed.'));paint();try{renderMain()}catch(x){}
+  });
   el.addEventListener('click',function(e){
-    var fz=e.target.closest('[data-fest]');if(fz){festClaim(fz.getAttribute('data-fest'));paint();return}
+    var vb=e.target.closest('[data-dv]');if(vb){view=vb.getAttribute('data-dv');sel=null;paint();return}
+    var gb=e.target.closest('[data-dg]');if(gb){grp=gb.getAttribute('data-dg');sel=null;paint();return}
+    var fz=e.target.closest('[data-fest]');if(fz){sel='X:'+fz.getAttribute('data-fest');festClaim(fz.getAttribute('data-fest'));paint();try{renderMain()}catch(x){}return}
     var sz=e.target.closest('[data-spec]');if(sz){specClaim(sz.getAttribute('data-spec'));paint();return}
     var hx=e.target.closest('[data-hatch]');if(hx){if(hx.getAttribute('aria-disabled')){toast(L('Das Ei braucht noch etwas Wärme.','This egg needs a little more warmth.'));return}eggHatch(hx.getAttribute('data-hatch'));paint();return}
     var s=e.target.closest('[data-sk]');if(s){info(s.getAttribute('data-sk'));return}
@@ -10804,19 +10808,18 @@ function openDex(){
     else if(act==='trwish'||act==='troffer'){trListToggle(act==='trwish'?'tw':'to',a.getAttribute('data-id'));info(a.getAttribute('data-id'))}
     else if(act==='invshare'){if(unMine())unShare(unMine());else openUsername()}
     else if(act==='dxdesign')dexDesignMail();
-    else if(act==='dexname'){var nf=$('[data-nf]',el);if(nf){nf.hidden=false;var ip=$('input',nf);ip.focus();ip.select()}}
-    else if(act==='dexfav'){var pr=store.post.profile=store.post.profile||{};pr.fav=a.getAttribute("data-id");store.savePost();try{circlePublish()}catch(x){}toast(L('Deine Lieblingstaube steht jetzt neben deiner Figur.','Your favourite pigeon now stands next to your figure.'));info(pr.fav);try{renderMain()}catch(x){}}
+    else if(act==='dexname'){var nf=a.parentNode.nextElementSibling;if(nf){nf.hidden=false;var ip=$('input',nf);ip.focus();ip.select()}}
+    else if(act==='dexfav'){var fi=a.getAttribute('data-id');favChoose(fi);info(fi)}
     else if(act==='dexdel'){
       var did=a.getAttribute('data-id');
       dexDelConfirm(did,function(){dexDelete(did);toast(L('Taube gelöscht. Du kannst sie wieder neu sammeln.','Pigeon deleted. You can collect it again.'));sel=null;paint();try{renderMain()}catch(x){}});
     }
-    else if(act==='loft'){closeSheet(el);openLoft()}
   });
 }
 /* Bestätigung vor dem Löschen: Abbrechen ist Standard, Löschen nur durch bewusstes Gedrückthalten */
 function dexDelConfirm(id,done){
   var nm=skinTitle(id);
-  var h='<div class="chooser dxcf" role="alertdialog"><h3>'+L('Taube wirklich löschen?','Really delete this pigeon?')+'</h3><p><b>'+esc(nm)+'</b></p><p>'+L('Die Taube verschwindet aus Taubendex und Taubenschlag. Das lässt sich nicht rückgängig machen. Du kannst sie später nur neu sammeln.','The pigeon disappears from your Pigeondex and loft. This cannot be undone. You can only collect it again later.')+'</p><button type="button" class="btn pri" data-c="no">'+L('Abbrechen','Cancel')+'</button><button type="button" class="btn ghost dxhold" data-c="hold"><i></i><span>'+L('Zum Löschen gedrückt halten','Press and hold to delete')+'</span></button></div>';
+  var h='<div class="chooser dxcf" role="alertdialog"><h3>'+L('Taube wirklich löschen?','Really delete this pigeon?')+'</h3><p><b>'+esc(nm)+'</b></p><p>'+L('Die Taube verschwindet aus deiner Sammlung. Das lässt sich nicht rückgängig machen. Du kannst sie später nur neu sammeln.','The pigeon disappears from your collection. This cannot be undone. You can only collect it again later.')+'</p><button type="button" class="btn pri" data-c="no">'+L('Abbrechen','Cancel')+'</button><button type="button" class="btn ghost dxhold" data-c="hold"><i></i><span>'+L('Zum Löschen gedrückt halten','Press and hold to delete')+'</span></button></div>';
   var el=openSheet(h,'',true),btn=$('[data-c=hold]',el),T=null;
   try{$('[data-c=no]',el).focus()}catch(e){}
   function stop(){clearTimeout(T);T=null;btn.classList.remove('go')}
@@ -12399,7 +12402,9 @@ function openPigeon(f){
   }
   function paintSel(){
     $('[data-dest]',el).innerHTML=dests.length?'<div class="fl"><span>'+L('Ziel','Destination')+'</span><div class="chips">'+dests.map(function(d){return '<button type="button" class="cb" data-dst="'+d.k+'" aria-pressed="'+(dest&&dest.k===d.k)+'">'+esc(d.label)+'</button>'}).join('')+'</div></div>':'<div class="fl"><span>'+L('Ziel','Destination')+'</span><b>'+L('Kein Ort bekannt','No place known')+'</b></div>';
-    $('[data-pgsel]',el).innerHTML='<div class="fl"><span>'+L('Taube','Pigeon')+'</span><div class="chips">'+myPigeons().map(function(p){return '<button type="button" class="cb" data-pgx="'+esc(p.id)+'" aria-pressed="'+(MP&&MP.id===p.id)+'"'+(p.busy?' disabled':'')+'>'+esc(p.name)+' · '+p.kmh+' km/h'+(p.busy?L(' (unterwegs)',' (away)'):'')+'</button>'}).join('')+'</div></div>';
+var ob=$('.pgpick',el),sx=ob?ob.scrollLeft:0,fs=favSet(),ps=myPigeons().sort(function(a,b){return (a.busy-b.busy)||((b.skin===fs&&!!fs)-(a.skin===fs&&!!fs))||b.kmh-a.kmh});
+    $('[data-pgsel]',el).innerHTML='<div class="fl"><span>'+L('Welche Taube soll fliegen?','Which pigeon should fly?')+'</span><div class="pgpick">'+ps.map(function(p){return '<button type="button" class="pgp" data-pgx="'+esc(p.id)+'" aria-pressed="'+(MP&&MP.id===p.id)+'"'+(p.busy?' disabled':'')+'>'+pigeonIcon(p)+'<b>'+esc(p.name)+'</b><small>'+(p.busy?L('Zurück in ','Back in ')+fmtDur(p.until-Date.now()):p.kmh+' km/h')+'</small></button>'}).join('')+'</div></div>';
+    if(sx)$('.pgpick',el).scrollLeft=sx;
   }
   paintSel();
   function calc(){
