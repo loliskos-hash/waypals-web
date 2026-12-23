@@ -5901,8 +5901,8 @@ function myPublic(){
     wk:(function(){try{return wkGain()}catch(e){return null}})(),rk:(function(){try{return {m:rkGain('m'),y:rkGain('y')}}catch(e){return null}})(),
     pgs:dexBirds().slice(0,10).map(function(b){return {skin:b.skin,name:b.name,kmh:DEX_RAR[skinParse(b.skin).i].kmh}}),
     recent:!QUESTS_ON?[]:(store.post.posts||[]).slice(-8).reverse().map(function(p){return {t:p.title,xp:p.xp,d:p.date,x:String(p.text||'').slice(0,160)}}),loc:!!pub.loc,stopOk:pub.stop!==false};
-  trPublic(o);
-  if(pub.loc&&me)o.home={name:me.name||'',lat:me.lat,lon:me.lon};
+  trPublic(o);pfShare(o,pr,pub);
+  if(pub.loc&&me)o.home={name:me.name||'',lat:me.lat,lon:me.lon,tz:me.tz||''};
   var cut=new Date(Date.now()-365*864e5),cs=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());
   var tl=(store.post.trips||[]).filter(function(t){return t.who==='me'&&t.to>=cs&&(pub.loc||t.tell)}).slice(-20).map(function(t){return {id:t.id,dest:t.dest,from:t.from,to:t.to,kind:t.kind||'',vague:!!t.vague,tell:!!t.tell}});
   if(tl.length)o.trips=tl;
@@ -6079,7 +6079,10 @@ function frSyncPals(){
   var want=frFriendUids();
   want.forEach(function(u){
     if(fr.subs[u])return;
-    try{fr.subs[u]=circle.db.doc('pals/'+u).onSnapshot(function(d){if(d.exists)circle.pals[u]=Object.assign({},d.data(),{uid:u});else delete circle.pals[u];circle.ready=true;frFigSync(u);onChange()},function(){})}catch(e){fr.subs[u]=function(){}}
+    try{fr.subs[u]=circle.db.doc('pals/'+u).onSnapshot(function(d){circle.palGone=circle.palGone||{};circle.palGone[u]=!d.exists&&!(d.metadata&&d.metadata.fromCache);if(d.exists)circle.pals[u]=Object.assign({},d.data(),{uid:u});else delete circle.pals[u];circle.ready=true;frFigSync(u);fr.tries=fr.tries||{};fr.tries[u]=0;onChange()},function(){
+      /* Direkt nach dem Annehmen kennt der Server die Freundschaft noch nicht und lehnt ab: noch ein paar Mal versuchen */
+      fr.tries=fr.tries||{};var n=fr.tries[u]=(fr.tries[u]||0)+1;if(n<=5)setTimeout(function(){if(fr.subs[u]){delete fr.subs[u];frSyncPals()}},n*700);
+    })}catch(e){fr.subs[u]=function(){}}
   });
   Object.keys(fr.subs).forEach(function(u){if(want.indexOf(u)<0){try{fr.subs[u]()}catch(e){}delete fr.subs[u];delete circle.pals[u];frFigUndo(u)}});
 }
@@ -6126,7 +6129,7 @@ function frLinkEntry(r,force){
   var s=frSeen();s['x:'+r.id]=1;frSeenSet(s);frBadge();
   var cand=frCandsOpen(o),sn0=frSeen(),named=cand.length>0;
   cand=cand.concat(frUnlinked().filter(function(x){return cand.indexOf(x)<0&&!sn0['n:'+o.uid+':'+x.id]}));
-  function fresh(){var f={id:uid(),name:o.name||o.user,av:o.av||null,uid:o.uid,uname:o.user,metDate:todayISO(),tags:[],viaApp:true};frTakeHome(f,o.uid);store.save(f);frEdit(f)}
+  function fresh(){var f={id:uid(),name:o.name||o.user,av:o.av||null,uid:o.uid,uname:o.user,metDate:todayISO(),tags:[],viaApp:true};f=frTakeHome(f,o.uid);store.save(f);frEdit(f)}
   if(!cand.length||force){fresh();return}
   var el=openSheet(unHead(L('Eintrag verbinden','Link entry'))+'<p class="hint">'+(named?LT('Du hast schon einen Eintrag, der zu {0} passen könnte. Verbinde ihn, dann bleiben Fotos und Notizen erhalten.','You already have an entry that might be {0}. Link it and your photos and notes stay.',[esc(o.name||'@'+o.user)]):LT('Hast du {0} schon eingetragen? Wähle den Eintrag, dann bleiben Ort, Datum, Fotos und Notizen erhalten.','Did you already add {0}? Pick the entry and place, date, photos and notes stay.',[esc(o.name||'@'+o.user)]))+'</p><div class="pg">'+
     cand.map(function(f){return '<button type="button" class="pgi tripi" data-link="'+esc(f.id)+'"><b>'+esc(f.name)+'</b><small>'+esc([f.place,fmtDate(f.metDate)].filter(Boolean).join(' · ')||L('Noch ohne Ort','No place yet'))+'</small></button>'}).join('')+
@@ -6140,13 +6143,8 @@ function frLinkEntry(r,force){
   });
 }
 /* Wohnort aus dem geteilten Profil übernehmen, nur wenn die Person ihn teilt und im Eintrag noch keiner steht */
-function frTakeHome(f,u){
-  var p=circle.pals[u],h=p&&p.home;
-  if(!h||!h.name||f.home)return f;
-  f.home=h.name;if(h.lat!=null&&h.lon!=null){f.homeLat=h.lat;f.homeLon=h.lon}
-  return f;
-}
-function frAfterLink(f){var g=store.friends.find(function(x){return x.id===f.id})||f;if(g.place||g.photo)openDetail(g.id);else frEdit(g)}
+function frTakeHome(f,u){var P=pfOf(u);return P?pfApply(f,P)||f:f}
+function frAfterLink(f){var g=store.friends.find(function(x){return x.id===f.id})||f;if(g.place||(g.photo&&!pfIs(g,'photo')))openDetail(g.id);else frEdit(g)}
 function frUnlinked(exId){return store.friends.filter(function(x){return !x.uid&&!x.example&&x.id!==exId})}
 /* Doppel-Eintrag mit Konto (z. B. beim Annehmen automatisch angelegt) mit altem manuellem Eintrag zusammenführen */
 function frMergeOpen(dup){
@@ -6164,7 +6162,7 @@ function frMergeOpen(dup){
   });
 }
 function frMergeDone(dupId,oldId){
-  var dup=store.friends.find(function(x){return x.id===dupId}),old=store.friends.find(function(x){return x.id===oldId});if(!old)return;
+  var dup=pfUndo(store.friends.find(function(x){return x.id===dupId})),old=store.friends.find(function(x){return x.id===oldId});if(!old)return;
   if(dup&&dup.id!==old.id){
     var P=store.post,ch=false;
     (P.trips||[]).forEach(function(t){if(t.who===dupId){t.who=oldId;ch=true}});
@@ -6192,6 +6190,69 @@ function frMergeDone(dupId,oldId){
   }
   closeAllSheets();openDetail(oldId);
 }
+/* ---------- Profilangaben verknüpfter Freunde ----------
+   Freigabe: pub.pf (Angaben), pub.pfc (auch Handynummer und Geburtstag); steht dann in pals/{uid}.pf, lesen dürfen das nur Freunde.
+   Im Eintrag füllt sie nur leere Felder. f.pfS merkt sich, welcher Wert von der Person kommt (nur der ändert sich mit),
+   f.pfO den Wert, den sie früher über einen Einladungslink geschickt hat. Selbst Eingetragenes bleibt unberührt. */
+var PF_TXT=['nick','insta','phone','birthday','langs','drink','food','job','song'],PF_ALL=['photo','home','veg','noAlc'].concat(PF_TXT),pfCache={},pfBusy=false;
+function pfShare(o,pr,pub){
+  if(!pub.pf)return;var x={};
+  PF_TXT.forEach(function(k){if((k==='phone'||k==='birthday')&&!pub.pfc)return;if(pr[k])x[k]=String(pr[k]).slice(0,200)});
+  if(pr.veg)x.veg=true;if(pr.noAlc)x.noAlc=true;o.pf=x;
+}
+function pfOf(u){
+  var p=circle.pals[u];if(!p)return null;if(pfCache[u]&&pfCache[u].p===p)return pfCache[u].v;
+  var s=p.pf&&typeof p.pf==='object'?p.pf:{},o={};
+  PF_TXT.forEach(function(k){if(typeof s[k]==='string'&&s[k].trim())o[k]=s[k].trim().slice(0,200)});
+  if(o.insta){o.insta=cleanInsta(o.insta);if(!o.insta)delete o.insta}
+  if(o.birthday&&!/^\d{4}-\d{2}-\d{2}$/.test(o.birthday))delete o.birthday;
+  if(s.veg===true)o.veg=true;if(s.noAlc===true)o.noAlc=true;
+  if(typeof p.photo==='string'&&p.photo.length<4e5&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo))o.photo=p.photo;
+  var h=p.home;if(h&&typeof h.name==='string'&&h.name)o.home={t:h.name.slice(0,200),a:typeof h.lat==='number'?h.lat:null,o:typeof h.lon==='number'?h.lon:null,z:typeof h.tz==='string'?h.tz:''};
+  pfCache[u]={p:p,v:o};return o;
+}
+function pfGet(f,k){return k==='home'?(f.home?{t:f.home,a:f.homeLat==null?null:f.homeLat,o:f.homeLon==null?null:f.homeLon,z:f.homeTz||''}:null):f[k]||''}
+function pfPut(f,k,v){if(k==='home'){f.home=v?v.t:'';f.homeLat=v?v.a:null;f.homeLon=v?v.o:null;f.homeTz=v?v.z:''}else f[k]=v||(k==='veg'||k==='noAlc'?false:'')}
+function pfMark(k,v){return !v?'':k==='photo'?v.length+':'+v.slice(-40):k==='home'?v.t+'|'+v.a:String(v)}
+function pfIs(f,k){var s=f.pfS&&f.pfS[k];return !!s&&pfMark(k,pfGet(f,k))===s}
+function pfApply(f,P){
+  var n=Object.assign({},f),S={},O={},ch=false,lk=Array.isArray(f.lockKeys)?f.lockKeys:[],fo=f.pfO||{};
+  PF_ALL.forEach(function(k){
+    var cur=pfGet(f,k),was=pfIs(f,k),own=was?(fo[k]?JSON.parse(fo[k]):''):cur,v=P[k];
+    if(v&&(!own||(k!=='photo'&&lk.indexOf(k)>=0))){
+      S[k]=pfMark(k,v);if(own)O[k]=JSON.stringify(own);
+      if(pfMark(k,cur)!==S[k]){pfPut(n,k,v);ch=true}
+    }else if(was){pfPut(n,k,own);ch=true}
+  });
+  if(!ch&&avKey(S)===avKey(f.pfS)&&avKey(O)===avKey(f.pfO))return null;
+  delete n.pfS;delete n.pfO;if(Object.keys(S).length)n.pfS=S;if(Object.keys(O).length)n.pfO=O;return n;
+}
+function pfUndo(f){return f&&f.pfS?pfApply(f,{})||f:f}
+function pfSync(){
+  if(pfBusy||!circleOn()||!store.postReady||store.choosing)return;pfBusy=true;
+  try{store.friends.slice().forEach(function(f){
+    if(!f.uid||f.example||!frIsFriend(f.uid))return;
+    var P=pfOf(f.uid)||(circle.palGone&&circle.palGone[f.uid]?{}:null);if(!P)return;
+    var n=pfApply(f,P);if(n)store.save(n);
+  })}finally{pfBusy=false}
+}
+/* Steht im Eintrag etwas anderes als im Profil der Person: beides zeigen */
+function pfNote(f,k){
+  var P=f.uid&&!f.example&&frIsFriend(f.uid)&&pfOf(f.uid),v=P&&P[k],own=pfGet(f,k);if(!v||!own||pfIs(f,k))return '';
+  v=k==='home'?v.t:v;own=k==='home'?own.t:own;if(NORM(String(v))===NORM(String(own)))return '';
+  return LT('Im Profil von {0}: {1}','In {0}’s profile: {1}',[esc(first(f.name)),esc(k==='birthday'?fmtDM(v):k==='insta'?'@'+v:v)]);
+}
+function pfHas(){var pr=store.post.profile||{};return !!(pr.name&&(pr.photo||pr.veg||pr.noAlc||PF_TXT.some(function(k){return pr[k]})))}
+var pfAsked=false;
+function pfAsk(){
+  if(pfAsked||!circleOn()||!store.postReady||store.choosing||pubCfg().pf!==undefined||!pfHas()||!frFriendUids().length)return;
+  try{if(layer.children.length)return}catch(e){}
+  pfAsked=true;
+  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Sollen deine Freunde dein Profil sehen?','Should your friends see your profile?')+'</h2><p class="hint">'+L('Dein Profilbild und deine Angaben (zum Beispiel Lieblingsessen, Lieblingslied, Instagram) stehen dann automatisch in ihrem Eintrag über dich. Auch dein Level und deine Tauben werden für sie sichtbar. Sehen können das nur Freunde, die du angenommen hast. Ändern kannst du es jederzeit unter Entdecken → Kreis.','Your profile picture and details (such as favourite food, favourite song, Instagram) then show up automatically in their entry about you. Your level and pigeons become visible to them too. Only friends you accepted can see this. You can change it anytime under Explore → Circle.')+'</p><button type="button" class="btn pri" data-pf="all">'+L('Ja, alles zeigen','Yes, show everything')+'</button><button type="button" class="btn" data-pf="some">'+L('Ja, ohne Handynummer und Geburtstag','Yes, without phone number and birthday')+'</button><button type="button" class="btn ghost" data-pf="no">'+L('Nein, lieber nicht','No, thanks')+'</button></div>','chooser-wrap',true);
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-pf]');if(!b)return;var k=b.getAttribute('data-pf'),c=Object.assign({},pubCfg());
+    if(k==='no')c.pf=false;else{c.pf=true;c.pfc=k==='all';c.on=true;c.name=myCircleName()}
+    store.post.pub=c;store.savePost();closeSheet(el);if(c.pf)toast(L('Deine Freunde sehen jetzt dein Profil.','Your friends can now see your profile.'))});
+}
 function avKey(a){if(!a||typeof a!=='object')return '';return Object.keys(a).sort().map(function(k){return k+':'+JSON.stringify(a[k])}).join('|')}
 function frFigSync(u){
   var p=circle.pals[u];if(!p||!p.av)return;
@@ -6203,6 +6264,7 @@ function frFigSync(u){
 }
 function frFigUndo(u){
   if(!fr.ready)return;
+  store.friends.slice().forEach(function(f){if(f.uid===u&&f.pfS)store.save(pfUndo(f))});
   store.friends.forEach(function(f){
     if(f.uid!==u||!f.figSync)return;
     var n=Object.assign({},f,{av:f.guestAv||null});delete n.figSync;delete n.guestAv;delete n.figK;store.save(n);
@@ -6236,9 +6298,12 @@ function frLinkAsk(f,o,done){
     }else{var s=frSeen();s['n:'+o.uid+':'+f.id]=1;frSeenSet(s);onChange();if(done)done(false)}
   });
 }
-function frEdit(f){openForm(f);setTimeout(function(){toast(L('Ihr habt euch ja schon getroffen: Trag Ort, Datum und euer gemeinsames Foto ein.','You have already met: add the place, the date and your photo together.'))},400)}
+/* Nach dem Annehmen kurz auf das Profil der Person warten, damit ihre Angaben schon im Formular stehen */
+function frEdit(f,n){
+  if(circleOn()&&f.uid&&frIsFriend(f.uid)&&!circle.pals[f.uid]&&!(circle.palGone&&circle.palGone[f.uid])&&(n||0)<15){setTimeout(function(){frEdit(f,(n||0)+1)},200);return}
+  openForm(store.friends.find(function(x){return x.id===f.id})||f);setTimeout(function(){toast(L('Ihr habt euch ja schon getroffen: Trag Ort, Datum und euer gemeinsames Foto ein.','You have already met: add the place, the date and your photo together.'))},400)}
 function frPhotoHint(f){
-  if(!f||!f.uid||f.photo)return '';
+  if(!f||!f.uid||(f.photo&&!pfIs(f,'photo')))return '';
   return '<p class="banner soft">'+ic('cam')+' '+L('Noch kein gemeinsames Foto. Macht beim nächsten Treffen eins und füg es hier hinzu.','No photo together yet. Take one next time you meet and add it here.')+'</p>';
 }
 function frRowHTML(r,kind){
@@ -6502,6 +6567,8 @@ function circleHTML(){
   var pub=pubCfg(),mine=circle.pals[circle.me];
   h+=_t('<section class="tell"><h3 class="who">Mein Eintrag im Kreis</h3><form class="form" data-form novalidate autocomplete="off"><label class="fl"><span>Dein Name im Kreis</span><input name="cname" value="')+esc(myCircleName())+_t('" maxlength="40" placeholder="Wie sollen dich die anderen sehen?"></label>')+
     '<label class="chk"><input type="checkbox" name="on"'+(pub.on?' checked':'')+(QUESTS_ON?_t('> <span>Mein Level und meine geschafften Challenges für den Kreis sichtbar machen</span></label>'):'> <span>'+L('Mein Level und meine Tauben für Freunde sichtbar machen','Show my level and pigeons to friends')+'</span></label>')+
+    '<label class="chk"><input type="checkbox" name="pf"'+(pub.pf?' checked':'')+'> <span>'+L('Meine Profilangaben im Eintrag meiner Freunde anzeigen (Bild, Lieblingsessen, Lieblingslied, Instagram …)','Show my profile details in my friends’ entries (picture, favourite food, favourite song, Instagram …)')+'</span></label>'+
+    '<label class="chk"><input type="checkbox" name="pfc"'+(pub.pfc?' checked':'')+'> <span>'+L('Dabei auch Handynummer und Geburtstag zeigen','Include my phone number and birthday')+'</span></label>'+
     '<label class="chk"><input type="checkbox" name="loc"'+(pub.loc?' checked':'')+'> <span>Auch meinen Wohnort und meine Reisen teilen (für das Wiedersehen-Radar)</span></label>'+
     '<label class="chk"><input type="checkbox" name="stop"'+(pub.stop!==false?' checked':'')+'> <span>'+L('Brieftauben meiner Freunde dürfen bei mir Halt machen (Foto dazulegen, weiterfliegen)','Carrier pigeons of my friends may stop at my place (add a photo, fly on)')+'</span></label>'+
     _t('<button type="button" class="btn pri" data-act="save-pub">Speichern</button></form>')+(mine?_t('<p class="hint">Aktuell sichtbar als Level ')+mine.level+' mit '+mine.xp+_t(' XP.</p>'):_t('<p class="hint">Noch nicht sichtbar. Dein Name und der erste Haken reichen.</p>'))+'</section>';
@@ -6527,7 +6594,7 @@ function openCircle(){
       var fm=$('[data-form]',el),nm=(fm.elements.cname.value||'').trim();
       if(!nm){toast(_t('Gib einen Namen für den Kreis ein.'));return}
       var wasOn=pubCfg().on;
-      store.post.pub={name:nm,on:fm.elements.on.checked,loc:fm.elements.loc.checked,stop:fm.elements.stop.checked};store.savePost();
+      var pfOn=fm.elements.pf.checked,pfWas=pubCfg().pf;store.post.pub={name:nm,on:fm.elements.on.checked||pfOn,loc:fm.elements.loc.checked,stop:fm.elements.stop.checked};if(pfOn||pfWas!==undefined)store.post.pub.pf=pfOn;store.post.pub.pfc=fm.elements.pfc.checked;store.savePost();
       if(store.post.pub.on)circlePublish(true);else if(wasOn)circleUnpublish();
       toast(store.post.pub.on?_t('Gespeichert. Dein Eintrag ist im Kreis sichtbar.'):_t('Gespeichert. Du bist im Kreis nicht sichtbar.'));paint();return;
     }
@@ -7152,7 +7219,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=146;/* gleiche Nummer wie V in sw.js */
+var APP_VER=147;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7353,7 +7420,7 @@ function openLegal(){
   var p=cfgProv(),de=APP_LANG!=='en',cloud=window.WAYPALS_AUTH?'Firebase (Google Cloud, EU)':L('der Speicher der Plattform, auf der du die App geöffnet hast','the storage of the platform on which you opened the app');
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</h2>';
   h+='<section class="tell"><h3 class="who">'+L('Anbieter','Provider')+'</h3><p>'+(p?esc(p.name||'')+'<br>'+esc(p.address||'')+'<br>'+esc(p.email||''):L('Die Angaben des Anbieters werden vor der Veröffentlichung ergänzt.','The provider details are added before publication.'))+'</p></section>';
-  h+='<section class="tell"><h3 class="who">'+L('Welche Daten gespeichert werden','What data is stored')+'</h3><p>'+LT("Deine Einträge (Namen, Orte, Geburtstage, Notizen, Fotos, Reisen) bleiben auf deinem Gerät. Wenn du angemeldet bist, werden sie zusätzlich verschlüsselt übertragen und in deinem privaten Bereich bei {0} gespeichert, damit du sie auf mehreren Geräten hast. Niemand außer dir kann diesen Bereich lesen.","Your entries (names, places, birthdays, notes, photos, trips) stay on your device. When you are signed in, they are also transmitted encrypted and stored in your private area at {0} so you have them on several devices. Nobody but you can read this area.",[cloud])+'</p><p>'+L('Nur wenn du den Waypals-Kreis nutzt, sind dein gewählter Name, dein Level, deine Taubensammlung, Tauschangebote und, wenn du es erlaubst, Wohnort und Reisen für deine Freunde sichtbar. Das kannst du jederzeit abschalten.','Only if you use the Waypals Circle are your chosen name, level, pigeon collection, trade offers and, if you allow it, home and trips visible to your friends. You can switch this off at any time.')+'</p></section>';
+  h+='<section class="tell"><h3 class="who">'+L('Welche Daten gespeichert werden','What data is stored')+'</h3><p>'+LT("Deine Einträge (Namen, Orte, Geburtstage, Notizen, Fotos, Reisen) bleiben auf deinem Gerät. Wenn du angemeldet bist, werden sie zusätzlich verschlüsselt übertragen und in deinem privaten Bereich bei {0} gespeichert, damit du sie auf mehreren Geräten hast. Niemand außer dir kann diesen Bereich lesen.","Your entries (names, places, birthdays, notes, photos, trips) stay on your device. When you are signed in, they are also transmitted encrypted and stored in your private area at {0} so you have them on several devices. Nobody but you can read this area.",[cloud])+'</p><p>'+L('Nur wenn du den Waypals-Kreis nutzt, sind dein gewählter Name, dein Level, deine Taubensammlung, Tauschangebote und, wenn du es erlaubst, Wohnort, Reisen und Profilangaben (Bild, Vorlieben, Instagram, auf Wunsch Handynummer und Geburtstag) für deine Freunde sichtbar. Das kannst du jederzeit abschalten.','Only if you use the Waypals Circle are your chosen name, level, pigeon collection, trade offers and, if you allow it, home, trips and profile details (picture, likes, Instagram and, if you choose, phone number and birthday) visible to your friends. You can switch this off at any time.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Daten anderer Menschen','Other people\'s data')+'</h3><p>'+L('Wenn du Namen, Telefonnummern, Geburtstage oder Fotos anderer einträgst, brauchst du ihr Einverständnis. Die App ist für den privaten Gebrauch gedacht. Auf Wunsch einer Person löschst du ihren Eintrag.','If you enter other people\'s names, phone numbers, birthdays or photos, you need their consent. The app is meant for private use. Delete a person\'s entry if they ask you to.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Deine Rechte','Your rights')+'</h3><p>'+L('Du kannst deine Daten jederzeit als Backup speichern (Einstellungen) und dein Konto samt allen Daten in den Einstellungen löschen.','You can save your data as a backup at any time (Settings) and delete your account with all data in Settings.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Quellen und Marken','Sources and trademarks')+'</h3><p class="hint">'+L('Kartendaten: Natural Earth (gemeinfrei). Schriften: Nunito, Caveat und Patrick Hand (SIL Open Font License). „QR Code" ist eine eingetragene Marke von DENSO WAVE INCORPORATED. Instagram und WhatsApp sind Marken ihrer jeweiligen Inhaber. Waypals steht in keiner Verbindung zu diesen Unternehmen. Figuren, Stempel und Symbole sind eigene Gestaltungen.','Map data: Natural Earth (public domain). Fonts: Nunito, Caveat and Patrick Hand (SIL Open Font License). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. Instagram and WhatsApp are trademarks of their respective owners. Waypals is not affiliated with these companies. Figures, stamps and symbols are original designs.')+'<br>© OpenStreetMap contributors (ODbL) · Photon by komoot · MyMemory</p><p class="hint">'+L('Dieser Text ist keine Rechtsberatung.','This text is not legal advice.')+'</p></section>';
@@ -8825,7 +8892,7 @@ function placeXP(items,homeCountry){
 function xpMe(){
   var fr=allFriends(),today=todayISO(),o={people:0,cities:0,countries:0,work:0,challenges:0,other:0},items=[];
   fr.forEach(function(f){
-    o.people+=XP_PERSON+(f.byFriend?10:0)+(f.story?5:0)+(f.photo?5:0);
+    o.people+=XP_PERSON+(f.byFriend?10:0)+(f.story?5:0)+(f.photo&&!pfIs(f,'photo')?5:0);
     if(f.place)items.push({name:f.place,country:fixCountry(f.country,f.lat,f.lon),lat:f.lat,lon:f.lon});
     if(f.capsule&&f.capsule.openedAt)o.other+=25;
   });
@@ -9379,7 +9446,7 @@ function myProfile(){return store.post.profile||{}}
 function openProfile(){
   var p=Object.assign({veg:!!myDiet().veg,noAlc:!!myDiet().noAlc},myProfile());
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button><button type="button" class="btn pri" data-act="save">Speichern</button></div><h2 class="stitle">Mein Profil</h2>')+
-    _t('<p class="hint">Was sich nie ändert: einmal eintragen, dann kann jede Person, die Waypals hat, es per QR-Code von deinem Handy übernehmen. Das Foto wird nicht mitgeschickt, deine Figur schon. Nur du siehst dein Profil.</p>')+
+    _t('<p class="hint">Was sich nie ändert: einmal eintragen, dann kann jede Person, die Waypals hat, es per QR-Code von deinem Handy übernehmen. Das Foto wird nicht mitgeschickt, deine Figur schon.</p>')+'<p class="hint">'+(pubCfg().on&&pubCfg().pf?L('Deine Freunde bei Waypals sehen dein Profil in ihrem Eintrag über dich. Ändern kannst du das unter Entdecken → Kreis.','Your friends on Waypals see your profile in their entry about you. You can change this under Explore → Circle.'):L('Freunde bei Waypals sehen diese Angaben erst, wenn du sie unter Entdecken → Kreis freigibst.','Friends on Waypals only see these details once you share them under Explore → Circle.'))+'</p>'+
     '<form class="form" novalidate autocomplete="off"><div class="photoblock"><div data-ph></div><div class="pcol"><label class="btn" for="me-cam">'+ic('cam')+_t('Selfie aufnehmen')+'</label><input id="me-cam" type="file" accept="image/*" capture="user" hidden><label class="btn sm" for="me-gal">'+_t('Aus Galerie')+'</label><input id="me-gal" type="file" accept="image/*" hidden><button type="button" class="btn ghost sm" data-act="ph-del" hidden>'+_t('Foto entfernen')+'</button></div></div>'+fld(_t('Name'),'name',p.name,'class="hand-input"')+fld(_t('Spitzname'),'nick',p.nick,'')+fld(_t('Instagram'),'insta',p.insta?('@'+p.insta):'','placeholder="@name" autocapitalize="none" autocorrect="off"')+fld(_t('Handynummer'),'phone',p.phone,'type="tel" placeholder="+49 …"')+fld(_t('Geburtstag'),'birthday',p.birthday,'type="date"')+
     '<div data-pp="home"></div>'+fld(_t('Sprachen'),'langs',p.langs,'')+fld(_t('Was trinkst du gern?'),'drink',p.drink,'')+fld(_t('Lieblingsessen'),'food',p.food,'')+fld(L('Beruf, Studium oder Ausbildung','Job, studies or apprenticeship'),'job',p.job,'')+fld(L('Lieblingslied','Favourite song'),'song',p.song,'')+
     '<div class="chk"><label><input type="checkbox" name="veg"'+(p.veg?' checked':'')+_t('> ich esse vegetarisch</label><label><input type="checkbox" name="noAlc"')+(p.noAlc?' checked':'')+_t('> ich trinke keinen Alkohol</label></div>')+
@@ -9412,6 +9479,7 @@ function openProfile(){
   }
   function save(){
     var pr=collect();if(!pr.name){var er=$('.err',el),ni=$('[name=name]',el);er.hidden=false;er.textContent=_t('Bitte trag deinen Namen ein.');toast(_t('Bitte trag deinen Namen ein.'));try{ni.scrollIntoView({block:'center',behavior:'smooth'});ni.focus({preventScroll:true})}catch(x){}return null}
+    if(myProfile().fav)pr.fav=myProfile().fav;
     store.post.profile=pr;store.post.diet={veg:pr.veg,noAlc:pr.noAlc};
     if(pr.homeLat!=null)store.post.me={name:pr.home,lat:pr.homeLat,lon:pr.homeLon,tz:pr.homeTz};
     store.savePost();if(S.tab==='me')renderMain();return pr;
@@ -9685,10 +9753,11 @@ try{new MutationObserver(setBar).observe(layer,{childList:true});new MutationObs
 var repaints=[];
 function onChange(){
   try{trSync()}catch(e){}
+  try{pfSync()}catch(e){}
   try{circlePublish()}catch(e){}
   try{unSync()}catch(e){}
   try{frBadge()}catch(e){}
-  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}
+  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pfAsk,6000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}
   try{bellBadge()}catch(e){}
   var chip=$('#sync');
   var txt=store.mode==='cloud'?_t('In deinem Konto gespeichert'):store.mode==='local'?_t('Nur auf diesem Gerät'):_t('Lädt …');
@@ -9800,6 +9869,7 @@ function openForm(existing,draft){
   var form=$('form',el),err=$('.err',el),lk=Array.isArray(d.lockKeys)?d.lockKeys:[];
   function paintPhoto(){$('[data-ph]',el).innerHTML='<div class="polaroid sm">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<div class="ph">'+esc(($('[name=name]',el).value||'?').trim().charAt(0).toUpperCase()||'?')+'</div>')+'</div>'}
   paintPhoto();
+  if(d.uid&&d.pfS&&!lk.length)$('.form',el).insertAdjacentHTML('afterbegin','<p class="banner soft">'+LT('{0} teilt Angaben aus dem eigenen Profil. Sie stehen schon hier und ändern sich automatisch mit. Was du selbst änderst, bleibt so, wie du es einträgst.','{0} shares details from their own profile. They are already filled in here and update automatically. Anything you change yourself stays the way you enter it.',[esc(first(d.name))])+'</p>');
   if(d.figSync&&d.uid){var avh=$('[data-av]',el);avh=avh&&(avh.closest('details')||avh);if(avh){avh.insertAdjacentHTML('beforebegin','<p class="hint figown">'+LT('Diese Figur hat {0} selbst gebaut. Sie ändert sich mit, wenn {0} sie ändert.','{0} built this figure. It changes when {0} changes it.',[esc(first(d.name))])+'</p>');avh.hidden=true}}
   var avEd=d.figSync&&d.uid?{get:function(){return d.av},set:function(){}}:avatarEditor($('[data-av]',el),{av:d.av||null,name:d.name,photo:'',lang:APP_LANG==='de'?'de':'en',countryFn:function(){try{var hh0=ppHome.get();return hh0.country||countryOf(hh0.text)}catch(e){return ''}}});
   
@@ -12373,15 +12443,15 @@ function openCapsule(f){
 function kv(label,value,copy,sub){return '<div class="kv"><dt>'+label+'</dt><dd>'+value+(sub?'<small>'+sub+'</small>':'')+'</dd>'+(copy?'<button type="button" class="copy" data-copy="'+esc(copy)+'" aria-label="'+esc(label)+' kopieren">'+ic('copy')+'</button>':'<span></span>')+'</div>'}
 function detailHTML(f){
   var fn=first(f.name),rows='';
-  if(f.insta)rows+=kv(_t('Instagram'),'<a href="https://www.instagram.com/'+encodeURIComponent(f.insta)+'/" target="_blank" rel="noopener noreferrer">@'+esc(f.insta)+'</a>','@'+f.insta);
-  if(f.phone){var digits=f.phone.replace(/[^\d]/g,'');var wa=/^\s*(\+|00)/.test(f.phone)&&digits.length>6?' <a href="https://wa.me/'+digits.replace(/^00/,'')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';rows+=kv(_t('Handy'),esc(f.phone)+wa,f.phone)}
-  if(f.birthday){var db=daysToBirthday(f.birthday);rows+=kv(_t('Geburtstag'),esc(fmtDM(f.birthday)),'',db!=null?_t('Nächster Geburtstag ')+inDays(db):'')}
-  if(f.home){var lt=localTime(f.homeTz);rows+=kv(_t('Zuhause'),esc(f.home),'',lt?_t('Dort ist es gerade ')+esc(lt.text)+(lt.late?L('. Schreib besser später.','. Better to write later.'):'.'):'')}
-  if(f.langs)rows+=kv(_t('Sprachen'),esc(f.langs));
-  if(f.drink)rows+=kv(_t('Trinkt gern'),esc(f.drink));
-  if(f.food)rows+=kv(_t('Lieblingsessen'),esc(f.food));
-  if(f.job)rows+=kv(L('Beruf / Studium','Job / studies'),esc(f.job));
-  if(f.song)rows+=kv(L('Lieblingslied','Favourite song'),'<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(f.song)+'" target="_blank" rel="noopener noreferrer">'+esc(f.song)+'</a>',f.song);
+  if(f.insta)rows+=kv(_t('Instagram'),'<a href="https://www.instagram.com/'+encodeURIComponent(f.insta)+'/" target="_blank" rel="noopener noreferrer">@'+esc(f.insta)+'</a>','@'+f.insta,pfNote(f,'insta'));
+  if(f.phone){var digits=f.phone.replace(/[^\d]/g,'');var wa=/^\s*(\+|00)/.test(f.phone)&&digits.length>6?' <a href="https://wa.me/'+digits.replace(/^00/,'')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'';rows+=kv(_t('Handy'),esc(f.phone)+wa,f.phone,pfNote(f,'phone'))}
+  if(f.birthday){var db=daysToBirthday(f.birthday);rows+=kv(_t('Geburtstag'),esc(fmtDM(f.birthday)),'',[db!=null?_t('Nächster Geburtstag ')+inDays(db):'',pfNote(f,'birthday')].filter(Boolean).join('<br>'))}
+  if(f.home){var lt=localTime(f.homeTz);rows+=kv(_t('Zuhause'),esc(f.home),'',[lt?_t('Dort ist es gerade ')+esc(lt.text)+(lt.late?L('. Schreib besser später.','. Better to write later.'):'.'):'',pfNote(f,'home')].filter(Boolean).join('<br>'))}
+  if(f.langs)rows+=kv(_t('Sprachen'),esc(f.langs),'',pfNote(f,'langs'));
+  if(f.drink)rows+=kv(_t('Trinkt gern'),esc(f.drink),'',pfNote(f,'drink'));
+  if(f.food)rows+=kv(_t('Lieblingsessen'),esc(f.food),'',pfNote(f,'food'));
+  if(f.job)rows+=kv(L('Beruf / Studium','Job / studies'),esc(f.job),'',pfNote(f,'job'));
+  if(f.song)rows+=kv(L('Lieblingslied','Favourite song'),'<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(f.song)+'" target="_blank" rel="noopener noreferrer">'+esc(f.song)+'</a>',f.song,pfNote(f,'song'));
   if(f.veg||f.noAlc)rows+=kv(_t('Ernährung'),[f.veg?'vegetarisch':'',f.noAlc?_t('ohne Alkohol'):''].filter(Boolean).join(', '));
   if(f.bring)rows+=kv(_t('Mitbringen'),esc(f.bring));
   if(f.tags&&f.tags.length)rows+=kv(_t('Tags'),f.tags.map(esc).join(', '));
@@ -12413,7 +12483,7 @@ function detailHTML(f){
     '<div><h2 class="dname hand">'+esc(f.name)+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+'</h2><p class="dmeta">'+meta.join(' · ')+'</p>'+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(f.lat!=null?'<button type="button" class="btn sm" data-act="showmap">'+ic('pin')+_t('Auf dem Globus</button>'):'')+(f.uid&&!f.example&&frUnlinked(f.id).length?'<button type="button" class="btn sm" data-act="frmerge">'+L('Alten Eintrag verbinden','Link old entry')+'</button>':'')+'<button type="button" class="btn sm pri" data-act="pigeon">'+ic('dove')+_t('Brieftaube schicken</button><button type="button" class="btn sm" data-act="trip">')+ic('plane')+_t('Reise eintragen</button></div>')+'</div></header>'+
     _t('<section class="tell"><h3 class="who">Unsere Geschichte</h3>')+story+'</section>'+
     (f.sig?_t('<section><p class="who">Unterschrift</p>')+sigSvg(f.sig)+'</section>':'')+bookHTML(f)+albumHTML(f)+momentsHTML(f)+
-    (rows?'<dl class="kvs">'+rows+'</dl>':'')+trh+pgh+statsHTML(f)+cap+
+    (rows?'<dl class="kvs">'+rows+'</dl>':'')+(f.pfS&&!f.example?'<p class="hint">'+LT('{0} teilt das eigene Profil mit dir. Diese Angaben ändern sich automatisch mit, deine eigenen bleiben.','{0} shares their profile with you. Those details update automatically, your own stay as they are.',[esc(fn)])+'</p>':'')+trh+pgh+statsHTML(f)+cap+
     (f.example?'':_t('<div class="dz"><button type="button" class="btn danger" data-act="del">Eintrag löschen</button></div>'));
 }
 
