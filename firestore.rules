@@ -139,6 +139,84 @@ service cloud.firestore {
       allow update, delete: if request.auth != null
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
+    // Tauben-Tausch. Eine Taube (birds) hat immer genau einen Besitzer. Den Besitzer wechselt sie nur in derselben
+    // Transaktion, in der ein offenes Angebot (trades) vom Empfänger angenommen wird: alles oder nichts.
+    function moved(id, old, now, tid) {
+      let t = getAfter(/databases/$(database)/documents/trades/$(tid)).data;
+      return t.status == 'done' && t.doneAt == request.time && t.to == request.auth.uid
+        && ((id in t.give && old == t.from && now == t.to) || (id in t.take && old == t.to && now == t.from));
+    }
+    function arrived(id, owner, skin) {
+      let b = getAfter(/databases/$(database)/documents/birds/$(id)).data;
+      return b.at == request.time && b.owner == owner && b.skin == skin;
+    }
+    match /birds/{id} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null
+        && (resource.data.owner == request.auth.uid || resource.data.by == request.auth.uid);
+      // Feste Kennung (Sammler + Sorte + Nummer): dieselbe Taube lässt sich nie zweimal eintragen
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['by','owner','skin','k','t','at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.skin.matches('^[^/_|]{2,40}[|][0-4]$')
+        && request.resource.data.k is int && request.resource.data.k >= 1 && request.resource.data.k <= 50
+        && id == request.auth.uid + '_' + request.resource.data.skin + '_' + string(request.resource.data.k)
+        && request.resource.data.at == request.time
+        && ((request.resource.data.owner == request.auth.uid && request.resource.data.t == '')
+          || moved(id, request.auth.uid, request.resource.data.owner, request.resource.data.t));
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner','t','at'])
+        && request.resource.data.at == request.time
+        && ((resource.data.owner == request.auth.uid && request.resource.data.owner == '' && request.resource.data.t == resource.data.t)
+          || moved(id, resource.data.owner, request.resource.data.owner, request.resource.data.t));
+      // Nur beim Löschen des Kontos: eigene, nie vertauschte bzw. zurückgekehrte Tauben
+      allow delete: if request.auth != null
+        && resource.data.owner == request.auth.uid && resource.data.by == request.auth.uid;
+    }
+    match /trades/{id} {
+      allow read: if request.auth != null && (resource == null
+        || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['from','to','fromName','toName','give','giveS','want','status','re','at','upd'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
+        && request.resource.data.toName is string && request.resource.data.toName.size() <= 60
+        && request.resource.data.re is string && request.resource.data.re.size() <= 60
+        && request.resource.data.status == 'open'
+        && request.resource.data.at == request.time && request.resource.data.upd is int
+        && request.resource.data.give is list && request.resource.data.give.size() >= 1 && request.resource.data.give.size() <= 4
+        && request.resource.data.give.toSet().size() == request.resource.data.give.size()
+        && request.resource.data.giveS is list && request.resource.data.giveS.size() == request.resource.data.give.size()
+        && request.resource.data.want is list && request.resource.data.want.size() <= 4
+        && request.resource.data.giveS.join(',').size() <= 200 && request.resource.data.want.join(',').size() <= 200
+        && (isFriend(request.auth.uid + '_' + request.resource.data.to) || isFriend(request.resource.data.to + '_' + request.auth.uid))
+        && !blockedBy(request.resource.data.to);
+      // Zurückziehen (Absender), ablehnen oder mit Gegenangebot beantworten (Empfänger)
+      allow update: if request.auth != null && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','upd'])
+        && request.resource.data.upd is int
+        && ((resource.data.from == request.auth.uid && request.resource.data.status == 'withdrawn')
+          || (resource.data.to == request.auth.uid && request.resource.data.status in ['declined','countered']));
+      // Annehmen (Empfänger, bis 14 Tage): nur wenn in derselben Transaktion wirklich alle Tauben angekommen sind
+      allow update: if request.auth != null && resource.data.status == 'open'
+        && resource.data.to == request.auth.uid && request.resource.data.status == 'done'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','upd','take','doneAt'])
+        && request.resource.data.upd is int && request.resource.data.doneAt == request.time
+        && request.time < resource.data.at + duration.value(14, 'd')
+        && request.resource.data.take is list && request.resource.data.take.size() == resource.data.want.size()
+        && request.resource.data.take.toSet().size() == request.resource.data.take.size()
+        && arrived(resource.data.give[0], resource.data.to, resource.data.giveS[0])
+        && (resource.data.give.size() < 2 || arrived(resource.data.give[1], resource.data.to, resource.data.giveS[1]))
+        && (resource.data.give.size() < 3 || arrived(resource.data.give[2], resource.data.to, resource.data.giveS[2]))
+        && (resource.data.give.size() < 4 || arrived(resource.data.give[3], resource.data.to, resource.data.giveS[3]))
+        && (resource.data.want.size() < 1 || arrived(request.resource.data.take[0], resource.data.from, resource.data.want[0]))
+        && (resource.data.want.size() < 2 || arrived(request.resource.data.take[1], resource.data.from, resource.data.want[1]))
+        && (resource.data.want.size() < 3 || arrived(request.resource.data.take[2], resource.data.from, resource.data.want[2]))
+        && (resource.data.want.size() < 4 || arrived(request.resource.data.take[3], resource.data.from, resource.data.want[3]));
+      allow delete: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
     // Wander-Taube: anlegen nur als Absender; weitergeben nur wer die Taube gerade hat; löschen nur Absender
     match /flocks/{id} {
       allow read: if request.auth != null

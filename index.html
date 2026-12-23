@@ -214,6 +214,11 @@ textarea.ruled:focus{box-shadow:none}
 .dxfold>summary::after{content:"›";font-size:1.4rem;line-height:1;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
 .dxfold[open]>summary::after{transform:rotate(-90deg)}
 .dxfold:not([open]){padding-block:7px}
+.txc{display:grid;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--sheet)}.txc.hot{border-color:var(--pen)}.txh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.txh small{color:var(--muted);flex:none}
+.txs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}.txs>.ic{margin-top:40px;color:var(--muted);width:22px;height:22px}.txd>small{display:block;color:var(--muted);margin-bottom:4px}.txr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.txb{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 3px 6px;border:2px solid var(--rc,var(--line));border-radius:14px;background:var(--sheet);color:var(--ink);font:inherit;min-width:0;text-align:center}.txb .pgico{width:42px;height:52px}.txb span.txn{font-size:.72rem;line-height:1.2;max-width:100%;overflow-wrap:anywhere;hyphens:auto}.txb i{position:absolute;right:5px;top:2px;font-style:normal;font-size:.7rem;font-weight:800;color:var(--muted)}.txb em{position:absolute;left:5px;top:1px;font-style:normal;font-size:.85rem;color:var(--pin)}.txb.no{opacity:.45;border-style:dashed}button.txb{cursor:pointer}button.txb:disabled{opacity:.35;cursor:default}
+.txg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}.txadd{border:2px dashed var(--line);border-radius:14px;background:none;color:var(--muted);font:inherit;font-size:1.6rem;min-height:92px;cursor:pointer}.txadd[aria-expanded=true]{border-color:var(--pen);color:var(--pen)}
+.txp{display:grid;gap:10px;padding:12px;border-radius:18px;background:var(--pen-soft)}.txf{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.txf>span:nth-child(2){flex:1;min-width:0;display:grid}.txf small{color:var(--muted)}.txw{color:var(--muted);font-size:.88rem;margin:0}.txl{display:grid;gap:12px;margin:12px 0}
 .dxfolds{display:grid;gap:6px}.dxfolds>.dxfold{margin:0}
 .dxfold>small,.dxfold>p{display:block;margin:6px 0 0}.dxfold>div{margin-top:8px}
 .dxfold>summary b{font-size:1rem}
@@ -848,6 +853,7 @@ var I18N_ALL={"en":{"Brieftaube":"Carrier pigeon","Flotte Taube":"Swift pigeon",
 (function(x){Object.keys(x).forEach(function(l){I18N_ALL[l]=Object.assign(I18N_ALL[l]||{},x[l])})})({"es":{"Fehler melden":"Informar de un error","Waypals: Fehler melden":"Waypals: informar de un error","Was ist passiert, und wo in der App?":"¿Qué ha pasado y en qué parte de la app?","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"Deja las líneas siguientes, nos ayudan a encontrar la causa:"},"fr":{"Fehler melden":"Signaler un problème","Waypals: Fehler melden":"Waypals : signaler un problème","Was ist passiert, und wo in der App?":"Que s’est-il passé, et où dans l’app ?","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"Laisse les lignes suivantes, elles nous aident à trouver la cause :"},"it":{"Fehler melden":"Segnala un problema","Waypals: Fehler melden":"Waypals: segnala un problema","Was ist passiert, und wo in der App?":"Che cosa è successo, e in quale punto dell’app?","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"Lascia le righe seguenti, ci aiutano a trovare la causa:"},"pt":{"Fehler melden":"Comunicar um erro","Waypals: Fehler melden":"Waypals: comunicar um erro","Was ist passiert, und wo in der App?":"O que aconteceu, e em que parte da app?","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"Deixa as linhas seguintes, ajudam-nos a encontrar a causa:"},"sq":{"Fehler melden":"Raporto një gabim","Waypals: Fehler melden":"Waypals: raporto një gabim","Was ist passiert, und wo in der App?":"Çfarë ndodhi dhe ku në aplikacion?","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"Të lutem lëri rreshtat e mëposhtëm, na ndihmojnë të gjejmë shkakun:"},"ar":{"Fehler melden":"الإبلاغ عن خطأ","Waypals: Fehler melden":"Waypals: الإبلاغ عن خطأ","Was ist passiert, und wo in der App?":"ماذا حدث، وأين في التطبيق؟","Bitte lass die folgenden Zeilen stehen, sie helfen bei der Suche:":"يُرجى إبقاء الأسطر التالية، فهي تساعدنا في إيجاد السبب:"}});
 (function(x){Object.keys(x).forEach(function(l){I18N_ALL[l]=Object.assign(I18N_ALL[l]||{},x[l])})})({"es": {"Tauben": "Palomas", "Zuletzt geändert": "Último cambio", "Konto-Stand behalten": "Mantener datos de la cuenta", "Empfohlen": "Recomendado", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "Sigues con los datos de tu cuenta. Los datos de este dispositivo no se suben, pero se guardan aquí como copia de seguridad.", "Beide zusammenführen": "Combinar ambos", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "Se combinan personas, palomas, viajes y publicaciones de ambos. El perfil y los ajustes vienen de la cuenta.", "Stand dieses Geräts übernehmen": "Usar los datos de este dispositivo", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "El nivel, las palomas, los viajes y el perfil de la cuenta se sustituyen por los de este dispositivo. Las personas de la cuenta se conservan.", "Beide Stände vorher als Datei sichern": "Guardar antes ambos como archivo", "Zwei verschiedene Stände": "Dos versiones distintas", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "{0} ya tiene datos guardados. Este dispositivo tiene otros.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "Esta cuenta ya tiene datos guardados. Este dispositivo tiene otros.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "Elige con cuáles quieres seguir. Nada se sobrescribe sin tu confirmación.", "Dieses Gerät": "Este dispositivo", "Dein Konto": "Tu cuenta", "Das passiert beim Ja": "Esto pasa si confirmas", "Dieses Gerät zeigt danach den Konto-Stand:": "Este dispositivo mostrará los datos de la cuenta:", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "Tu cuenta queda exactamente como está. Los datos anteriores de este dispositivo se guardan aquí como copia de seguridad.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "Atención: los datos de tu cuenta se sobrescribirán. Después verás los datos de este dispositivo en todos tus dispositivos.", "So ändert sich dein Konto:": "Así cambia tu cuenta:", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "Los datos anteriores de la cuenta se guardan en este dispositivo como copia de seguridad.", "Es geht nichts verloren.": "No se pierde nada.", "Ja, Konto-Stand nehmen": "Sí, usar datos de la cuenta", "Ja, zusammenführen": "Sí, combinar", "Ja, Konto überschreiben": "Sí, sobrescribir la cuenta"}, "fr": {"Tauben": "Pigeons", "Zuletzt geändert": "Dernière modification", "Konto-Stand behalten": "Garder les données du compte", "Empfohlen": "Recommandé", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "Tu continues avec les données de ton compte. Celles de cet appareil ne sont pas envoyées, mais restent ici comme sauvegarde.", "Beide zusammenführen": "Fusionner les deux", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "Les personnes, pigeons, voyages et publications des deux sont réunis. Le profil et les réglages viennent du compte.", "Stand dieses Geräts übernehmen": "Utiliser les données de cet appareil", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "Le niveau, les pigeons, les voyages et le profil du compte sont remplacés par ceux de cet appareil. Les personnes du compte sont conservées.", "Beide Stände vorher als Datei sichern": "Enregistrer d’abord les deux dans un fichier", "Zwei verschiedene Stände": "Deux versions différentes", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "{0} a déjà des données enregistrées. Cet appareil en a d’autres.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "Ce compte a déjà des données enregistrées. Cet appareil en a d’autres.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "Choisis avec lesquelles continuer. Rien n’est écrasé sans ta confirmation.", "Dieses Gerät": "Cet appareil", "Dein Konto": "Ton compte", "Das passiert beim Ja": "Ce qui se passe si tu confirmes", "Dieses Gerät zeigt danach den Konto-Stand:": "Cet appareil affichera ensuite les données du compte :", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "Ton compte reste exactement tel quel. Les données précédentes de cet appareil restent ici comme sauvegarde.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "Attention : les données de ton compte seront écrasées. Tous tes appareils afficheront ensuite les données de cet appareil.", "So ändert sich dein Konto:": "Voici comment ton compte change :", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "Les données précédentes du compte sont gardées sur cet appareil comme sauvegarde.", "Es geht nichts verloren.": "Rien n’est perdu.", "Ja, Konto-Stand nehmen": "Oui, garder le compte", "Ja, zusammenführen": "Oui, fusionner", "Ja, Konto überschreiben": "Oui, écraser le compte"}, "it": {"Tauben": "Piccioni", "Zuletzt geändert": "Ultima modifica", "Konto-Stand behalten": "Tieni i dati dell’account", "Empfohlen": "Consigliato", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "Continui con i dati del tuo account. I dati di questo dispositivo non vengono caricati, ma restano qui come backup.", "Beide zusammenführen": "Unisci entrambi", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "Persone, piccioni, viaggi e post di entrambi vengono uniti. Profilo e impostazioni vengono dall’account.", "Stand dieses Geräts übernehmen": "Usa i dati di questo dispositivo", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "Livello, piccioni, viaggi e profilo dell’account vengono sostituiti da quelli di questo dispositivo. Le persone nell’account restano.", "Beide Stände vorher als Datei sichern": "Salva prima entrambi come file", "Zwei verschiedene Stände": "Due versioni diverse", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "{0} ha già dei dati salvati. Questo dispositivo ne ha altri.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "Questo account ha già dei dati salvati. Questo dispositivo ne ha altri.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "Scegli con quali continuare. Senza la tua conferma non viene sovrascritto nulla.", "Dieses Gerät": "Questo dispositivo", "Dein Konto": "Il tuo account", "Das passiert beim Ja": "Cosa succede se confermi", "Dieses Gerät zeigt danach den Konto-Stand:": "Questo dispositivo mostrerà poi i dati dell’account:", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "Il tuo account resta esattamente com’è. I dati precedenti di questo dispositivo restano qui come backup.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "Attenzione: i dati del tuo account verranno sovrascritti. Poi su tutti i dispositivi vedrai i dati di questo dispositivo.", "So ändert sich dein Konto:": "Ecco come cambia il tuo account:", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "I dati precedenti dell’account vengono conservati su questo dispositivo come backup.", "Es geht nichts verloren.": "Non si perde nulla.", "Ja, Konto-Stand nehmen": "Sì, usa i dati dell’account", "Ja, zusammenführen": "Sì, unisci", "Ja, Konto überschreiben": "Sì, sovrascrivi l’account"}, "pt": {"Tauben": "Pombos", "Zuletzt geändert": "Última alteração", "Konto-Stand behalten": "Manter dados da conta", "Empfohlen": "Recomendado", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "Continuas com os dados da tua conta. Os dados deste dispositivo não são enviados, mas ficam aqui como cópia de segurança.", "Beide zusammenführen": "Juntar ambos", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "Pessoas, pombos, viagens e publicações de ambos são juntados. O perfil e as definições vêm da conta.", "Stand dieses Geräts übernehmen": "Usar os dados deste dispositivo", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "O nível, os pombos, as viagens e o perfil da conta são substituídos pelos deste dispositivo. As pessoas da conta mantêm-se.", "Beide Stände vorher als Datei sichern": "Guardar antes ambos como ficheiro", "Zwei verschiedene Stände": "Duas versões diferentes", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "{0} já tem dados guardados. Este dispositivo tem outros.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "Esta conta já tem dados guardados. Este dispositivo tem outros.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "Escolhe com quais queres continuar. Nada é substituído sem a tua confirmação.", "Dieses Gerät": "Este dispositivo", "Dein Konto": "A tua conta", "Das passiert beim Ja": "O que acontece se confirmares", "Dieses Gerät zeigt danach den Konto-Stand:": "Este dispositivo vai mostrar os dados da conta:", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "A tua conta fica exatamente como está. Os dados anteriores deste dispositivo ficam aqui como cópia de segurança.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "Atenção: os dados da tua conta vão ser substituídos. Depois, todos os teus dispositivos mostram os dados deste dispositivo.", "So ändert sich dein Konto:": "Assim muda a tua conta:", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "Os dados anteriores da conta ficam guardados neste dispositivo como cópia de segurança.", "Es geht nichts verloren.": "Não se perde nada.", "Ja, Konto-Stand nehmen": "Sim, usar dados da conta", "Ja, zusammenführen": "Sim, juntar", "Ja, Konto überschreiben": "Sim, substituir a conta"}, "sq": {"Tauben": "Pëllumba", "Zuletzt geändert": "Ndryshimi i fundit", "Konto-Stand behalten": "Mbaj të dhënat e llogarisë", "Empfohlen": "E rekomanduar", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "Vazhdon me të dhënat e llogarisë sate. Të dhënat e kësaj pajisjeje nuk ngarkohen, por ruhen këtu si kopje rezervë.", "Beide zusammenführen": "Bashko të dyja", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "Njerëzit, pëllumbat, udhëtimet dhe postimet nga të dyja bashkohen. Profili dhe cilësimet vijnë nga llogaria.", "Stand dieses Geräts übernehmen": "Përdor të dhënat e kësaj pajisjeje", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "Niveli, pëllumbat, udhëtimet dhe profili në llogari zëvendësohen me ato të kësaj pajisjeje. Njerëzit në llogari mbeten.", "Beide Stände vorher als Datei sichern": "Ruaji më parë të dyja si skedar", "Zwei verschiedene Stände": "Dy versione të ndryshme", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "{0} ka tashmë të dhëna të ruajtura. Kjo pajisje ka të tjera.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "Kjo llogari ka tashmë të dhëna të ruajtura. Kjo pajisje ka të tjera.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "Zgjidh me cilat do të vazhdosh. Pa konfirmimin tënd nuk mbishkruhet asgjë.", "Dieses Gerät": "Kjo pajisje", "Dein Konto": "Llogaria jote", "Das passiert beim Ja": "Çfarë ndodh nëse konfirmon", "Dieses Gerät zeigt danach den Konto-Stand:": "Kjo pajisje do të shfaqë pastaj të dhënat e llogarisë:", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "Llogaria jote mbetet ashtu siç është. Të dhënat e mëparshme të kësaj pajisjeje ruhen këtu si kopje rezervë.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "Kujdes: të dhënat e llogarisë sate do të mbishkruhen. Pastaj në të gjitha pajisjet do të shohësh të dhënat e kësaj pajisjeje.", "So ändert sich dein Konto:": "Kështu ndryshon llogaria jote:", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "Të dhënat e mëparshme të llogarisë ruhen në këtë pajisje si kopje rezervë.", "Es geht nichts verloren.": "Nuk humbet asgjë.", "Ja, Konto-Stand nehmen": "Po, përdor llogarinë", "Ja, zusammenführen": "Po, bashkoji", "Ja, Konto überschreiben": "Po, mbishkruaj llogarinë"}, "ar": {"Tauben": "الحمام", "Zuletzt geändert": "آخر تعديل", "Konto-Stand behalten": "الاحتفاظ ببيانات الحساب", "Empfohlen": "موصى به", "Du machst mit dem Stand aus deinem Konto weiter. Der Stand dieses Geräts wird nicht hochgeladen, bleibt aber hier als Sicherung liegen.": "تتابع ببيانات حسابك. لا تُرفع بيانات هذا الجهاز، لكنها تبقى هنا كنسخة احتياطية.", "Beide zusammenführen": "دمج الاثنين", "Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.": "يُدمج الأشخاص والحمام والرحلات والمنشورات من الاثنين. الملف الشخصي والإعدادات من الحساب.", "Stand dieses Geräts übernehmen": "استخدام بيانات هذا الجهاز", "Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.": "يُستبدل المستوى والحمام والرحلات والملف الشخصي في الحساب ببيانات هذا الجهاز. يبقى الأشخاص في الحساب.", "Beide Stände vorher als Datei sichern": "احفظ الاثنين أولاً كملف", "Zwei verschiedene Stände": "نسختان مختلفتان", "Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "لدى {0} بيانات محفوظة بالفعل. وعلى هذا الجهاز بيانات أخرى.", "Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.": "لهذا الحساب بيانات محفوظة بالفعل. وعلى هذا الجهاز بيانات أخرى.", "Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.": "اختر ما تريد المتابعة به. لن يُستبدل شيء دون تأكيدك.", "Dieses Gerät": "هذا الجهاز", "Dein Konto": "حسابك", "Das passiert beim Ja": "ما يحدث عند التأكيد", "Dieses Gerät zeigt danach den Konto-Stand:": "سيعرض هذا الجهاز بعدها بيانات الحساب:", "Dein Konto bleibt genau so, wie es ist. Der bisherige Stand dieses Geräts bleibt hier als Sicherung liegen.": "يبقى حسابك كما هو تماماً. وتبقى بيانات هذا الجهاز السابقة هنا كنسخة احتياطية.", "Achtung: Dein Konto-Stand wird überschrieben. Auf allen Geräten siehst du danach den Stand dieses Geräts.": "تنبيه: ستُستبدل بيانات حسابك. بعدها سترى بيانات هذا الجهاز على كل أجهزتك.", "So ändert sich dein Konto:": "هكذا يتغير حسابك:", "Der bisherige Konto-Stand wird auf diesem Gerät als Sicherung aufbewahrt.": "تُحفظ بيانات الحساب السابقة على هذا الجهاز كنسخة احتياطية.", "Es geht nichts verloren.": "لا يضيع شيء.", "Ja, Konto-Stand nehmen": "نعم، استخدم بيانات الحساب", "Ja, zusammenführen": "نعم، ادمج", "Ja, Konto überschreiben": "نعم، استبدل الحساب"}});
 (function(x){Object.keys(x).forEach(function(l){I18N_ALL[l]=Object.assign(I18N_ALL[l]||{},x[l])})})({"es":{"Neue Brieftaube":"Nueva paloma mensajera","Neues Oberteil für deine Figur":"Nueva prenda para tu figura","Level-Aufstieg":"Subida de nivel","Neu freigeschaltet":"Recién desbloqueado","Noch {0} XP bis Level {1}":"Faltan {0} XP para el nivel {1}","Es knackt …":"Algo se resquebraja …"},"fr":{"Neue Brieftaube":"Nouveau pigeon voyageur","Neues Oberteil für deine Figur":"Nouveau haut pour ta figurine","Level-Aufstieg":"Niveau supérieur","Neu freigeschaltet":"Nouvellement débloqué","Noch {0} XP bis Level {1}":"Encore {0} XP avant le niveau {1}","Es knackt …":"Ça se fissure …"},"it":{"Neue Brieftaube":"Nuovo piccione viaggiatore","Neues Oberteil für deine Figur":"Nuova maglia per la tua figura","Level-Aufstieg":"Salita di livello","Neu freigeschaltet":"Appena sbloccato","Noch {0} XP bis Level {1}":"Ancora {0} XP al livello {1}","Es knackt …":"Si sta crepando …"},"pt":{"Neue Brieftaube":"Novo pombo-correio","Neues Oberteil für deine Figur":"Nova peça para a tua figura","Level-Aufstieg":"Subida de nível","Neu freigeschaltet":"Acabado de desbloquear","Noch {0} XP bis Level {1}":"Faltam {0} XP para o nível {1}","Es knackt …":"Está a estalar …"},"sq":{"Neue Brieftaube":"Pëllumb i ri postar","Neues Oberteil für deine Figur":"Veshje e re për figurën tënde","Level-Aufstieg":"Ngritje niveli","Neu freigeschaltet":"Sapo u hap","Noch {0} XP bis Level {1}":"Edhe {0} XP deri në nivelin {1}","Es knackt …":"Po çahet …"},"ar":{"Neue Brieftaube":"حمامة زاجلة جديدة","Neues Oberteil für deine Figur":"قطعة ملابس جديدة لشخصيتك","Level-Aufstieg":"ارتقاء في المستوى","Neu freigeschaltet":"فُتح حديثًا","Noch {0} XP bis Level {1}":"بقي {0} XP حتى المستوى {1}","Es knackt …":"إنها تتشقق …"}});
+I18N_ALL.en['Gut zu wissen beim Essen und Trinken']='Good to know for food and drinks';
 /* Übersetzungen: Plus-Auswahl Freund/Reise; nur fehlende Schlüssel */
 (function(x){Object.keys(x).forEach(function(l){var d=I18N_ALL[l]=I18N_ALL[l]||{};Object.keys(x[l]).forEach(function(k){if(d[k]===undefined)d[k]=x[l][k]})})})({"es": {"Hinzufügen": "Añadir", "Freund": "Amigo", "Reise": "Viaje", "Reise eintragen": "Añadir viaje", "Wohin und wann. Erscheint auf deiner Karte.": "Adónde y cuándo. Aparece en tu mapa.", "Flüge importieren": "Importar vuelos", "Aus einer Liste deiner Flüge (CSV), nur ergänzen.": "Desde una lista de tus vuelos (CSV), solo añade.", "Alle Reisen": "Todos los viajes", "Ansehen und bearbeiten.": "Ver y editar.", "Reise bearbeiten": "Editar viaje", "heute": "hoy"}, "fr": {"Hinzufügen": "Ajouter", "Freund": "Ami", "Reise": "Voyage", "Reise eintragen": "Ajouter un voyage", "Wohin und wann. Erscheint auf deiner Karte.": "Où et quand. Apparaît sur ta carte.", "Flüge importieren": "Importer des vols", "Aus einer Liste deiner Flüge (CSV), nur ergänzen.": "Depuis une liste de tes vols (CSV), ajoute seulement.", "Alle Reisen": "Tous les voyages", "Ansehen und bearbeiten.": "Voir et modifier.", "Reise bearbeiten": "Modifier le voyage", "heute": "aujourd’hui"}, "it": {"Hinzufügen": "Aggiungi", "Freund": "Amico", "Reise": "Viaggio", "Reise eintragen": "Aggiungi viaggio", "Wohin und wann. Erscheint auf deiner Karte.": "Dove e quando. Appare sulla tua mappa.", "Flüge importieren": "Importa voli", "Aus einer Liste deiner Flüge (CSV), nur ergänzen.": "Da un elenco dei tuoi voli (CSV), aggiunge soltanto.", "Alle Reisen": "Tutti i viaggi", "Ansehen und bearbeiten.": "Vedi e modifica.", "Reise bearbeiten": "Modifica viaggio", "heute": "oggi"}, "pt": {"Hinzufügen": "Adicionar", "Freund": "Amigo", "Reise": "Viagem", "Reise eintragen": "Adicionar viagem", "Wohin und wann. Erscheint auf deiner Karte.": "Para onde e quando. Aparece no teu mapa.", "Flüge importieren": "Importar voos", "Aus einer Liste deiner Flüge (CSV), nur ergänzen.": "A partir de uma lista dos teus voos (CSV), só acrescenta.", "Alle Reisen": "Todas as viagens", "Ansehen und bearbeiten.": "Ver e editar.", "Reise bearbeiten": "Editar viagem", "heute": "hoje"}});
 /* Übersetzungen: Handy rüberreichen; nur fehlende Schlüssel */
@@ -3998,6 +4004,7 @@ function cleanInsta(s){s=String(s||'').trim();s=s.replace(/^https?:\/\/(www\.)?i
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 
 var ICONS={
+swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
   map:'<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7 9 4Z"/><path d="M9 4v13M15 7v12.5"/>',
   back:'<path d="M15 5l-7 7 7 7"/>',
@@ -4358,7 +4365,7 @@ function avatarEditor(host,st){
     var t=e.target.closest('[data-avt]');if(t){tab=t.getAttribute('data-avt');paint();return}
     var vw=e.target.closest('[data-avview]');if(vw){view=+vw.getAttribute('data-avview');if(lv&&lv.view)lv.view(VIEWS[view][1]);$$('[data-avview]',host).forEach(function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-avview')===view))});return}
     if(e.target.closest('[data-avundo]')){if(!hist.length)return;var o=hist.pop();st.av=o?JSON.parse(o):null;paint();return}
-    var lk=e.target.closest('[data-avlock]');if(lk){toast(LT('Wird ab Level {0} freigeschaltet. XP gibt es für Einträge, Momente und Challenges.','Unlocks at level {0}. You earn XP for entries, moments and challenges.',[lk.getAttribute('data-avlock')]));return}
+    var lk=e.target.closest('[data-avlock]');if(lk){toast(QUESTS_ON?LT('Wird ab Level {0} freigeschaltet. XP gibt es für Einträge, Momente und Challenges.','Unlocks at level {0}. You earn XP for entries, moments and challenges.',[lk.getAttribute('data-avlock')]):LT('Wird ab Level {0} freigeschaltet. XP gibt es für Einträge, Reisen und Momente.','Unlocks at level {0}. You earn XP for entries, trips and moments.',[lk.getAttribute('data-avlock')]));return}
     if(e.target.closest('[data-avrand]')){push();var ob=avFull(st.av,st.name);st.av={bd:ob.bd,bu:ob.bu,skin:rnd(6),hair:rnd(AV_HAIRS.length),hc:rnd(8),top:rnd(7),tc:rnd(AV_TOPC.length),pants:rnd(AV_PANTS.length),bt:rnd(2),ey:rnd(AV_EYES.length),ec:rnd(AV_EYEC.length),br:rnd(AV_BROWS.length),mo:rnd(AV_MOUTHS.length),no:rnd(3),fk:rnd(3)===0?1:0,be:rnd(5)===0?1+rnd(AV_BEARD.length-1):0,gl:rnd(3)===0?1+rnd(AV_GLASS.length-1):0,jw:rnd(4)===0?1+rnd(AV_JEWEL.length-1):0,sh:rnd(4),tt:rnd(5)===0?1+rnd(3):0,ha:rnd(3)===0?1+rnd(3):0,hk:rnd(AV_TOPC.length),ac:rnd(3)===0?1:0,bc:rnd(AV_BP.length),cl:rnd(4)===0?1+rnd(12):0};paint();return}
     var ct=e.target.closest('[data-avcost]');if(ct){push();st.av=avFull(st.av,st.name);st.av.cl=+ct.getAttribute('data-avcost');var hh=+ct.getAttribute('data-avhat');if(hh)st.av.ha=hh;paint();return}
     var b=e.target.closest('[data-k]');if(!b)return;var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v'),cur=avFull(st.av,st.name);if(cur[k]===v)return;push();st.av=cur;st.av[k]=v;paint();
@@ -4896,7 +4903,7 @@ function mergeVal(a,b,d){
   return a;
 }
 /* Konto-Stand (a) bleibt Grundlage; was nur auf dem Gerät (b) ist, kommt dazu */
-function mergePosts(a,b){var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});o.savedAt=Date.now();return normPost(o)}
+function mergePosts(a,b){a=trBase(a);b=trBase(b);var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});o.savedAt=Date.now();return normPost(o)}
 function openStateChoice(dev,acc,mail,done){
   var sD=stateStats(dev.friends,dev.post),sA=stateStats(acc.friends,acc.post);
   var allFr=acc.friends.concat(dev.friends.filter(function(f){return !acc.friends.some(function(g){return g.id===f.id})}));
@@ -5660,7 +5667,7 @@ function recapHTML(y,st,conf){conf=conf&&RC_MAPS[st];
   if(nC>1)ls.push(LT('Du warst in {0} Ländern, davon {1} neu.','You were in {0} countries, {1} of them new.',[nC,d.newC.length]));
   if(d.far&&d.far.km>200)ls.push(_t('Am weitesten weg von zu Hause warst du in ')+d.far.place+' ('+tw(4,rcNum(d.far.km))+').');
   if(d.busy>=0&&d.items.length>2)ls.push(LT('Am meisten los im {0}','Busiest month: {0}',[rcMon(d.busy,1)])+'.');
-  if(d.ch)ls.push(d.ch+(d.ch===1?' Challenge':' Challenges')+_t(' geschafft und dafür ')+d.xp+_t(' XP bekommen.'));
+  if(d.ch&&QUESTS_ON)ls.push(d.ch+(d.ch===1?' Challenge':' Challenges')+_t(' geschafft und dafür ')+d.xp+_t(' XP bekommen.'));
   h+=ls.length?'<ul class="recap">'+ls.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>':_t('<p class="hint">In diesem Zeitraum ist noch nichts eingetragen.</p>');
   return h;
 }
@@ -5802,6 +5809,8 @@ function birthdayToast(){
   toast(_t('Geburtstag: ')+names+_t('. Schick eine Nachricht!'));
 }
 /* ---------- Kreis: gemeinsame Datenbank, Profile, Challenges per Taube ---------- */
+/* Quests/Challenges: auf Wunsch der Nutzerin abgeschaltet (23.12.2026). Auf true setzen, dann ist alles wieder da (auch QUESTS_ON in tools/push/send.mjs). Alte Daten und XP bleiben unangetastet. */
+var QUESTS_ON=false;
 var circle={db:null,me:null,pals:{},quests:[],flocks:[],mail:[],ready:false,lastHash:'',pubT:null};
 circle.start=function(db,id){
   circle.db=db;circle.me=id;
@@ -5809,6 +5818,7 @@ circle.start=function(db,id){
   /* Nur eigene Challenges und Wander-Tauben laden (Absender, Empfänger bzw. aktuelle Trägerin), nicht die aller Nutzer */
   circleSub(db,'quests',[['from',id],['to',id]],function(a){circle.quests=a;circle.ready=true;circleTick();onChange()});
   circleSub(db,'flocks',[['from',id],['holder',id]],function(a){circle.flocks=a;flockTick();onChange()});
+  trStart(db,id);
   try{db.collection('mail').where('members','array-contains',id).onSnapshot(function(s){circle.mail=s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});mailTick();onChange()},function(){})}catch(e){}
 };
 function circleSub(db,col,wh,cb){
@@ -5875,7 +5885,7 @@ function pushAsk2(){
   try{var t=+localStorage.getItem('waypals-pushask')||0;if(t===1||(t>1&&Date.now()-t<7*864e5))return}catch(e){}
   try{if(layer.children.length){setTimeout(pushAsk,15000);return}}catch(e){}
   pushAsked=true;
-  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Möchtest du Bescheid bekommen?','Want to be notified?')+'</h2><p class="hint">'+L('Wir würden dich gerne benachrichtigen, wenn eine Brieftaube bei dir landet, dir jemand eine Freundschaftsanfrage schickt oder eine Challenge ankommt. Gleich fragt dich dein Browser noch einmal, ob du das zulassen möchtest. Du kannst es jederzeit unter Ich → Benachrichtigungen ändern.','We would love to let you know when a carrier pigeon lands with you, someone sends you a friend request or a challenge arrives. Your browser will ask you next whether to allow this. You can change it anytime under Me → Notifications.')+'</p><button type="button" class="btn pri" data-pa="1">'+L('Ja, benachrichtigen','Yes, notify me')+'</button><button type="button" class="btn ghost" data-pa="0">'+L('Jetzt nicht','Not now')+'</button></div>','chooser-wrap',true);
+  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Möchtest du Bescheid bekommen?','Want to be notified?')+'</h2><p class="hint">'+L('Wir würden dich gerne benachrichtigen, wenn eine Brieftaube bei dir landet, dir jemand eine Freundschaftsanfrage schickt oder Tauben tauschen möchte. Gleich fragt dich dein Browser noch einmal, ob du das zulassen möchtest. Du kannst es jederzeit unter Ich → Benachrichtigungen ändern.','We would love to let you know when a carrier pigeon lands with you, someone sends you a friend request or wants to trade pigeons. Your browser will ask you next whether to allow this. You can change it anytime under Me → Notifications.')+'</p><button type="button" class="btn pri" data-pa="1">'+L('Ja, benachrichtigen','Yes, notify me')+'</button><button type="button" class="btn ghost" data-pa="0">'+L('Jetzt nicht','Not now')+'</button></div>','chooser-wrap',true);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-pa]');if(!b)return;var on=b.getAttribute('data-pa')==='1';
     try{localStorage.setItem('waypals-pushask',on?'1':String(Date.now()))}catch(x){}
     closeSheet(el);if(on)pushEnable();});
@@ -5890,7 +5900,8 @@ function myPublic(){
   var o={name:myCircleName(),level:L.level,title:L.title,xp:x.total,countries:pd.countries.length,people:pd.people,tier:pigeonTier(L.level),av:pr.av||null,photo:pr.photo||'',fav:favMine(),favName:favMine()?skinTitle(favMine()):'',
     wk:(function(){try{return wkGain()}catch(e){return null}})(),rk:(function(){try{return {m:rkGain('m'),y:rkGain('y')}}catch(e){return null}})(),
     pgs:dexBirds().slice(0,10).map(function(b){return {skin:b.skin,name:b.name,kmh:DEX_RAR[skinParse(b.skin).i].kmh}}),
-    recent:(store.post.posts||[]).slice(-8).reverse().map(function(p){return {t:p.title,xp:p.xp,d:p.date,x:String(p.text||'').slice(0,160)}}),loc:!!pub.loc,stopOk:pub.stop!==false};
+    recent:!QUESTS_ON?[]:(store.post.posts||[]).slice(-8).reverse().map(function(p){return {t:p.title,xp:p.xp,d:p.date,x:String(p.text||'').slice(0,160)}}),loc:!!pub.loc,stopOk:pub.stop!==false};
+  trPublic(o);
   if(pub.loc&&me)o.home={name:me.name||'',lat:me.lat,lon:me.lon};
   var cut=new Date(Date.now()-365*864e5),cs=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());
   var tl=(store.post.trips||[]).filter(function(t){return t.who==='me'&&t.to>=cs&&(pub.loc||t.tell)}).slice(-20).map(function(t){return {id:t.id,dest:t.dest,from:t.from,to:t.to,kind:t.kind||'',vague:!!t.vague,tell:!!t.tell}});
@@ -6387,7 +6398,7 @@ function blkAsk(kind,o,done){
   var on=kind==='b'?!isBlocked(o.uid):!isMuted(o.uid),nm=esc(o.name||('@'+(o.user||'')));
   if(!on){blkSet(kind,o,false).then(function(){toast(kind==='b'?L('Blockierung aufgehoben.','Unblocked.'):L('Stummschaltung aufgehoben.','Unmuted.'));if(done)done()}).catch(blkFail);return}
   var t=kind==='b'?LT('{0} blockieren?','Block {0}?',[nm]):LT('{0} stummschalten?','Mute {0}?',[nm]);
-  var h=kind==='b'?L('Die Person kann dir keine Anfragen, Challenges oder Tauben mehr schicken und sieht dein Profil nicht mehr. Eine Freundschaft endet. Sie erfährt nicht, dass du sie blockiert hast. Du kannst das in den Einstellungen unter „Blockierte Nutzer“ jederzeit aufheben.','This person can no longer send you requests, challenges or pigeons and can no longer see your profile. Any friendship ends. They are not told that you blocked them. You can undo this any time in Settings under “Blocked users”.')
+  var h=kind==='b'?L('Die Person kann dir keine Anfragen, Angebote oder Tauben mehr schicken und sieht dein Profil nicht mehr. Eine Freundschaft endet. Sie erfährt nicht, dass du sie blockiert hast. Du kannst das in den Einstellungen unter „Blockierte Nutzer“ jederzeit aufheben.','This person can no longer send you requests, offers or pigeons and can no longer see your profile. Any friendship ends. They are not told that you blocked them. You can undo this any time in Settings under “Blocked users”.')
     :L('Du bekommst von dieser Person keine Hinweise mehr, und ihre Anfragen werden ausgeblendet. Eure Freundschaft bleibt bestehen, und die Person merkt nichts. Aufheben kannst du das in den Einstellungen unter „Blockierte Nutzer“.','You will no longer get notifications from this person and their requests are hidden. Your friendship stays and they will not notice. You can undo this in Settings under “Blocked users”.');
   var el=openSheet('<h2 class="stitle">'+t+'</h2><p class="hint">'+h+'</p><div class="btnrow"><button type="button" class="btn pri'+(kind==='b'?' danger':'')+'" data-bk="go">'+(kind==='b'?L('Blockieren','Block'):L('Stummschalten','Mute'))+'</button><button type="button" class="btn ghost" data-bk="no">'+L('Abbrechen','Cancel')+'</button></div>','fsheet');
   el.addEventListener('click',function(e){var b=e.target.closest('[data-bk]');if(!b)return;
@@ -6436,6 +6447,7 @@ function unOpenPending(tries){
 var QSEEN_KEY='waypals-qseen';
 function qSeen(){try{return JSON.parse(localStorage.getItem(QSEEN_KEY)||'{}')}catch(e){return {}}}
 function circleTick(){
+  if(!QUESTS_ON)return;
   if(!circleOn())return;
   var seen=qSeen(),ch=false,msgs=[];
   circle.quests.forEach(function(q){
@@ -6461,15 +6473,15 @@ function remoteTripsOf(fid){
 function palCardHTML(p,f){
   var rec=(p.recent||[]).slice(0,4).map(function(r){return '<li><b>'+esc(r.t)+'</b> <span class="xpb">+'+(r.xp||0)+' XP</span>'+(r.x?'<small>'+esc(r.x)+'</small>':'')+'</li>'}).join('');
   return '<section class="tell"><h3 class="who">'+esc(first(f?f.name:p.name))+_t(' bei Waypals</h3>')+(p.photo||p.fav?'<div class="unprev">'+favWrap(meAvatarHTML(p,p.name||''),p.fav,p.favName||'')+(p.fav?'<small class="hint">'+L('Lieblingstaube','Favourite pigeon')+(p.favName?': <b>'+esc(p.favName)+'</b>':'')+'</small>':'')+'</div>':'')+_t('<div class="pgbox"><b>Level ')+p.level+': '+esc(p.title||'')+'</b><span>'+p.xp+_t(' XP · ')+(p.countries||0)+_t(' Länder · ')+(p.people||0)+_t(' Menschen</span></div>')+
-    (rec?'<ul class="recap">'+rec+'</ul>':_t('<p class="hint">Noch keine Challenge geteilt.</p>'))+
-    shotsHTML(p)+(f?'<div><button type="button" class="btn pri sm" data-act="send-quest" data-id="'+esc(f.id)+'">'+ic('plane')+_t('Challenge per Taube schicken</button></div>'):'')+'<div class="rprow">'+rpBtn('user',p.uid,'pals/'+p.uid,p.name)+blkBtns({uid:p.uid,name:p.name||(f&&f.name)||'',user:(f&&f.uname)||''},frIsFriend(p.uid))+'</div></section>';
+    (!QUESTS_ON?'':rec?'<ul class="recap">'+rec+'</ul>':_t('<p class="hint">Noch keine Challenge geteilt.</p>'))+
+    shotsHTML(p)+trPalHTML(p)+(f&&QUESTS_ON?'<div><button type="button" class="btn pri sm" data-act="send-quest" data-id="'+esc(f.id)+'">'+ic('plane')+_t('Challenge per Taube schicken</button></div>'):'')+'<div class="rprow">'+rpBtn('user',p.uid,'pals/'+p.uid,p.name)+blkBtns({uid:p.uid,name:p.name||(f&&f.name)||'',user:(f&&f.uname)||''},frIsFriend(p.uid))+'</div></section>';
 }
 function circleCardHTML(f){
   if(!f||f.example||!circleOn())return '';
   var p=palOf(f);
   if(p)return palCardHTML(p,f);
   if(f.uid)return '<div class="rprow">'+rpBtn('user',f.uid,'friend/'+f.uid,f.name)+blkBtns({uid:f.uid,name:f.name,user:f.uname||''},frIsFriend(f.uid))+'</div>';
-  return '<section class="tell"><h3 class="who">'+_t('Waypals-Kreis')+'</h3><p class="hint">'+_t('Waypals auch? Schick eine Freundschaftsanfrage über den Benutzernamen, dann siehst du Level und Reisen und kannst Challenges per Taube schicken.')+'</p><div><button type="button" class="btn sm" data-act="fr-add">'+_t('Freund hinzufügen')+'</button></div></section>';
+  return '<section class="tell"><h3 class="who">'+_t('Waypals-Kreis')+'</h3><p class="hint">'+(QUESTS_ON?_t('Waypals auch? Schick eine Freundschaftsanfrage über den Benutzernamen, dann siehst du Level und Reisen und kannst Challenges per Taube schicken.'):L('Waypals auch? Schick eine Freundschaftsanfrage über den Benutzernamen, dann siehst du Level und Reisen und ihr könnt Tauben tauschen.','Also on Waypals? Send a friend request by username, then you see level and trips and can trade pigeons.'))+'</p><div><button type="button" class="btn sm" data-act="fr-add">'+_t('Freund hinzufügen')+'</button></div></section>';
 }
 function questCardHTML(q,role){
   var st=qState(q),who=role==='to'?'von '+esc(q.fromName||'?'):'an '+esc(q.toName||'?');
@@ -6489,16 +6501,16 @@ function circleHTML(){
   }
   var pub=pubCfg(),mine=circle.pals[circle.me];
   h+=_t('<section class="tell"><h3 class="who">Mein Eintrag im Kreis</h3><form class="form" data-form novalidate autocomplete="off"><label class="fl"><span>Dein Name im Kreis</span><input name="cname" value="')+esc(myCircleName())+_t('" maxlength="40" placeholder="Wie sollen dich die anderen sehen?"></label>')+
-    '<label class="chk"><input type="checkbox" name="on"'+(pub.on?' checked':'')+_t('> <span>Mein Level und meine geschafften Challenges für den Kreis sichtbar machen</span></label>')+
+    '<label class="chk"><input type="checkbox" name="on"'+(pub.on?' checked':'')+(QUESTS_ON?_t('> <span>Mein Level und meine geschafften Challenges für den Kreis sichtbar machen</span></label>'):'> <span>'+L('Mein Level und meine Tauben für Freunde sichtbar machen','Show my level and pigeons to friends')+'</span></label>')+
     '<label class="chk"><input type="checkbox" name="loc"'+(pub.loc?' checked':'')+'> <span>Auch meinen Wohnort und meine Reisen teilen (für das Wiedersehen-Radar)</span></label>'+
     '<label class="chk"><input type="checkbox" name="stop"'+(pub.stop!==false?' checked':'')+'> <span>'+L('Brieftauben meiner Freunde dürfen bei mir Halt machen (Foto dazulegen, weiterfliegen)','Carrier pigeons of my friends may stop at my place (add a photo, fly on)')+'</span></label>'+
     _t('<button type="button" class="btn pri" data-act="save-pub">Speichern</button></form>')+(mine?_t('<p class="hint">Aktuell sichtbar als Level ')+mine.level+' mit '+mine.xp+_t(' XP.</p>'):_t('<p class="hint">Noch nicht sichtbar. Dein Name und der erste Haken reichen.</p>'))+'</section>';
   var inc=circle.quests.filter(function(q){return q.to===circle.me&&!isBlocked(q.from)&&qState(q)!=='flying'&&qState(q)!=='done'}),out=circle.quests.filter(function(q){return q.from===circle.me&&qState(q)!=='done'}),don=circle.quests.filter(function(q){return qState(q)==='done'&&(q.from===circle.me||q.to===circle.me)});
-  h+=_t('<section class="tell"><h3 class="who">Challenges für dich</h3>')+(inc.length?'<div class="pg">'+inc.map(function(q){return questCardHTML(q,'to')}).join('')+'</div>':_t('<p class="hint">Keine offene Challenge. Wenn dir jemand eine Taube schickt, erscheint sie hier.</p>'))+'</section>';
+  if(QUESTS_ON){h+=_t('<section class="tell"><h3 class="who">Challenges für dich</h3>')+(inc.length?'<div class="pg">'+inc.map(function(q){return questCardHTML(q,'to')}).join('')+'</div>':_t('<p class="hint">Keine offene Challenge. Wenn dir jemand eine Taube schickt, erscheint sie hier.</p>'))+'</section>';
   h+=_t('<section class="tell"><h3 class="who">Von dir verschickt</h3>')+(out.length?'<div class="pg">'+out.map(function(q){return questCardHTML(q,'from')}).join('')+'</div>':_t('<p class="hint">Öffne einen verknüpften Freund und tippe auf „Challenge per Taube schicken".</p>'))+'</section>';
-  if(don.length)h+=_t('<section class="tell"><h3 class="who">Geschafft</h3><div class="pg">')+don.map(function(q){return questCardHTML(q,q.to===circle.me?'to':'from')}).join('')+'</div></section>';
+  if(don.length)h+=_t('<section class="tell"><h3 class="who">Geschafft</h3><div class="pg">')+don.map(function(q){return questCardHTML(q,q.to===circle.me?'to':'from')}).join('')+'</div></section>'}
   h+='<section class="tell"><h3 class="who">'+L('Freunde','Friends')+'</h3><p class="hint">'+L('Freunde verbindest du jetzt über Freundschaftsanfragen im Freunde-Tab. Nur deine Freunde sehen dein Kreis-Profil.','You now connect friends with friend requests in the Friends tab. Only your friends see your circle profile.')+'</p><div><button type="button" class="btn sm" data-act="fr-add">'+L('Freund hinzufügen','Add friend')+'</button></div></section>';
-  h+=_t('<p class="hint">Alle im Kreis sehen die Einträge und Beweisfotos der Challenges. Dein Freundebuch selbst bleibt privat.</p>');
+  if(QUESTS_ON)h+=_t('<p class="hint">Alle im Kreis sehen die Einträge und Beweisfotos der Challenges. Dein Freundebuch selbst bleibt privat.</p>');
   return h;
 }
 function openCircle(){
@@ -6728,6 +6740,7 @@ function bellItems(){
     mailsList().filter(function(m){return m.from===me&&m.holder!==me&&m.status==='carried'}).forEach(function(m){it.push({act:'mail',t:LT('Deine Brieftaube an {0} ist unterwegs (gerade bei {1})','Your carrier pigeon to {0} is on its way (now with {1})',[m.toName||'?',m.holderName||'?'])})});
     var fp=frPendingIn().length;if(fp)it.push({act:'people',hot:1,k:'f'+frPendingIn().map(function(r){return r.id}).sort().join(','),t:LT('Freundschaftsanfragen: {0}','Friend requests: {0}',[fp])});
     var tso=tsOpen();if(tso.length)it.push({act:'tshare',hot:1,k:'t'+tso.map(function(x){return x.id}).sort().join(','),t:tso.length===1?LT('{0} war mit dir in {1}','{0} was with you in {1}',[first(tso[0].fromName)||'?',String(tso[0].trip.dest.name||'').split(',')[0]]):LT('Gemeinsame Reisen: {0}','Shared trips: {0}',[tso.length])});
+    trBell(it);
     if(flockHeld().length)it.push({act:'flock',hot:1,k:'w'+flockHeld().map(function(f){return f.id}).sort().join(','),t:L('Eine Wander-Taube wartet auf dich','A roaming pigeon is waiting for you')});
   }
   try{todayItems().forEach(function(x){if(x.act==='bdays'||x.act==='meetups'||x.act==='flash')it.push(x)})}catch(e){}
@@ -6747,7 +6760,7 @@ function bellBadge(){
 }
 function openBell(){
   var it=bellItems(),el=openSheet('','fsheet');bellMarkSeen(it);setTimeout(function(){try{bellBadge()}catch(e){}},0);
-  el.querySelector('.sheet-in').innerHTML='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Benachrichtigungen','Notifications')+'</h2>'+(it.length?it.map(function(x,i){return '<button type="button" class="bellit'+(x.hot?' hot':'')+'" data-bi="'+i+'"><span class="bdot'+(x.hot?'':' off')+'"></span><b>'+esc(x.t)+'</b></button>'}).join(''):'<p class="hint">'+L('Nichts Neues. Hier erscheinen Brieftauben, Anfragen und Geburtstage.','Nothing new. Carrier pigeons, requests and birthdays appear here.')+'</p>');
+  el.querySelector('.sheet-in').innerHTML='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Benachrichtigungen','Notifications')+'</h2>'+(it.length?it.map(function(x,i){return '<button type="button" class="bellit'+(x.hot?' hot':'')+'" data-bi="'+i+'"><span class="bdot'+(x.hot?'':' off')+'"></span><b>'+esc(x.t)+'</b></button>'}).join(''):'<p class="hint">'+L('Nichts Neues. Hier erscheinen Brieftauben, Tauschangebote, Anfragen und Geburtstage.','Nothing new. Carrier pigeons, trade offers, requests and birthdays appear here.')+'</p>');
   el.addEventListener('click',function(e){
     if(e.target.closest('[data-act=close]')){closeSheet(el);return}
     var b=e.target.closest('[data-bi]');if(!b)return;var x=it[+b.getAttribute('data-bi')];closeSheet(el);
@@ -6962,12 +6975,14 @@ function openMailStep(m){
   });
 }
 function shotsHTML(p){
+  if(!QUESTS_ON)return '';
   var q=circle.quests.filter(function(x){return x.to===p.uid&&x.status==='done'&&x.proof&&x.proof.photo}).sort(function(a,b){return ((b.proof||{}).at||0)-((a.proof||{}).at||0)}).slice(0,4);
   if(!q.length)return '';
   return '<h4 class="who">'+L('Challenge-Fotos','Challenge photos')+'</h4><div class="fkalb">'+q.map(function(x){return '<figure class="fkph"><div class="polaroid sm"><img src="'+esc(x.proof.photo)+'" alt=""></div><figcaption><b>'+esc(x.title||'')+'</b>'+(x.proof.text?'<small>'+esc(x.proof.text)+'</small>':'')+'</figcaption></figure>'}).join('')+'</div>';
 }
 
 function openProof(q){
+  if(!QUESTS_ON)return;
   var photo='',photoP=null;
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Abbrechen</button><button type="button" class="btn pri" data-act="send">Senden</button></div><h2 class="stitle">Beweis senden</h2><div class="pgbox"><b>')+esc(q.title)+'</b><span>+'+(q.xp||0)+_t(' XP für dich und ')+esc(q.fromName||_t('die andere Person'))+'</span></div>'+
     _t('<form class="form" novalidate autocomplete="off"><label class="fl"><span>Was ist passiert?</span><textarea name="text" class="ruled" rows="3" maxlength="400" placeholder="Erzähl kurz."></textarea></label><div class="photoblock"><div data-ph></div><div class="pcol"><label class="btn" for="pr-cam">')+ic('cam')+_t('Foto aufnehmen</label><input id="pr-cam" type="file" accept="image/*" capture="environment" hidden><label class="btn sm" for="pr-gal">Aus Galerie</label><input id="pr-gal" type="file" accept="image/*" hidden></div></div><p class="err" role="alert" hidden></p></form>'),'fsheet');
@@ -6992,6 +7007,7 @@ function qIsDone(e){if(e.done)return true;if(e.circle&&circle.quests){var q=circ
 function qRewards(){var p=plusState(),n=qlog().filter(qIsDone).length,due=Math.floor(n/10)-(p.qrew||0),got=[];while(due-->0){p.qrew=(p.qrew||0)+1}if(got.length){dexMilestones(got);store.savePost();setTimeout(function(){dexReveal(got,LG('10 Quests erledigt!','10 quests done!'))},400)}return n}
 function qDraw(f){var pool=challengeList(f),all=pool.local.concat(pool.general).map(function(c){return {id:c.id,title:LG(c.title,c.title),desc:c.desc,d:c.d,xp:c.xp}});QFUN.forEach(function(x,i){all.push({id:'fun'+i,title:LG(x[0],x[1]),desc:'',d:x[2],xp:XP_D[x[2]]})});return all[Math.floor(Math.random()*all.length)]}
 function openQuestLab(fid){
+  if(!QUESTS_ON)return;
   var el=openSheet('','fsheet'),mode='draw',q=null,sel=fid||'',own={title:'',desc:'',d:1};
   function fr(){return store.friends.find(function(x){return x.id===sel})||null}
   function cur(){if(mode==='draw'){if(!q)q=qDraw(fr());return q}var d=+own.d||1;return own.title.trim()?{id:'own'+Date.now(),title:own.title.trim(),desc:own.desc.trim(),d:d,xp:XP_D[d]}:null}
@@ -7032,6 +7048,7 @@ function openQuestLab(fid){
   });
 }
 function openSendQuest(fid,preset){
+  if(!QUESTS_ON)return;
   var f=store.friends.find(function(x){return x.id===fid}),p=palOf(f);
   if(!f||!circleOn()||!p){toast(_t('Verknüpfe die Person zuerst im Kreis.'));return}
   var L=challengeList(f),list=L.local.concat(L.general),pick=preset||null,MP=freePigeon(),me=store.post.me,dest=pigeonDests(f)[0]||null;
@@ -7135,7 +7152,7 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=145;/* gleiche Nummer wie V in sw.js */
+var APP_VER=146;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7220,6 +7237,7 @@ function openIntro(){
     {t:L('Tauben sammeln','Collect pigeons'),p:L('Für Länder, in denen du wirklich warst, bekommst du Tauben. Im Taubendex siehst du, was du schon hast.','You get pigeons for countries you have really visited. The Pigeondex shows what you already own.')},
     {t:L('Quests verschicken','Send quests'),p:L('In der Quest-Werkstatt ziehst du Aufgaben oder erfindest eigene und schickst sie an Freunde.','In the quest lab you draw tasks or invent your own and send them to friends.')}
   ];
+  if(!QUESTS_ON)steps.pop();
   var i=-1,el=openSheet('','intro'),inn=el.querySelector('.sheet-in'),last=steps.length-1;
   var xy=TUT_XY[APP_LANG]||TUT_XY.en;
   function finish(){
@@ -7261,7 +7279,8 @@ var TOUR_TXT={"de":["Willkommen bei Waypals","Wer war dabei? Dein Freundebuch f�
 /* Geführte Tour auf der echten App: Lichtrahmen um echte Knöpfe, Taube erklärt. Legt keine Daten an. */
 function openTour(){
   if(document.querySelector('.tour'))return;
-  var T=TOUR_TXT[APP_LANG]||TOUR_TXT.en;
+  var T=(TOUR_TXT[APP_LANG]||TOUR_TXT.en).slice();
+  if(!QUESTS_ON)T[11]={de:'Hier findest du Reisen, Treffen mit Freunden, den Taubentausch und deine Erinnerungen.',es:'Aquí encuentras viajes, encuentros con amigos y tus recuerdos.',fr:'Ici tu trouves les voyages, les rencontres entre amis et tes souvenirs.',it:'Qui trovi viaggi, incontri con gli amici e i tuoi ricordi.',pt:'Aqui encontra viagens, encontros com amigos e as suas memórias.',sq:'Këtu gjen udhëtime, takime me miq dhe kujtimet e tua.',ar:'هنا تجد الرحلات واللقاءات مع الأصدقاء وذكرياتك.'}[APP_LANG]||'Here you find trips, meetups with friends, pigeon trading and your memories.';
   var ST=[{c:1},{s:'.fab',rnd:1,k:4},{s:'.tab[data-tab=people]',tab:'people',k:6},{s:'.tab[data-tab=map]',tab:'map',k:8},{s:'.tab[data-tab=explore]',tab:'explore',k:10},{s:'#main [data-act=mail]',k:12,need:'explore'},{s:'.tab[data-tab=me]',tab:'me',k:14},{s:'#main [data-act=dex]',k:16,need:'me'},{c:2}];
   var N=ST.length-2,i=0,rect=null,tms=[],done=false;
   var prevFocus=document.activeElement;
@@ -7334,7 +7353,7 @@ function openLegal(){
   var p=cfgProv(),de=APP_LANG!=='en',cloud=window.WAYPALS_AUTH?'Firebase (Google Cloud, EU)':L('der Speicher der Plattform, auf der du die App geöffnet hast','the storage of the platform on which you opened the app');
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</h2>';
   h+='<section class="tell"><h3 class="who">'+L('Anbieter','Provider')+'</h3><p>'+(p?esc(p.name||'')+'<br>'+esc(p.address||'')+'<br>'+esc(p.email||''):L('Die Angaben des Anbieters werden vor der Veröffentlichung ergänzt.','The provider details are added before publication.'))+'</p></section>';
-  h+='<section class="tell"><h3 class="who">'+L('Welche Daten gespeichert werden','What data is stored')+'</h3><p>'+LT("Deine Einträge (Namen, Orte, Geburtstage, Notizen, Fotos, Reisen) bleiben auf deinem Gerät. Wenn du angemeldet bist, werden sie zusätzlich verschlüsselt übertragen und in deinem privaten Bereich bei {0} gespeichert, damit du sie auf mehreren Geräten hast. Niemand außer dir kann diesen Bereich lesen.","Your entries (names, places, birthdays, notes, photos, trips) stay on your device. When you are signed in, they are also transmitted encrypted and stored in your private area at {0} so you have them on several devices. Nobody but you can read this area.",[cloud])+'</p><p>'+L('Nur wenn du den Waypals-Kreis nutzt, sind dein gewählter Name, dein Level, geteilte Challenges samt Beweisfotos und, wenn du es erlaubst, Wohnort und Reisen für die anderen Mitglieder sichtbar. Das kannst du jederzeit abschalten.','Only if you use the Waypals Circle are your chosen name, level, shared challenges including proof photos and, if you allow it, home and trips visible to other members. You can switch this off at any time.')+'</p></section>';
+  h+='<section class="tell"><h3 class="who">'+L('Welche Daten gespeichert werden','What data is stored')+'</h3><p>'+LT("Deine Einträge (Namen, Orte, Geburtstage, Notizen, Fotos, Reisen) bleiben auf deinem Gerät. Wenn du angemeldet bist, werden sie zusätzlich verschlüsselt übertragen und in deinem privaten Bereich bei {0} gespeichert, damit du sie auf mehreren Geräten hast. Niemand außer dir kann diesen Bereich lesen.","Your entries (names, places, birthdays, notes, photos, trips) stay on your device. When you are signed in, they are also transmitted encrypted and stored in your private area at {0} so you have them on several devices. Nobody but you can read this area.",[cloud])+'</p><p>'+L('Nur wenn du den Waypals-Kreis nutzt, sind dein gewählter Name, dein Level, deine Taubensammlung, Tauschangebote und, wenn du es erlaubst, Wohnort und Reisen für deine Freunde sichtbar. Das kannst du jederzeit abschalten.','Only if you use the Waypals Circle are your chosen name, level, pigeon collection, trade offers and, if you allow it, home and trips visible to your friends. You can switch this off at any time.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Daten anderer Menschen','Other people\'s data')+'</h3><p>'+L('Wenn du Namen, Telefonnummern, Geburtstage oder Fotos anderer einträgst, brauchst du ihr Einverständnis. Die App ist für den privaten Gebrauch gedacht. Auf Wunsch einer Person löschst du ihren Eintrag.','If you enter other people\'s names, phone numbers, birthdays or photos, you need their consent. The app is meant for private use. Delete a person\'s entry if they ask you to.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Deine Rechte','Your rights')+'</h3><p>'+L('Du kannst deine Daten jederzeit als Backup speichern (Einstellungen) und dein Konto samt allen Daten in den Einstellungen löschen.','You can save your data as a backup at any time (Settings) and delete your account with all data in Settings.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Quellen und Marken','Sources and trademarks')+'</h3><p class="hint">'+L('Kartendaten: Natural Earth (gemeinfrei). Schriften: Nunito, Caveat und Patrick Hand (SIL Open Font License). „QR Code" ist eine eingetragene Marke von DENSO WAVE INCORPORATED. Instagram und WhatsApp sind Marken ihrer jeweiligen Inhaber. Waypals steht in keiner Verbindung zu diesen Unternehmen. Figuren, Stempel und Symbole sind eigene Gestaltungen.','Map data: Natural Earth (public domain). Fonts: Nunito, Caveat and Patrick Hand (SIL Open Font License). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. Instagram and WhatsApp are trademarks of their respective owners. Waypals is not affiliated with these companies. Figures, stamps and symbols are original designs.')+'<br>© OpenStreetMap contributors (ODbL) · Photon by komoot · MyMemory</p><p class="hint">'+L('Dieser Text ist keine Rechtsberatung.','This text is not legal advice.')+'</p></section>';
@@ -7523,7 +7542,7 @@ function openFlashbacks(fresh){
   var items=fresh||fbItems(14,30);
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div>'+
     (fresh?'<div class="fbhead"><span class="pgico gold">'+doveSVG(3)+'</span><h2 class="stitle">'+L('Eine Flashback-Taube ist angekommen','A flashback pigeon has arrived')+'</h2></div><p class="hint">'+L('Sie bringt Erinnerungen von früher mit.','It brings memories from the past.')+'</p>':'<h2 class="stitle">Flashbacks</h2><p class="hint">'+L('Erinnerungen, die sich in den letzten zwei Wochen oder im nächsten Monat jähren.','Memories whose anniversary is in the past two weeks or the next month.')+'</p>')+
-    (items.length?'<div class="pg">'+items.map(fbCard).join('')+'</div>':'<p class="banner">'+L('Noch keine Jahrestage. Sobald eine Begegnung oder Challenge ein Jahr zurückliegt, schickt dir eine goldene Taube die Erinnerung.','No anniversaries yet. As soon as a meeting or challenge is a year old, a golden pigeon brings you the memory.')+'</p>'),'flash');
+    (items.length?'<div class="pg">'+items.map(fbCard).join('')+'</div>':'<p class="banner">'+L('Noch keine Jahrestage. Sobald eine Begegnung ein Jahr zurückliegt, schickt dir eine goldene Taube die Erinnerung.','No anniversaries yet. As soon as a meeting is a year old, a golden pigeon brings you the memory.')+'</p>'),'flash');
   if(fresh)fbMark(fresh.map(function(i){return i.key}));
   el.addEventListener('click',function(e){
     if(e.target.closest('[data-act=close]')){closeSheet(el);return}
@@ -8851,22 +8870,23 @@ function postCard(p,confirm){
 }
 function statsHTML(f){
   var s=personStats(f),fn=first(f.name);
-  var tiles='<div class="stiles"><div><b>'+s.places+_t('</b><span>Orte</span></div><div><b>')+s.countries+_t('</b><span>Länder</span></div><div><b>')+s.trips+_t('</b><span>Reisen</span></div><div><b>')+s.together.length+'</b><span>Challenges</span></div></div>';
+  var tiles='<div class="stiles"><div><b>'+s.places+_t('</b><span>Orte</span></div><div><b>')+s.countries+_t('</b><span>Länder</span></div><div><b>')+s.trips+_t('</b><span>Reisen</span></div>')+(QUESTS_ON?'<div><b>'+s.together.length+'</b><span>Challenges</span></div>':'')+'</div>';
   var kinds={met:_t('Hier habt ihr euch kennengelernt'),trip:_t('Reise'),work:_t('Arbeiten oder Leben dort')};
   var tl=s.events.length?'<ol class="tl">'+s.events.map(function(e){
     var when=e.from?esc(fmtRange(e.from,e.to||e.from)):'';
     return '<li><b>'+esc(e.place)+'</b><small>'+kinds[e.kind]+(e.note&&e.kind!=='met'?': '+esc(e.note):'')+(when?' · '+when:'')+'</small>'+(e.inBook?'<span>'+e.inBook+(e.inBook===1?_t(' weiterer Mensch'):_t(' weitere Menschen'))+_t(' aus deinem Buch hast du dort kennengelernt.</span>'):'')+'</li>'}).join('')+'</ol>':_t('<p class="hint">Noch keine Orte. Trag eine Reise ein, dann entsteht hier die Reisegeschichte.</p>');
   var tg=s.together.length?'<div class="pg">'+s.together.map(function(p){return '<div class="pgi"><div><b>'+esc(p.title)+'</b> <span class="xpb">+'+(p.xp||0)+' XP</span></div><small>'+esc(fmtDate(p.date))+(p.place?' · '+esc(p.place):'')+'</small>'+(p.text?'<p class="letter">'+esc(p.text)+'</p>':'')+'</div>'}).join('')+'</div>':_t('<p class="hint">Noch keine gemeinsame Challenge.</p>');
-  return circleCardHTML(f)+'<section class="tell"><h3 class="who">'+LT("Level und Statistik von {0}","Level and stats of {0}",[esc(fn)])+'</h3>'+(circleOn()&&palOf(f)?'':'<p class="hint">'+LT('Berechnet aus dem, was du über {0} eingetragen hast (Orte, Reisen, Challenges). Das eigene Level von {0} siehst du, wenn ihr über Waypals befreundet seid.','Based on what you entered about {0} (places, trips, challenges). You see the real level of {0} once you are friends on Waypals.',[esc(fn)])+'</p>')+tiles+(s.days?'<p class="hint">'+LT("{0}{1} auf Reisen, soweit eingetragen.","{0}{2} of travel, as far as entered.",[s.days,s.days===1?' Tag':' Tage',s.days===1?' day':' days'])+'</p>':'')+'</section>'+
+  return circleCardHTML(f)+'<section class="tell"><h3 class="who">'+LT("Level und Statistik von {0}","Level and stats of {0}",[esc(fn)])+'</h3>'+(circleOn()&&palOf(f)?'':'<p class="hint">'+LT('Berechnet aus dem, was du über {0} eingetragen hast (Orte, Reisen). Das eigene Level von {0} siehst du, wenn ihr über Waypals befreundet seid.','Based on what you entered about {0} (places, trips). You see the real level of {0} once you are friends on Waypals.',[esc(fn)])+'</p>')+tiles+(s.days?'<p class="hint">'+LT("{0}{1} auf Reisen, soweit eingetragen.","{0}{2} of travel, as far as entered.",[s.days,s.days===1?' Tag':' Tage',s.days===1?' day':' days'])+'</p>':'')+'</section>'+
     '<section class="tell"><h3 class="who">'+LT("Wo {0} war","Where {0} has been",[esc(fn)])+'</h3>'+tl+'</section>'+
-    _t('<section class="tell"><h3 class="who">Challenges mit ')+esc(fn)+'</h3>'+tg+'<div><button type="button" class="btn pri sm" data-act="challenge-with">'+ic('trophy')+_t('Challenge mit ')+esc(fn)+'</button></div></section>';
+    (!QUESTS_ON?'':_t('<section class="tell"><h3 class="who">Challenges mit ')+esc(fn)+'</h3>'+tg+'<div><button type="button" class="btn pri sm" data-act="challenge-with">'+ic('trophy')+_t('Challenge mit ')+esc(fn)+'</button></div></section>');
 }
 function levelCardHTML(){
   var x=xpMe(),Lv=levelOf(x.total);
-  var parts=[[_t('Menschen'),x.people],[_t('Städte'),x.cities],[_t('Länder'),x.countries],[_t('Arbeit im Ausland'),x.work],['Challenges',x.challenges],[_t('Sonstiges'),x.other]].filter(function(p){return p[1]>0}).map(function(p){return p[0]+' '+p[1]});
-  return '<section class="lvlcard">'+lvlHTML(x.total,Lv)+(parts.length?_t('<p class="hint">XP aus: ')+esc(parts.join(' · '))+'</p>':_t('<p class="hint">Neue Länder, Städte, Menschen und Challenges bringen XP.</p>'))+'</section>';
+  var parts=[[_t('Menschen'),x.people],[_t('Städte'),x.cities],[_t('Länder'),x.countries],[_t('Arbeit im Ausland'),x.work],['Challenges',QUESTS_ON?x.challenges:0],[_t('Sonstiges'),x.other+(QUESTS_ON?0:x.challenges)]].filter(function(p){return p[1]>0}).map(function(p){return p[0]+' '+p[1]});
+  return '<section class="lvlcard">'+lvlHTML(x.total,Lv)+(parts.length?_t('<p class="hint">XP aus: ')+esc(parts.join(' · '))+'</p>':(QUESTS_ON?_t('<p class="hint">Neue Länder, Städte, Menschen und Challenges bringen XP.</p>'):'<p class="hint">'+L('Neue Länder, Städte und Menschen bringen XP.','New countries, cities and people earn XP.')+'</p>'))+'</section>';
 }
 function dailyHTML(){
+  if(!QUESTS_ON)return '';
   var dc=dailyChallenge();
   return dc?_t('<section class="pgbox daily"><small>Challenge des Tages · ')+D_LABEL[dc.d]+' · +'+dc.xp+' XP</small><b>'+esc(dc.title)+'</b><span>'+esc(dc.desc)+_t('</span><div><button type="button" class="btn pri sm" data-act="daily">Erledigt? Jetzt posten</button></div></section>'):'';
 }
@@ -8878,10 +8898,10 @@ function installApp(){if(instEv){var ev=instEv;instEv=null;ev.prompt();try{ev.us
 function mainAct(gx){
   if(gx==='install'){installApp();return true}
 if(gx==='push'){if(pushOn())pushDisable();else pushEnable();return true}
-  var m={mail:function(){openMail()},sticker:openSticker,rank:openRank,wish:openWish,flock:function(){openFlock()},questlab:function(){openQuestLab()},challenges:openChallenges,trips:openTrips,rules:openRules,passport:openPassport,recap:openRecap,bdays:openBirthdays,profile:openProfile,uname:openUsername,goalgo:function(){S.tab='me';renderMain()},dex:openDex,achv:openAchievements,meetups:function(){openMeetups()},claim:function(){claimGoal();renderMain()}};
+  var m={mail:function(){openMail()},sticker:openSticker,rank:openRank,trades:function(){openTrades()},wish:openWish,flock:function(){openFlock()},questlab:function(){openQuestLab()},challenges:openChallenges,trips:openTrips,rules:openRules,passport:openPassport,recap:openRecap,bdays:openBirthdays,profile:openProfile,uname:openUsername,goalgo:function(){S.tab='me';renderMain()},dex:openDex,achv:openAchievements,meetups:function(){openMeetups()},claim:function(){claimGoal();renderMain()}};
   if(m[gx]){m[gx]();return true}
   if(gx==='daily'){var dc=dailyChallenge();if(dc)openPost(dc);return true}
-  if(gx==='tfind'){var rd=eggState().eggs.filter(function(e){return e.ready<=Date.now()});if(rd.length){eggHatch(rd[0].id);renderMain()}else openChallenges();return true}
+  if(gx==='tfind'){var rd=eggState().eggs.filter(function(e){return e.ready<=Date.now()});if(rd.length){eggHatch(rd[0].id);renderMain()}else if(QUESTS_ON)openChallenges();else openDex();return true}
   return false;
 }
 /* ---------- Reisewunschliste und Freund im selben Land ---------- */
@@ -9037,14 +9057,14 @@ function exploreTab(){
   var bd=birthdayList().filter(function(b){return !b.f.example})[0];
   wrap.innerHTML='<div class="phead"><h2 class="h2">'+L('Entdecken','Explore')+'</h2></div>'+festCardHTML()+hereHTML()+goHTML()+todayHTML()+
     tileGroup(L('Mit Freunden','With friends'),[
-      tile('circle','users',L('Kreis','Circle'),circleOn()?L('Verbunden','Connected'):L('Freunde verknüpfen, Challenges schicken','Link friends, send challenges')),
+      tile('circle','users',L('Kreis','Circle'),circleOn()?L('Verbunden','Connected'):L('Freunde verknüpfen','Link friends')),
       tile('meetups','cal',L('Treffen','Meetups'),(function(){var n=meetNext();return n?esc(n.m.fname||'')+' · '+meetDays(n.d):L('Treffen mit Freunden planen','Plan time with friends')})()),
       tile('bdays','gift',L('Geburtstage','Birthdays'),bd?esc(first(bd.f.name))+' '+inDays(bd.d):L('Noch keine eingetragen','None added yet')),
       tile('rank','podium',L('Ranking','Ranking'),(function(){var r=null;try{r=rankMine()}catch(e){}return r&&r.n>1?LT("Du bist auf Platz {0} von {1}","You are #{0} of {1}",[r.pos,r.n]):L('Wer sammelt am meisten? Woche, Monat oder Jahr','Who collects the most? Week, month or year')})())])+
-    tileGroup(L('Tauben und Aufgaben','Pigeons and quests'),[
+    tileGroup(QUESTS_ON?L('Tauben und Aufgaben','Pigeons and quests'):L('Tauben','Pigeons'),[
       tile('mail','dove',L('Taubenpost','Pigeon post'),(function(){var n=circleOn()?mailHeld().length:0;return n?LT(_t("Bei dir gelandet: {0}"),"Landed with you: {0}",[n]):L('Brieftauben mit Fotos, Stationen und Rückflug','Carrier pigeons with photos, stops and return flight')})()),
-      tile('challenges','flag',L('Quests','Quests'),L('Aufgaben erledigen und an Freunde schicken','Complete tasks and send them to friends')),
-      tile('flock','route',L('Wander-Taube','Roaming pigeon'),(function(){var n=circleOn()?flockHeld().length:0;return n?LT(_t("Bei dir gelandet: {0}"),"Landed with you: {0}",[n]):L('Eine Taube reist über Freunde und sammelt Fotos','A pigeon travels via friends and collects photos')})())])+
+      tile('trades','swap',L('Tauschen','Trade'),trTileSub())].concat(QUESTS_ON?[tile('challenges','flag',L('Quests','Quests'),L('Aufgaben erledigen und an Freunde schicken','Complete tasks and send them to friends'))]:[],[
+      tile('flock','route',L('Wander-Taube','Roaming pigeon'),(function(){var n=circleOn()?flockHeld().length:0;return n?LT(_t("Bei dir gelandet: {0}"),"Landed with you: {0}",[n]):L('Eine Taube reist über Freunde und sammelt Fotos','A pigeon travels via friends and collects photos')})())]))+
     tileGroup(L('Unterwegs','On the road'),[
       tile('trips','plane',L('Reisen','Trips'),fut?esc(fut.dest.name)+' · '+esc(fmtDM(fut.from)):L('Eigene und fremde Reisen eintragen','Add your own and your friends\u2019 trips')),
       tile('wish','heart',L('Wunschliste','Wish list'),(function(){var n=wishList().length;return n?LT("Traumziele: {0}","Dream destinations: {0}",[n]):L('Wo willst du noch hin?','Where do you want to go?')})())])+
@@ -9081,7 +9101,7 @@ function meTab(){
 }
 function openRules(){
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button></div><h2 class="stitle">So gibt es XP</h2><div class="pg">')+
-    [[_t('Neues Land'),XP_COUNTRY,_t('Zählt, sobald du dort jemanden triffst oder reist. Dein Heimatland zählt nicht.')],[_t('Neue Stadt oder neuer Ort'),XP_CITY,_t('Jeder Ort zählt einmal.')],[_t('Neuen Menschen kennenlernen'),XP_PERSON,_t('Dazu etwas mehr, wenn Story und Foto dabei sind.')],[_t('Im Ausland arbeiten oder leben'),XP_WORK,_t('Wähle bei der Reise „Arbeiten oder Leben dort".')],[_t('Challenge leicht / mittel / schwer'),XP_D[1]+' / '+XP_D[2]+' / '+XP_D[3],_t('Je härter die Challenge, desto mehr XP.')]].map(function(r){return '<div class="pgi"><div><b>'+r[0]+'</b> <span class="xpb">+'+r[1]+' XP</span></div><small>'+r[2]+'</small></div>'}).join('')+_t('</div><p class="hint">Das Level von Freunden wird aus deinen Einträgen über sie berechnet: ihre Orte, Reisen und die Challenges, die ihr zusammen geschafft habt.</p>'),'');
+    [[_t('Neues Land'),XP_COUNTRY,_t('Zählt, sobald du dort jemanden triffst oder reist. Dein Heimatland zählt nicht.')],[_t('Neue Stadt oder neuer Ort'),XP_CITY,_t('Jeder Ort zählt einmal.')],[_t('Neuen Menschen kennenlernen'),XP_PERSON,_t('Dazu etwas mehr, wenn Story und Foto dabei sind.')],[_t('Im Ausland arbeiten oder leben'),XP_WORK,_t('Wähle bei der Reise „Arbeiten oder Leben dort".')],[_t('Challenge leicht / mittel / schwer'),XP_D[1]+' / '+XP_D[2]+' / '+XP_D[3],_t('Je härter die Challenge, desto mehr XP.')]].slice(0,QUESTS_ON?5:4).map(function(r){return '<div class="pgi"><div><b>'+r[0]+'</b> <span class="xpb">+'+r[1]+' XP</span></div><small>'+r[2]+'</small></div>'}).join('')+(QUESTS_ON?_t('</div><p class="hint">Das Level von Freunden wird aus deinen Einträgen über sie berechnet: ihre Orte, Reisen und die Challenges, die ihr zusammen geschafft habt.</p>'):'</div><p class="hint">'+L('Das Level von Freunden wird aus deinen Einträgen über sie berechnet: ihre Orte und Reisen.','Friends’ levels are based on what you entered about them: their places and trips.')+'</p>'),'');
   el.addEventListener('click',function(e){if(e.target.closest('[data-act=close]'))closeSheet(el)});
 }
 function chalCard(c,f){
@@ -9090,6 +9110,7 @@ function chalCard(c,f){
   return '<div class="pgi chi">'+(cn?eggIcon(c.d,cn,false):'')+'<div class="chb"><div><b>'+esc(c.title)+'</b> <span class="xpb">'+D_LABEL[c.d]+' · +'+c.xp+' XP</span></div><small>'+esc(c.desc)+'</small>'+st+'<div><button type="button" class="btn sm" data-act="do" data-id="'+c.id+_t('">Erledigt</button></div></div></div>');
 }
 function openChallenges(f){
+  if(!QUESTS_ON)return;
   var tab='todo',conf=null;
   var el=openSheet('','chal');
   function paint(){
@@ -9129,6 +9150,7 @@ function openChallenges(f){
   });
 }
 function openPost(ch,withId){
+  if(!QUESTS_ON)return;
   var photo='',photoP=null,fr=store.friends,picked=withId?[withId]:[];
   var custom=ch.id==='custom';
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Abbrechen</button><button type="button" class="btn pri" data-act="post">Posten</button></div><h2 class="stitle">Beitrag posten</h2>')+
@@ -9662,6 +9684,7 @@ function setBar(){if(window.wpMfst)wpMfst();var m=document.querySelector('meta[n
 try{new MutationObserver(setBar).observe(layer,{childList:true});new MutationObserver(setBar).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style']});window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBar)}catch(e){}
 var repaints=[];
 function onChange(){
+  try{trSync()}catch(e){}
   try{circlePublish()}catch(e){}
   try{unSync()}catch(e){}
   try{frBadge()}catch(e){}
@@ -9766,7 +9789,7 @@ function openForm(existing,draft){
     _t('<section class="grp"><h3>Kontakt</h3>')+fld(_t('Instagram'),'insta',d.insta?('@'+d.insta):'','placeholder="@name" autocapitalize="none" autocorrect="off"')+
     fld(_t('Handynummer'),'phone',d.phone,'type="tel" placeholder="+49 …"')+fld(L('E-Mail (freiwillig, nur um sie bei Waypals zu finden)','Email (optional, only to find them on Waypals)'),'email',d.email,'type="email" autocapitalize="none" spellcheck="false"')+fld(_t('Geburtstag'),'birthday',d.birthday,'type="date"')+'</section>'+
     _t('<section class="grp"><h3>Zuhause</h3><div data-pp="home"></div>')+fld(_t('Sprachen'),'langs',d.langs,_t('placeholder="z. B. Spanisch, Englisch"'))+fld(L('Beruf, Studium oder Ausbildung','Job, studies or apprenticeship'),'job',d.job,'')+'</section>'+
-    _t('<section class="grp"><h3>Vorlieben</h3>')+fld(_t('Was trinkt die Person gern?'),'drink',d.drink,'')+fld(_t('Lieblingsessen'),'food',d.food,'')+fld(L('Lieblingslied','Favourite song'),'song',d.song,'')+_t('<div class="fl"><span>Wichtig für gemeinsame Challenges</span><div class="chk"><label><input type="checkbox" name="veg"')+(d.veg?' checked':'')+_t('> isst vegetarisch</label><label><input type="checkbox" name="noAlc"')+(d.noAlc?' checked':'')+_t('> trinkt keinen Alkohol</label></div></div>')+fld(_t('Was bringst du zum Wiedersehen mit?'),'bring',d.bring,'')+'</section>'+
+    _t('<section class="grp"><h3>Vorlieben</h3>')+fld(_t('Was trinkt die Person gern?'),'drink',d.drink,'')+fld(_t('Lieblingsessen'),'food',d.food,'')+fld(L('Lieblingslied','Favourite song'),'song',d.song,'')+_t('<div class="fl"><span>Gut zu wissen beim Essen und Trinken</span><div class="chk"><label><input type="checkbox" name="veg"')+(d.veg?' checked':'')+_t('> isst vegetarisch</label><label><input type="checkbox" name="noAlc"')+(d.noAlc?' checked':'')+_t('> trinkt keinen Alkohol</label></div></div>')+fld(_t('Was bringst du zum Wiedersehen mit?'),'bring',d.bring,'')+'</section>'+
     '<section class="grp"><h3>'+L('Freundebuch-Seite','Friend book page')+'</h3>'+area(L('Das mag ich an der Person','What I like about this person'),'likeMine',d.likeMine,L('Was macht sie besonders?','What makes them special?'))+area(L('Das mag die Person an dir','What they like about you'),'likeTheirs',d.likeTheirs,'')+fld(L('Lebensmotto','Life motto'),'motto',d.motto,'')+fld(L('Davon träumt die Person','Their dream'),'dream',d.dream,'')+(isNew?'<p class="hint">'+L('Eine Zeichnung kannst du nach dem Speichern in der Detailansicht hinzufügen.','You can add a drawing in the detail view after saving.')+'</p>':'')+'</section>'+
     _t('<section class="grp"><h3>Tags</h3><div class="chips" data-tagchips></div>')+fld(_t('Eigener Tag'),'tagnew','',_t('placeholder="Tag eintippen, dann Enter"'))+'</section>'+
     '<section class="grp"><h3>Notizen (nur für dich)</h3>'+area(_t('Notizen'),'notes',d.notes,_t('Gesprächsthemen, Pläne, Insider'))+'</section>'+
@@ -9885,7 +9908,8 @@ function goalSteps(){
   var fr=realFriends();
   return [
     {ic:'pin',t:L('Neue Person kennenlernen','Meet someone new'),done:fr.some(function(f){return inW(f.createdAt||0)})},
-    {ic:'trophy',t:L('Eine Challenge posten','Post a challenge'),done:(store.post.posts||[]).some(function(p){return inW(p.createdAt||0)})},
+    QUESTS_ON?{ic:'trophy',t:L('Eine Challenge posten','Post a challenge'),done:(store.post.posts||[]).some(function(p){return inW(p.createdAt||0)})}:
+    {ic:'dove',t:L('Eine Brieftaube schicken','Send a carrier pigeon'),done:(store.post.pigeons||[]).some(function(p){return inW(p.sent||0)})||(circle.mail||[]).some(function(m){return m.from===circle.me&&inW(m.sentAt||0)})},
     {ic:'note',t:L('Einen Moment festhalten','Save a moment'),done:fr.some(function(f){return (f.moments||[]).some(function(m){return inW(m.at||0)})})}
   ];
 }
@@ -9940,7 +9964,7 @@ function achList(){
     A('xl','medal',3,'Legendäre Taube','Legendary pigeon','Finde eine legendäre Taube.','Find a legendary pigeon.',Object.keys(dexState().dex).some(function(k){return skinParse(k).i===4}),Object.keys(dexState().dex).some(function(k){return skinParse(k).i===4})?'1/1':'0/1'),
     A('a10','cam',2,'Fotograf','Photographer','10 Fotos in Alben.','10 photos in albums.',albumCount()>=10,Math.min(albumCount(),10)+'/10'),
     A('k1','mail',2,'Zeitkapsel geöffnet','Capsule opened','Öffne eine versiegelte Nachricht.','Open a sealed message.',cap,cap?'1/1':'0/1')
-  ];
+  ].filter(function(a){return QUESTS_ON||!/^h\d/.test(a.id)});
 }
 function openAchievements(){
   var list=achList(),got=list.filter(function(a){return a.done}).length;
@@ -10644,7 +10668,7 @@ function dexReveal(list,title){
   var old=document.getElementById('dexrev');if(old)old.remove();
   var best=list.slice().sort(function(a,b){return skinParse(b.skin).i-skinParse(a.skin).i})[0],r=skinRar(best.skin),k=dexInfo(skinParse(best.skin).c);
   var d=document.createElement('div');d.id='dexrev';d.setAttribute('role','status');
-  d.innerHTML='<div class="celecard dexcard" style="--rc:'+r.col+'"><small>'+esc(title||(list.length>1?LT("{0} neue Tauben","New pigeons: {0}",[list.length]):L('Neue Taube','New pigeon')))+'</small><div class="dexbig"><i class="dexrays" aria-hidden="true"></i><span class="p3box">'+dexIcon(best.skin,'pgico big')+'</span>'+(best.isNew?'<em class="dexnew">'+L('Neu','New')+'</em>':'')+'</div><b>'+esc(skinTitle(best.skin))+'</b><span class="rar">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+(best.isNew?'':' · '+L('Doppelt, +5 XP','Duplicate, +5 XP'))+'</small>'+(list.length>1?'<small>+ '+(list.length-1)+' '+L('weitere im Taubendex','more in the Pigeondex')+'</small>':'')+dexProgHTML(best.skin)+'<small class="tap">'+L('Tippen zum Schließen','Tap to close')+'</small></div>';
+  d.innerHTML='<div class="celecard dexcard" style="--rc:'+r.col+'"><small>'+esc(title||(list.length>1?LT("{0} neue Tauben","New pigeons: {0}",[list.length]):L('Neue Taube','New pigeon')))+'</small><div class="dexbig"><i class="dexrays" aria-hidden="true"></i><span class="p3box">'+dexIcon(best.skin,'pgico big')+'</span>'+(best.isNew?'<em class="dexnew">'+L('Neu','New')+'</em>':'')+'</div><b>'+esc(skinTitle(best.skin))+'</b><span class="rar">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+(best.isNew?'':' · '+(best.tr?L('Doppelt','Duplicate'):L('Doppelt, +5 XP','Duplicate, +5 XP')))+'</small>'+(list.length>1?'<small>+ '+(list.length-1)+' '+L('weitere im Taubendex','more in the Pigeondex')+'</small>':'')+dexProgHTML(best.skin)+'<small class="tap">'+L('Tippen zum Schließen','Tap to close')+'</small></div>';
   document.body.appendChild(d);try{p3Live(d.querySelector('.p3box'),best.skin,190,237)}catch(e){}
   sfx(skinParse(best.skin).i);if(skinParse(best.skin).i>=2){var bits='',cols=[r.col,'#ffd166','#ff8f66','#4cc08f','#2a7fc4'];for(var q=0;q<28;q++)bits+='<i style="left:'+Math.round(Math.random()*100)+'%;background:'+cols[q%5]+';animation-duration:'+(1.6+Math.random()*1.6).toFixed(2)+'s;animation-delay:'+(Math.random()*.5).toFixed(2)+'s"></i>';d.insertAdjacentHTML('afterbegin','<div class=\"celebits\" aria-hidden=\"true\">'+bits+'</div>');try{navigator.vibrate&&navigator.vibrate([40,40,80])}catch(e){}}
   var done=function(){if(d.parentNode)d.remove()};d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.p3live-c'))return;done()});setTimeout(done,12000);
@@ -10679,12 +10703,12 @@ function openDex(){
     function row(cn){var k=dexInfo(cn);return '<section class="dxc"><h3 class="who">'+esc(dexCN(cn))+' <small>'+[0,1,2,3,4].filter(function(i){return d.dex[cn+'|'+i]}).length+'/5</small></h3><div class="dxrow">'+[0,1,2,3,4].map(function(i){return slot(cn+'|'+i,d.dex[cn+'|'+i])}).join('')+'</div></section>'}
     var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Taubendex','Pigeondex')+'</h2>'+
       '<section class="pgbox"><b>'+cnt+' / '+tot+' '+L('Skins gesammelt','skins collected')+'</b>'+dexContHTML()+((d.streak&&(d.daily===todayISO()||d.daily===(function(){var y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate())})()))?'<small class="hint">🔥 '+LT("Serie: {0} Tage · alle 7 Tage Bonus-Taube und ein Streak-Schutz","Streak: {0} days · every 7 days a bonus pigeon and a streak shield",[d.streak])+((d.freeze||0)>0?' · 🛡️×'+d.freeze:'')+'</small>':'')+(dexNextMs()?'<small class="hint">🎯 '+LT("Noch {0} bis zur Belohnung bei {1} Skins","Only {0} more for the reward at {1} skins",[dexNextMs().left,dexNextMs().at])+'</small>':'')+'<div class="dxbar"><i style="width:'+Math.round(100*cnt/Math.max(1,tot))+'%"></i></div><div class="chips">'+byR+'</div>'+
-      '<div class="btnrow"><button type="button" class="btn pri sm" data-act="dexchal">'+ic('trophy')+L('Challenges mit Ei','Challenges with an egg')+'</button><button type="button" class="btn sm" data-act="loft">'+L('Zum Taubenschlag','To the loft')+'</button></div></section>'+
+      '<div class="btnrow">'+(QUESTS_ON?'<button type="button" class="btn pri sm" data-act="dexchal">'+ic('trophy')+L('Challenges mit Ei','Challenges with an egg')+'</button>':'<button type="button" class="btn pri sm" data-act="dextrade">'+ic('swap')+L('Tauschen','Trade')+'</button>')+'<button type="button" class="btn sm" data-act="loft">'+L('Zum Taubenschlag','To the loft')+'</button></div></section>'+(QUESTS_ON?'':nestHTML())+
 
       '<!--dxextra--><p class="hint">✈ '+L('bereist','travelled')+' · ☺ '+L('getroffen','met')+' · ★ '+L('Länder-Meister','country master')+'</p><div class="dxinfo" data-info>'+L('Tippe auf eine Taube für Details.','Tap a pigeon for details.')+'</div>'+
       (vis.length?'<h3 class="who">'+L('Meine Länder','My countries')+'</h3>'+vis.map(row).join(''):'')+
       '<h3 class="who">'+L('Noch zu entdecken','Still to discover')+'</h3>'+rest.map(row).join('');
-    var extra=fold('how','<section class="pgbox"><b>💡 '+L('So bekommst du Tauben','How to get pigeons')+'</b><small class="hint">'+L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Alle weiteren schlüpfen aus Challenge-Eiern, nur dort gibt es goldene.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. All others hatch from challenge eggs, the only place to find golden ones.')+'</small></section>')+
+    var extra=fold('how','<section class="pgbox"><b>💡 '+L('So bekommst du Tauben','How to get pigeons')+'</b><small class="hint">'+(QUESTS_ON?L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Alle weiteren schlüpfen aus Challenge-Eiern, nur dort gibt es goldene.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. All others hatch from challenge eggs, the only place to find golden ones.'):L('Jedes Land hat Tauben in fünf Seltenheiten. Für dein Heimatland und jedes bereiste Land bekommst du eine gewöhnliche Taube. Lernst du vor Ort einen Einheimischen kennen, bringt er die nächstbessere Taube seines Landes. Was dir fehlt, kannst du mit Freunden tauschen.','Every country has pigeons in five rarities. You get a common pigeon for your home country and for every country you travel to. Meet a local on site and they bring the next better pigeon of their country. You can trade with friends for the ones you are missing.'))+'</small></section>')+
       fold('fs',fsHTML())+fold('inv',invHTML())+fold('spec',specHTML())+fold('fest',festHTML())+
       fold('des','<section class="pgbox dxdes"><b>🎨 '+L('Entwirf eine Taube','Design a pigeon')+'</b><small class="hint">'+L('Du kannst zeichnen? Mal eine Taube für ein Land und schick sie uns. Die schönsten kommen in die App, mit deinem Namen: „Design von …“.','Can you draw? Design a pigeon for a country and send it to us. The best ones go into the app with your name: “Design by …”.')+'</small><div class="btnrow"><a class="btn sm" href="vorlage-taube.png" download="waypals-vorlage-taube.png">'+L('Vorlage holen','Get template')+'</a><button type="button" class="btn pri sm" data-act="dxdesign">'+L('Entwurf einreichen','Send design')+'</button></div></section>');
     h=h.replace('<!--dxextra-->',function(){return '<div class="dxfolds">'+extra+'</div>'});
@@ -10693,7 +10717,7 @@ function openDex(){
   }
   function info(id){
     var d=dexState(),o=d.dex[id],r=skinRar(id),k=dexInfo(skinParse(id).c);sel=id;
-    $('[data-info]',el).innerHTML='<div class="dxd" style="--rc:'+r.col+'"><span class="p3box">'+dexIcon(o?id:'Deutschland|0','pgico',!o)+'</span><div><b>'+(o?esc(skinTitle(id)):'???')+'</b> <span class="xpb" style="background:'+r.col+';color:#fff">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+' · '+esc(dexSrcLabel(skinParse(id).i))+' · '+r.kmh+' km/h</small>'+(DEX_DESIGN[id]?'<small>🎨 '+L('Design von','Design by')+' '+esc(DEX_DESIGN[id])+'</small>':'')+(o?'<div class="btnrow dxnm"><button type="button" class="btn ghost sm" data-act="dexname">✎ '+L('Namen geben','Give a name')+'</button></div><form class="dxnf" data-nf hidden><input type="text" maxlength="24" value="'+esc((d.skinNames||{})[id]||'')+'" placeholder="'+esc(L('z. B. Pedro','e.g. Pedro'))+'" aria-label="'+esc(L('Name der Taube','Pigeon name'))+'"><button type="submit" class="btn pri sm">'+L('Speichern','Save')+'</button></form>':'')+(o?(favMine()===id?'<small class="favon">♥ '+L('Deine Lieblingstaube','Your favourite pigeon')+'</small>':'<button type="button" class="btn sm" data-act="dexfav" data-id="'+esc(id)+'">♥ '+L('Als Lieblingstaube','Make favourite')+'</button>'):'')+'<small>'+(o?LT("Gefunden am {0}{1}","Found on {0}{1}",[fmtDM(isoLocal(new Date(o.at))),o.n>1?' · '+o.n+'x':'']):(skinParse(id).i===0?L('Noch nicht gefunden. Du bekommst sie, wenn du in diesem Land warst.','Not found yet. You get it by travelling to this country.'):skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst oder aus einem Challenge-Ei.','Not found yet. You get it by meeting a local on site or from a challenge egg.'):L('Noch nicht gefunden. Sie schlüpft nur aus einem Challenge-Ei dieses Landes.','Not found yet. It only hatches from a challenge egg of this country.')))+'</small>'+(o?'<button type="button" class="btn ghost sm dxdel" data-act="dexdel" data-id="'+esc(id)+'">'+L('Taube löschen','Delete pigeon')+'</button>':'')+'</div></div>';
+    $('[data-info]',el).innerHTML='<div class="dxd" style="--rc:'+r.col+'"><span class="p3box">'+dexIcon(o?id:'Deutschland|0','pgico',!o)+'</span><div><b>'+(o?esc(skinTitle(id)):'???')+'</b> <span class="xpb" style="background:'+r.col+';color:#fff">'+esc(rarName(r))+'</span><small>'+esc(dexCN(k.name))+' · '+esc(dexSrcLabel(skinParse(id).i))+' · '+r.kmh+' km/h</small>'+(DEX_DESIGN[id]?'<small>🎨 '+L('Design von','Design by')+' '+esc(DEX_DESIGN[id])+'</small>':'')+(o?'<div class="btnrow dxnm"><button type="button" class="btn ghost sm" data-act="dexname">✎ '+L('Namen geben','Give a name')+'</button></div><form class="dxnf" data-nf hidden><input type="text" maxlength="24" value="'+esc((d.skinNames||{})[id]||'')+'" placeholder="'+esc(L('z. B. Pedro','e.g. Pedro'))+'" aria-label="'+esc(L('Name der Taube','Pigeon name'))+'"><button type="submit" class="btn pri sm">'+L('Speichern','Save')+'</button></form>':'')+(o?(favMine()===id?'<small class="favon">♥ '+L('Deine Lieblingstaube','Your favourite pigeon')+'</small>':'<button type="button" class="btn sm" data-act="dexfav" data-id="'+esc(id)+'">♥ '+L('Als Lieblingstaube','Make favourite')+'</button>'):'')+'<small>'+(o?LT("Gefunden am {0}{1}","Found on {0}{1}",[fmtDM(isoLocal(new Date(o.at))),o.n>1?' · '+o.n+'x':'']):(skinParse(id).i===0?L('Noch nicht gefunden. Du bekommst sie, wenn du in diesem Land warst.','Not found yet. You get it by travelling to this country.'):!QUESTS_ON?(skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst, oder im Tausch mit Freunden.','Not found yet. You get it by meeting a local on site or by trading with friends.'):L('Noch nicht gefunden. Vielleicht tauscht ein Freund sie mit dir.','Not found yet. Maybe a friend will trade it with you.')):skinParse(id).i<4?L('Noch nicht gefunden. Du bekommst sie, wenn du vor Ort einen Einheimischen kennenlernst oder aus einem Challenge-Ei.','Not found yet. You get it by meeting a local on site or from a challenge egg.'):L('Noch nicht gefunden. Sie schlüpft nur aus einem Challenge-Ei dieses Landes.','Not found yet. It only hatches from a challenge egg of this country.')))+'</small>'+(o?trDexBtn(id,o)+'<button type="button" class="btn ghost sm dxdel" data-act="dexdel" data-id="'+esc(id)+'">'+L('Taube löschen','Delete pigeon')+'</button>':trDexBtn(id,null))+'</div></div>';
     if(o)try{p3Live($('[data-info] .p3box',el),id,76,95)}catch(e){}
   }
   paint();
@@ -10701,10 +10725,13 @@ function openDex(){
   el.addEventListener('click',function(e){
     var fz=e.target.closest('[data-fest]');if(fz){festClaim(fz.getAttribute('data-fest'));paint();return}
     var sz=e.target.closest('[data-spec]');if(sz){specClaim(sz.getAttribute('data-spec'));paint();return}
+    var hx=e.target.closest('[data-hatch]');if(hx){if(hx.getAttribute('aria-disabled')){toast(L('Das Ei braucht noch etwas Wärme.','This egg needs a little more warmth.'));return}eggHatch(hx.getAttribute('data-hatch'));paint();return}
     var s=e.target.closest('[data-sk]');if(s){info(s.getAttribute('data-sk'));return}
     var a=e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');
     if(act==='close')closeSheet(el);
     else if(act==='dexchal'){openChallenges()}
+    else if(act==='dextrade')openTrades();
+    else if(act==='trwish'||act==='troffer'){trListToggle(act==='trwish'?'tw':'to',a.getAttribute('data-id'));info(a.getAttribute('data-id'))}
     else if(act==='invshare'){if(unMine())unShare(unMine());else openUsername()}
     else if(act==='dxdesign')dexDesignMail();
     else if(act==='dexname'){var nf=$('[data-nf]',el);if(nf){nf.hidden=false;var ip=$('input',nf);ip.focus();ip.select()}}
@@ -10748,7 +10775,292 @@ function dexChildSkin(sa,sb){
 }
 function dexFallbackSkin(p){if(p.skin)return p.skin;var h='';try{h=myCountry()}catch(e){}return (h||'Deutschland')+'|'+Math.min(2,p.tier||0)}
 
-/* Tauschen: Code geben und annehmen (ohne Server) */
+/* ---------- Tauben tauschen (Freunde mit Konto) ----------
+   birds/{uid_skin_nr}: eine einzelne Taube mit genau einem Besitzer (by = wer sie gesammelt hat). Angelegt wird sie erst, wenn sie in ein Angebot kommt.
+   trades/{id}: Angebot. Beim Annehmen wechseln alle Tauben und der Status in EINER Transaktion den Besitzer; die Firestore-Regeln prüfen das (alles oder nichts).
+   loft.dex bleibt die Anzeige: trSync gleicht sie mit dem Server ab. loft.trd merkt sich, welcher Unterschied schon eingerechnet ist, deshalb zählt nichts doppelt, auch mit mehreren Geräten. */
+var TR_MAX=4,TR_DAYS=14,TR_OPEN=10;
+var tr={own:null,by:null,out:null,inc:null,srv:{},gone:{},chk:{}};
+function trStart(db,me){
+  tr={own:null,by:null,out:null,inc:null,srv:{},gone:{},chk:{}};
+  function sub(col,field,key){
+    try{db.collection(col).where(field,'==',me).onSnapshot({includeMetadataChanges:true},function(s){
+      var had=tr.srv[key],nch=1;try{nch=s.docChanges().length}catch(e){}
+      if(!s.metadata.fromCache)tr.srv[key]=1;
+      if(!nch&&tr[key]&&had===tr.srv[key])return;
+      tr[key]=s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});
+      if(col==='trades')trTick();onChange();
+    },function(){})}catch(e){}
+  }
+  sub('birds','owner','own');sub('birds','by','by');sub('trades','from','out');sub('trades','to','inc');
+}
+/* Erst handeln, wenn Server-Stand und Konto-Stand wirklich da sind */
+function trReady(){return !!(circleOn()&&tr.srv.own&&tr.srv.by&&tr.srv.out&&tr.srv.inc&&store.postReady&&!store.choosing)}
+function trNet(){
+  var n={};
+  (tr.by||[]).forEach(function(b){if(b.owner!==circle.me)n[b.skin]=(n[b.skin]||0)-1});
+  (tr.own||[]).forEach(function(b){if(b.by!==circle.me)n[b.skin]=(n[b.skin]||0)+1});
+  return n;
+}
+function trSync(){
+  if(!trReady())return;
+  var d=dexState(),net=trNet(),old=d.trd&&typeof d.trd==='object'?d.trd:{},ch=false,ks=Object.assign({},net,old);
+  Object.keys(ks).forEach(function(s){
+    var df=(net[s]||0)-(old[s]||0);if(!df)return;ch=true;
+    var o=d.dex[s],n=(o?o.n:0)+df;
+    if(n>0){if(o)o.n=n;else{d.dex[s]={n:n,at:Date.now()};if(!d.owned.some(function(b){return b.skin===s}))d.owned.push({id:'o'+uid(),skin:s,name:PG_NAMES[Math.floor(Math.random()*PG_NAMES.length)],born:Date.now()})}}
+    else{delete d.dex[s];d.owned=d.owned.filter(function(b){return b.skin!==s});if(Array.isArray(d.bred))d.bred=d.bred.filter(function(b){return b.skin!==s});var pr=store.post.profile;if(pr&&pr.fav===s)delete pr.fav}
+  });
+  if(!ch)return;
+  d.trd={};Object.keys(net).forEach(function(s){if(net[s])d.trd[s]=net[s]});
+  store.savePost();
+}
+/* Vor dem Zusammenführen zweier Stände den eingerechneten Tausch wieder herausnehmen; trSync rechnet ihn danach neu ein */
+function trBase(p){
+  var l=p&&p.loft;if(!l||!l.trd||!l.dex)return p;
+  var dex=JSON.parse(JSON.stringify(l.dex));
+  Object.keys(l.trd).forEach(function(s){var n=(dex[s]?dex[s].n:0)-l.trd[s];if(n>0)dex[s]={n:n,at:(dex[s]&&dex[s].at)||Date.now()};else delete dex[s]});
+  return Object.assign({},p,{loft:Object.assign({},l,{dex:dex,trd:{}})});
+}
+function trMs(t){return t.at&&t.at.toMillis?t.at.toMillis():(t.upd||Date.now())}
+function trOld(t){return Date.now()>trMs(t)+TR_DAYS*864e5}
+function trOpen(t){return t.status==='open'&&!trOld(t)}
+function trIn(){return (tr.inc||[]).filter(function(t){return trOpen(t)&&!isHidden(t.from)}).sort(function(a,b){return trMs(b)-trMs(a)})}
+function trOut(){return (tr.out||[]).filter(trOpen).sort(function(a,b){return trMs(b)-trMs(a)})}
+function trHist(){return (tr.inc||[]).concat(tr.out||[]).filter(function(t){return !trOpen(t)&&!isHidden(t.from===circle.me?t.to:t.from)}).sort(function(a,b){return (b.upd||0)-(a.upd||0)})}
+function trCount(l){var o={};l.forEach(function(s){o[s]=(o[s]||0)+1});return o}
+function trReserved(skin){var n=0;trOut().forEach(function(t){t.giveS.forEach(function(s){if(s===skin)n++})});return n}
+function trFree(skin){var o=dexState().dex[skin];return Math.max(0,(o?o.n:0)-trReserved(skin))}
+function trCan(l){var c=trCount(l);return Object.keys(c).every(function(s){return trFree(s)>=c[s]})}
+/* Konkrete Tauben für eine Liste von Sorten: zuerst schon eingetragene, sonst neue Nummer. null = nicht genug */
+function trUnits(skins){
+  if(!trCan(skins))return null;
+  var used={},nxt={},out=[];trOut().forEach(function(t){t.give.forEach(function(id){used[id]=1})});
+  skins.forEach(function(s){
+    var b=(tr.own||[]).filter(function(x){return x.skin===s&&!used[x.id]})[0];
+    if(b){used[b.id]=1;out.push({id:b.id,skin:s});return}
+    if(!nxt[s])nxt[s]=1+(tr.by||[]).reduce(function(m,x){return x.skin===s?Math.max(m,x.k):m},0);
+    var k=nxt[s]++;out.push({id:circle.me+'_'+s+'_'+k,skin:s,k:k,fresh:1});
+  });
+  return out;
+}
+function trTs(){return window.firebase.firestore.FieldValue.serverTimestamp()}
+function trErr(e){
+  var c=e&&(e.message||e.code)||'';
+  toast(c==='tr-gone'?L('Eine der Tauben ist nicht mehr da. Mach am besten ein Gegenangebot.','One of the pigeons is gone. Best make a counter-offer.'):c==='tr-closed'?L('Dieses Angebot ist nicht mehr offen.','This offer is no longer open.'):L('Das hat nicht geklappt. Bist du online?','That did not work. Are you online?'));
+}
+function trSend(to,toName,giveS,want,re){
+  if(!trReady())return Promise.reject(new Error('offline'));
+  var u=trUnits(giveS);if(!u)return Promise.reject(new Error('tr-gone'));
+  var id=circle.me.slice(0,8)+uid()+Math.random().toString(36).slice(2,8);
+  return circle.db.tx(function(t,ref){
+    var old=re?ref('trades/'+re):null;
+    return (old?t.get(old):Promise.resolve(null)).then(function(s){
+      if(old&&(!s.exists||s.data().status!=='open'))throw new Error('tr-closed');
+      u.forEach(function(x){if(x.fresh)t.set(ref('birds/'+x.id),{by:circle.me,owner:circle.me,skin:x.skin,k:x.k,t:'',at:trTs()})});
+      if(old)t.update(old,{status:'countered',upd:Date.now()});
+      t.set(ref('trades/'+id),{from:circle.me,to:to,fromName:myCircleName().slice(0,60),toName:String(toName||'').slice(0,60),give:u.map(function(x){return x.id}),giveS:giveS,want:want,status:'open',re:re||'',at:trTs(),upd:Date.now()});
+    });
+  });
+}
+function trAccept(o){
+  if(!trReady())return Promise.reject(new Error('offline'));
+  var u=trUnits(o.want);if(!u)return Promise.reject(new Error('tr-gone'));
+  return circle.db.tx(function(t,ref){
+    var r=ref('trades/'+o.id),gr=o.give.map(function(id){return ref('birds/'+id)});
+    return t.get(r).then(function(s){
+      if(!s.exists||s.data().status!=='open')throw new Error('tr-closed');
+      return Promise.all(gr.map(function(x){return t.get(x)}));
+    }).then(function(bs){
+      if(bs.some(function(b){return !b.exists||b.data().owner!==o.from}))throw new Error('tr-gone');
+      gr.forEach(function(x){t.update(x,{owner:circle.me,t:o.id,at:trTs()})});
+      u.forEach(function(x){var b=ref('birds/'+x.id);if(x.fresh)t.set(b,{by:circle.me,owner:o.from,skin:x.skin,k:x.k,t:o.id,at:trTs()});else t.update(b,{owner:o.from,t:o.id,at:trTs()})});
+      t.update(r,{status:'done',take:u.map(function(x){return x.id}),upd:Date.now(),doneAt:trTs()});
+    });
+  });
+}
+function trSet(o,st){return circle.db.tx(function(t,ref){var r=ref('trades/'+o.id);return t.get(r).then(function(s){if(!s.exists||s.data().status!=='open')throw new Error('tr-closed');t.update(r,{status:st,upd:Date.now()})})})}
+/* Hinweise */
+function trWho(t){var mine=t.from===circle.me,u=mine?t.to:t.from,p=circle.pals[u];return (p&&p.name)||(mine?t.toName:t.fromName)||L('Jemand','Someone')}
+function trTick(){
+  var seen=qSeen(),ch=false,msg=[];
+  (tr.inc||[]).concat(tr.out||[]).forEach(function(t){
+    var mine=t.from===circle.me,k='tr:'+t.id+':'+t.status;if(seen[k])return;
+    if(!(mine?t.status==='done'||t.status==='declined':t.status==='open'))return;
+    seen[k]=1;ch=true;
+    if(isHidden(mine?t.to:t.from)||Date.now()-(t.upd||0)>7*864e5)return;
+    msg.push(t.status==='open'?LT('{0} möchte Tauben mit dir tauschen.','{0} wants to trade pigeons with you.',[trWho(t)]):t.status==='done'?LT('{0} hat dein Angebot angenommen.','{0} accepted your offer.',[trWho(t)]):LT('{0} hat dein Angebot abgelehnt.','{0} declined your offer.',[trWho(t)]));
+  });
+  if(ch)try{localStorage.setItem(QSEEN_KEY,JSON.stringify(seen))}catch(e){}
+  if(msg.length)toast(msg[msg.length-1]);
+}
+function trBell(it){
+  trIn().forEach(function(t){it.push({act:'trades',hot:1,k:'tr'+t.id,t:LT('Tauschangebot von {0}','Trade offer from {0}',[trWho(t)])})});
+  (tr.out||[]).forEach(function(t){if(t.status==='done'&&!isHidden(t.to)&&Date.now()-(t.upd||0)<3*864e5)it.push({act:'trades',hot:1,k:'td'+t.id,t:LT('{0} hat dein Angebot angenommen.','{0} accepted your offer.',[trWho(t)])})});
+}
+function trTileSub(){var n=circleOn()?trIn().length:0;return n?LT('Angebote für dich: {0}','Offers for you: {0}',[n]):L('Tauben mit Freunden tauschen','Trade pigeons with friends')}
+/* Wunsch- und Tauschliste: loft.tw / loft.to = {sorte:1} */
+function trList(k){var d=dexState();if(!d[k]||typeof d[k]!=='object')d[k]={};return d[k]}
+function trWishes(){var dx=dexState().dex;return Object.keys(trList('tw')).filter(function(s){return !dx[s]})}
+function trOffers(){var dx=dexState().dex,to=trList('to');return Object.keys(dx).filter(function(s){return dx[s].n>1||to[s]})}
+function trListToggle(k,s){
+  var l=trList(k),on=!l[s];if(on)l[s]=1;else delete l[s];store.savePost();
+  toast(k==='tw'?(on?L('Auf deiner Wunschliste. Freunde sehen das beim Tauschen.','On your wish list. Friends see it when trading.'):L('Von der Wunschliste genommen.','Removed from your wish list.')):(on?L('Auf deiner Tauschliste.','On your trade list.'):L('Von der Tauschliste genommen.','Removed from your trade list.')));
+}
+function trDexBtn(id,o){
+  if(o&&o.n>1)return '<small>⇄ '+L('Doppelt, steht auf deiner Tauschliste','Duplicate, on your trade list')+'</small>';
+  var k=o?'to':'tw',on=!!trList(k)[id];
+  return '<button type="button" class="btn sm" data-act="'+(o?'troffer':'trwish')+'" data-id="'+esc(id)+'" aria-pressed="'+on+'">'+(o?'⇄ '+(on?L('Nicht mehr zum Tauschen','No longer for trade'):L('Zum Tauschen anbieten','Offer for trade')):(on?'♥ '+L('Auf deiner Wunschliste','On your wish list'):'♡ '+L('Wünsche ich mir','I want this')))+'</button>';
+}
+function trPublic(o){
+  var d=dexState(),dx={};if(d.trHide)return;
+  Object.keys(d.dex).forEach(function(s){dx[s]=d.dex[s].n});
+  o.dx=dx;o.tw=trWishes();o.to=Object.keys(trList('to')).filter(function(s){return d.dex[s]});
+}
+var TR_SK=/^[^\/_|]{2,40}\|[0-4]$/;
+function trSkinOk(s){return typeof s==='string'&&TR_SK.test(s)&&(!!DEX_BY[skinParse(s).c]||COUNTRIES.some(function(c){return c.name===skinParse(s).c}))}
+function trPalDex(u){var p=circle.pals[u],o={};if(!p)return null;if(p.dx&&typeof p.dx==='object')Object.keys(p.dx).forEach(function(s){if(trSkinOk(s)&&p.dx[s]>0)o[s]=+p.dx[s]});else if(Array.isArray(p.pgs))p.pgs.forEach(function(b){if(b&&trSkinOk(b.skin))o[b.skin]=1});return o}
+function trPalList(u,k){var p=circle.pals[u];return p&&Array.isArray(p[k])?p[k].filter(trSkinOk):[]}
+function trFriends(){
+  return frFriendUids().filter(function(u){return !isHidden(u)}).map(function(u){
+    var f=store.friends.find(function(x){return x.uid===u}),p=circle.pals[u],r=frWith(u)[0],pd=trPalDex(u)||{},w=trWishes(),dx=dexState().dex;
+    return {uid:u,name:(p&&p.name)||(f&&f.name)||(r&&frOther(r).name)||L('Jemand','Someone'),av:(p&&p.av)||(f&&f.av)||null,photo:(p&&p.photo)||'',has:w.filter(function(s){return pd[s]}).length,wants:trPalList(u,'tw').filter(function(s){return dx[s]}).length};
+  }).sort(function(a,b){return (b.has+b.wants)-(a.has+a.wants)||a.name.localeCompare(b.name)});
+}
+function trPalHTML(p){return p.uid&&p.uid!==circle.me&&frIsFriend(p.uid)?'<div><button type="button" class="btn pri sm" data-trnew="'+esc(p.uid)+'">'+ic('swap')+L('Tauben tauschen','Trade pigeons')+'</button></div>':''}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-trnew]');if(b)openTradeNew(b.getAttribute('data-trnew'))});
+/* Anzeige */
+function trSort(l){return l.sort(function(a,b){return skinParse(b).i-skinParse(a).i||dexCN(skinParse(a).c).localeCompare(dexCN(skinParse(b).c))})}
+function trBird(s,o){
+  o=o||{};var r=skinRar(s),nm=trSkinOk(s)?skinTitle(s):'?',tg=o.act?'button type="button"':'div';
+  return '<'+tg+' class="txb'+(o.no?' no':'')+'" style="--rc:'+r.col+'"'+(o.act?' data-'+o.act+'="'+esc(s)+'"'+(o.i!=null?' data-i="'+o.i+'"':'')+(o.dis?' disabled':''):'')+' aria-label="'+esc((o.pre?o.pre+': ':'')+nm+', '+dexCN(skinParse(s).c)+', '+rarName(r)+(o.n>1?', ×'+o.n:'')+(o.heart?', '+L('Wunsch','wish'):''))+'">'+dexIcon(s,'pgico')+(o.n>1?'<i>×'+o.n+'</i>':'')+(o.heart?'<em aria-hidden="true">♥</em>':'')+'<span class="txn">'+esc(nm)+'</span></'+(o.act?'button':'div')+'>';
+}
+function trSide(t,l,no){return '<div class="txd"><small>'+t+'</small>'+(l.length?'<div class="txr">'+l.map(function(s){return trBird(s,{no:no&&no[s]})}).join('')+'</div>':'<p class="txw">'+L('Nichts, ein Geschenk','Nothing, it is a gift')+'</p>')+'</div>'}
+function trLack(l){var c=trCount(l),o={};Object.keys(c).forEach(function(s){if(trFree(s)<c[s])o[s]=1});return Object.keys(o).length?o:null}
+/* Sind die angebotenen Tauben noch bei der anderen Person? Einmal je Angebot nachsehen */
+function trCheck(t){
+  if(tr.chk[t.id])return;tr.chk[t.id]=1;
+  Promise.all(t.give.map(function(id){return circle.db.doc('birds/'+id).get()})).then(function(bs){if(bs.some(function(b){return !b.exists||b.data().owner!==t.from})){tr.gone[t.id]=1;onChange()}}).catch(function(){delete tr.chk[t.id]});
+}
+function trCard(t,kind){
+  var mine=t.from===circle.me,give=mine?t.giveS:t.want,get=mine?t.want:t.giveS,nm=esc(trWho(t)),lack=null,gone=false,h;
+  if(kind==='in'){lack=trLack(t.want);trCheck(t);gone=!!tr.gone[t.id]}
+  h='<article class="txc'+(kind==='in'?' hot':'')+'"><div class="txh"><b>'+(kind==='in'?LT('Angebot von {0}','Offer from {0}',[nm]):kind==='out'?LT('Angebot an {0}','Offer to {0}',[nm]):LT('Tausch mit {0}','Trade with {0}',[nm]))+'</b><small>'+esc(fmtDM(isoLocal(new Date(t.status==='open'?trMs(t):t.upd))))+'</small></div>'+
+    '<div class="txs">'+trSide(L('Du gibst','You give'),give,lack)+ic('swap')+trSide(L('Du bekommst','You get'),get)+'</div>';
+  if(kind==='in'){
+    if(gone)h+='<p class="txw">'+LT('{0} hat eine dieser Tauben nicht mehr.','{0} no longer has one of these pigeons.',[nm])+'</p>';
+    else if(lack)h+='<p class="txw">'+L('Eine dieser Tauben hast du nicht oder sie steckt in einem anderen Angebot von dir. Mit „Ändern“ schlägst du etwas anderes vor.','You do not have one of these pigeons, or it is in another offer of yours. Use “Change” to suggest something else.')+'</p>';
+    h+='<div class="btnrow">'+(lack||gone?'':'<button type="button" class="btn pri sm" data-tr="acc" data-id="'+esc(t.id)+'">'+L('Annehmen','Accept')+'</button>')+'<button type="button" class="btn sm" data-tr="ctr" data-id="'+esc(t.id)+'">'+L('Ändern','Change')+'</button><button type="button" class="btn ghost sm" data-tr="dec" data-id="'+esc(t.id)+'">'+L('Ablehnen','Decline')+'</button></div>';
+  }else if(kind==='out')h+='<div class="btnrow"><button type="button" class="btn ghost sm" data-tr="wd" data-id="'+esc(t.id)+'">'+L('Zurückziehen','Withdraw')+'</button></div>';
+  else h+='<p class="txw">'+({done:'✓ '+L('Getauscht','Traded'),declined:L('Abgelehnt','Declined'),withdrawn:L('Zurückgezogen','Withdrawn'),countered:L('Mit Gegenangebot beantwortet','Answered with a counter-offer')}[t.status]||L('Abgelaufen','Expired'))+'</p>';
+  return h+'</article>';
+}
+function openTrades(){
+  var el=openSheet('','trades'),opn={},all=false,busy=false;
+  function fold(k,t,b){return '<details class="pgbox dxfold" data-fold="'+k+'"'+(opn[k]?' open':'')+'><summary><b>'+t+'</b></summary><div>'+b+'</div></details>'}
+  function birds(l,act,pre){return '<div class="txg">'+trSort(l).map(function(s){var o=dexState().dex[s];return trBird(s,{act:act&&!(act==='untr'&&o&&o.n>1)?act:'',pre:pre,n:o?o.n:0})}).join('')+'</div>'}
+  function paint(){
+    var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Tauben tauschen','Trade pigeons')+'</h2>';
+    if(!circleOn())h+='<p class="hint">'+L('Zum Tauschen brauchst du ein Konto. Melde dich in den Einstellungen an.','You need an account to trade. Sign in under Settings.')+'</p><div><button type="button" class="btn pri" data-act="settings">'+L('Einstellungen','Settings')+'</button></div>';
+    else if(!frFriendUids().length&&!trHist().length)h+='<p class="hint">'+L('Tauschen kannst du mit Freunden, die auch Waypals haben.','You can trade with friends who are on Waypals too.')+'</p><div><button type="button" class="btn pri" data-tr="add">'+L('Freund hinzufügen','Add friend')+'</button></div>';
+    else{
+      var i=trIn(),o=trOut(),hs=trHist(),w=trWishes(),of=trOffers();
+      if(i.length)h+='<div class="txl">'+i.map(function(t){return trCard(t,'in')}).join('')+'</div>';
+      h+='<div class="btnrow"><button type="button" class="btn '+(i.length?'':'pri')+'" data-tr="new">'+ic('swap')+L('Neuer Tausch','New trade')+'</button></div>'+(pubCfg().on&&myCircleName()?'':'<div class="txc"><p class="txw">'+L('Deine Freunde sehen deine Tauben noch nicht. Schalte dein Kreis-Profil ein, damit sie dir etwas vorschlagen können.','Your friends cannot see your pigeons yet. Turn on your circle profile so they can suggest a trade.')+'</p><div><button type="button" class="btn sm" data-tr="circle">'+L('Kreis-Profil einschalten','Turn on circle profile')+'</button></div></div>');
+      if(o.length)h+='<h3 class="who">'+L('Wartet auf Antwort','Waiting for an answer')+'</h3><div class="txl">'+o.map(function(t){return trCard(t,'out')}).join('')+'</div>';
+      h+='<div class="dxfolds" style="margin-top:14px">'+
+        fold('to',L('Meine Tauschliste','My trade list')+' ('+of.length+')',(of.length?birds(of,'untr',L('Von der Tauschliste nehmen','Remove from trade list')):'')+'<p class="txw">'+L('Doppelte stehen hier von selbst. Andere fügst du im Taubendex hinzu.','Duplicates are listed automatically. Add others in the Pigeondex.')+'</p>')+
+        fold('tw',L('Meine Wunschliste','My wish list')+' ('+w.length+')',(w.length?birds(w,'unwi',L('Von der Wunschliste nehmen','Remove from wish list')):'')+'<p class="txw">'+L('Tippe im Taubendex auf eine Taube, die dir fehlt, und dann auf „Wünsche ich mir“.','In the Pigeondex, tap a pigeon you are missing, then “I want this”.')+'</p><div><button type="button" class="btn sm" data-tr="dex">'+L('Zum Taubendex','Open Pigeondex')+'</button></div>')+
+        (hs.length?fold('hs',L('Verlauf','History')+' ('+hs.length+')','<div class="txl">'+hs.slice(0,all?200:10).map(function(t){return trCard(t,'old')}).join('')+'</div>'+(hs.length>10&&!all?'<button type="button" class="btn sm" data-tr="all">'+L('Alle anzeigen','Show all')+'</button>':'')):'')+
+        fold('how',L('So funktioniert es','How it works'),'<p class="txw">'+LT('Ihr tauscht bis zu {0} Tauben pro Seite. Beim Annehmen wechseln alle gleichzeitig den Besitzer. Offene Angebote gelten {1} Tage. Du kannst Tauben auch verschenken. Mit Geld geht das nicht.','You trade up to {0} pigeons per side. When accepted, all of them change owner at once. Open offers last {1} days. You can also give pigeons away. Money is never involved.',[TR_MAX,TR_DAYS])+'</p>'+(!pubCfg().on?'':'<label class="chk"><input type="checkbox" data-trhide'+(dexState().trHide?'':' checked')+'> <span>'+L('Freunde dürfen meine Tauben sehen','Friends may see my pigeons')+'</span></label>'))+'</div>';
+    }
+    var sc=el.scrollTop;$('.sheet-in',el).innerHTML=h;el.scrollTop=sc;
+  }
+  paint();
+  el.addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-fold');if(k)opn[k]=e.target.open},true);
+  var fn=function(){if(document.contains(el)&&!busy)paint()};repaints.push(fn);el._onClose=function(){var i=repaints.indexOf(fn);if(i>=0)repaints.splice(i,1)};
+  el.addEventListener('change',function(e){if(e.target.matches('[data-trhide]')){dexState().trHide=!e.target.checked;store.savePost()}});
+  el.addEventListener('click',function(e){
+    var x=e.target.closest('[data-untr]');if(x){trListToggle('to',x.getAttribute('data-untr'));return}
+    x=e.target.closest('[data-unwi]');if(x){trListToggle('tw',x.getAttribute('data-unwi'));return}
+    if(e.target.closest('[data-act=close]')){closeSheet(el);return}
+    var b=e.target.closest('[data-tr]');if(!b)return;var k=b.getAttribute('data-tr'),id=b.getAttribute('data-id');
+    if(k==='new'){openTradeNew();return}if(k==='add'){openAddFriend();return}if(k==='dex'){openDex();return}if(k==='circle'){openCircle();return}if(k==='all'){all=true;paint();return}
+    var t=(tr.inc||[]).concat(tr.out||[]).find(function(y){return y.id===id});if(!t)return;
+    if(k==='acc'){trConfirm(t);return}
+    if(k==='ctr'){openTradeNew(t.from,t);return}
+    b.disabled=true;trSet(t,k==='dec'?'declined':'withdrawn').then(function(){toast(k==='dec'?L('Angebot abgelehnt.','Offer declined.'):L('Angebot zurückgezogen.','Offer withdrawn.'))}).catch(function(e2){b.disabled=false;trErr(e2)});
+  });
+}
+/* Annehmen ist endgültig: vorher kurz zeigen, was passiert */
+function trConfirm(t){
+  var dx=dexState().dex,c=trCount(t.want),last=Object.keys(c).filter(function(s){return dx[s]&&dx[s].n<=c[s]}).map(skinTitle);
+  var el=openSheet('<div class="chooser" role="alertdialog"><h2 class="h2">'+L('Tausch annehmen?','Accept this trade?')+'</h2><div class="txs">'+trSide(L('Du gibst','You give'),t.want)+ic('swap')+trSide(L('Du bekommst','You get'),t.giveS)+'</div><p class="txw">'+(last.length?LT('Danach fehlt dir: {0}.','You will then be missing: {0}.',[esc(last.join(', '))])+' ':'')+L('Ein Tausch lässt sich nicht rückgängig machen.','A trade cannot be undone.')+'</p><button type="button" class="btn pri" data-c="yes">'+L('Jetzt tauschen','Trade now')+'</button><button type="button" class="btn ghost" data-c="no">'+L('Abbrechen','Cancel')+'</button></div>','',true);
+  el.addEventListener('click',function(e){
+    if(e.target===el||e.target.closest('[data-c=no]')){closeSheet(el);return}
+    var b=e.target.closest('[data-c=yes]');if(!b)return;b.disabled=true;b.textContent=L('Wird getauscht …','Trading …');
+    var got=t.giveS.map(function(s){return {skin:s,isNew:!dx[s],tr:1}});
+    trAccept(t).then(function(){return new Promise(function(ok){var n=0;(function w(){var d=dexState().dex;if(++n>20||t.giveS.every(function(s){return d[s]}))ok();else setTimeout(w,150)})()})}).then(function(){closeSheet(el);dexReveal(got,t.want.length?L('Getauscht!','Traded!'):L('Geschenkt bekommen!','A gift for you!'))}).catch(function(e2){closeSheet(el);if(e2&&e2.message==='tr-gone')tr.gone[t.id]=1;trErr(e2);onChange()});
+  });
+}
+/* Neues Angebot oder Gegenangebot: erst Freund, dann zwei Seiten; die Auswahl klappt erst beim Tippen auf + auf */
+function openTradeNew(u,re){
+  if(!circleOn()){openTrades();return}
+  var el=openSheet('','trnew'),give=[],get=[],pick='',flt={give:'a',get:'a'},busy=false;
+  if(re){get=re.giveS.slice();var c0={};re.want.forEach(function(s){c0[s]=(c0[s]||0)+1;if(trFree(s)>=c0[s])give.push(s)})}
+  function nm(){var f=trFriends().find(function(x){return x.uid===u});return f?f.name:re?trWho(re):''}
+  function pool(side){
+    var c=trCount(side==='give'?give:get),src=side==='give'?dexState().dex:(trPalDex(u)||{}),out=[];
+    var mineD=dexState().dex,hearts=side==='give'?trPalList(u,'tw'):trWishes(),lst=side==='give'?trOffers():Object.keys(src).filter(function(s){return !mineD[s]});
+    Object.keys(src).forEach(function(s){var n=(side==='give'?trFree(s):src[s])-(c[s]||0),ht=hearts.indexOf(s)>=0;out.push({s:s,n:n,heart:ht,top:ht||lst.indexOf(s)>=0})});
+    return out;
+  }
+  function picker(side){
+    var p=pool(side),top=p.filter(function(x){return x.top}),f=flt[side]==='a'?(top.length?'t':'all'):flt[side],l=f==='t'?top:p;
+    if(!p.length)return '<div class="txp"><p class="txw">'+(side==='give'?L('Du hast noch keine Tauben zum Tauschen.','You have no pigeons to trade yet.'):LT('{0} zeigt gerade keine Tauben. Du kannst trotzdem etwas verschenken.','{0} is not showing any pigeons. You can still give something away.',[esc(nm())]))+'</p></div>';
+    var by={};l.forEach(function(x){by[x.s]=x});
+    var ks=trSort(Object.keys(by)).sort(function(a,b){return (by[b].heart?1:0)-(by[a].heart?1:0)});
+    return '<div class="txp"><div class="chips"><button type="button" class="cb" data-flt="t" aria-pressed="'+(f==='t')+'"'+(top.length?'':' disabled')+'>'+(side==='give'?L('Zum Tauschen','For trade'):L('Fehlt mir','Missing'))+' ('+top.length+')</button><button type="button" class="cb" data-flt="all" aria-pressed="'+(f==='all')+'">'+L('Alle','All')+' ('+p.length+')</button></div>'+
+      (ks.some(function(s){return by[s].heart})?'<p class="txw">♥ '+(side==='give'?LT('wünscht sich {0}','{0} wants these',[esc(nm())]):L('steht auf deiner Wunschliste','is on your wish list'))+'</p>':'')+
+      '<div class="txg">'+ks.map(function(s){return trBird(s,{act:'pk',n:by[s].n,heart:by[s].heart,dis:by[s].n<1||(side==='give'?give:get).length>=TR_MAX})}).join('')+'</div></div>';
+  }
+  function side(k,t,l){
+    return '<div class="txd"><small>'+t+'</small><div class="txr">'+l.map(function(s,i){return trBird(s,{act:k+'x',i:i,pre:L('Entfernen','Remove')})}).join('')+(l.length<TR_MAX?'<button type="button" class="txadd" data-add="'+k+'" aria-expanded="'+(pick===k)+'" aria-label="'+esc(t+': '+L('Taube auswählen','Choose a pigeon'))+'">+</button>':'')+'</div></div>';
+  }
+  function paint(){
+    var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div>',g=$('.txg',el),gs=g?g.scrollTop:0,sc=el.scrollTop;
+    if(!u){
+      var fr=trFriends();
+      h+='<h2 class="stitle">'+L('Mit wem tauschst du?','Who do you trade with?')+'</h2>'+(fr.length?'<div class="pg">'+fr.map(function(f){
+        var s=[];if(f.has)s.push(LT('Hat von deinen Wünschen: {0}','Has from your wish list: {0}',[f.has]));if(f.wants)s.push(LT('Wünscht sich von dir: {0}','Wants from you: {0}',[f.wants]));
+        return '<button type="button" class="pgi txf" data-who="'+esc(f.uid)+'"><span class="avs">'+meAvatarHTML(f,f.name)+'</span><span><b>'+esc(f.name)+'</b>'+(s.length?'<small>'+s.join(' · ')+'</small>':'')+'</span><span aria-hidden="true">›</span></button>'}).join('')+'</div>':'<p class="hint">'+L('Tauschen kannst du mit Freunden, die auch Waypals haben.','You can trade with friends who are on Waypals too.')+'</p>');
+    }else{
+      var dx=dexState().dex,c=trCount(give),last=Object.keys(c).filter(function(s){return dx[s]&&dx[s].n<=c[s]}).map(skinTitle);
+      h+='<h2 class="stitle">'+(re?LT('Gegenangebot an {0}','Counter-offer to {0}',[esc(nm())]):LT('Tausch mit {0}','Trade with {0}',[esc(nm())]))+'</h2><div class="txs">'+side('give',L('Du gibst','You give'),give)+ic('swap')+side('get',L('Du bekommst','You get'),get)+'</div>'+
+        (pick?picker(pick):'')+
+        (last.length?'<p class="txw">'+LT('Danach fehlt dir: {0}.','You will then be missing: {0}.',[esc(last.join(', '))])+'</p>':'')+
+        '<div class="btnrow" style="margin-top:12px"><button type="button" class="btn pri big" data-send'+(give.length&&!busy?'':' disabled')+'>'+(busy?L('Wird gesendet …','Sending …'):give.length&&!get.length?L('Als Geschenk anbieten','Offer as a gift'):L('Angebot senden','Send offer'))+'</button></div>';
+    }
+    $('.sheet-in',el).innerHTML=h;el.scrollTop=sc;g=$('.txg',el);if(g)g.scrollTop=gs;
+  }
+  if(!re&&u)pick='give';
+  paint();
+  el.addEventListener('click',function(e){
+    if(e.target.closest('[data-act=close]')){closeSheet(el);return}
+    if(busy)return;
+    var x=e.target.closest('[data-who]');if(x){u=x.getAttribute('data-who');pick='give';paint();return}
+    x=e.target.closest('[data-add]');if(x){var k=x.getAttribute('data-add');pick=pick===k?'':k;paint();return}
+    x=e.target.closest('[data-flt]');if(x){flt[pick]=x.getAttribute('data-flt');paint();return}
+    x=e.target.closest('[data-pk]');if(x){var l=pick==='give'?give:get;if(l.length<TR_MAX)l.push(x.getAttribute('data-pk'));if(l.length>=TR_MAX)pick='';paint();return}
+    x=e.target.closest('[data-givex]');if(x){give.splice(+x.getAttribute('data-i'),1);paint();return}
+    x=e.target.closest('[data-getx]');if(x){get.splice(+x.getAttribute('data-i'),1);paint();return}
+    if(e.target.closest('[data-send]')){
+      if(trOut().length>=TR_OPEN){toast(LT('Du hast schon {0} offene Angebote. Zieh erst eins zurück.','You already have {0} open offers. Withdraw one first.',[TR_OPEN]));return}
+      busy=true;paint();
+      trSend(u,nm(),give.slice(),get.slice(),re?re.id:'').then(function(){closeSheet(el);toast(LT('Angebot an {0} geschickt.','Offer sent to {0}.',[nm()]))}).catch(function(er){busy=false;paint();trErr(er)});
+    }
+  });
+}
 
 /* ---------- Foto-Album, Kalender-Dateien, Heute-Karte, Rückblick als Bild ---------- */
 var ALBUM_MAX=8;
@@ -10896,7 +11208,7 @@ function todayHTML(){
   var sh=(d.freeze||0)>0?' · '+'\u{1F6E1}\uFE0F'.repeat(d.freeze):'';
   var h='<section class="todaycard"><h3 class="who">'+L('Heute','Today')+'</h3>';
   var eg=eggState().eggs,rd=eg.filter(function(e){return e.ready<=Date.now()}),cc=ctxCountries(null)[0];
-  h+='<button type="button" class="todayi tfind" data-act="tfind"><span class="mti">'+(eg.length?eggIcon(rd.length?rd[0].t:eg[0].t,rd.length?rd[0].c:eg[0].c,!!rd.length):'\u{1F95A}')+'</span><span><b>'+(rd.length?L('Ein Ei schlüpft!','An egg is hatching!'):eg.length?LT("{0} im Nest","{0} in your nest",[eg.length===1?L('1 Ei','1 egg'):eg.length+' '+L('Eier','eggs')]):L('Challenges mit Ei','Challenges with an egg'))+'</b><small>'+(rd.length?L('Tippen und schauen, welche Taube drin war','Tap to see which pigeon was inside'):eg.length?esc(eggLeft(eg.slice().sort(function(a,b){return a.ready-b.ready})[0])):cc?LT("Schaff eine Challenge in {0} und bekomm ein Ei","Complete a challenge in {0} to earn an egg",[esc(dexCN(cc))]):L('Trag eine Reise ein, dann gibt es Challenges für das Land','Add a trip to get challenges for that country'))+'</small></span><span class="mtc" aria-hidden="true">›</span></button>';
+  if(QUESTS_ON||eg.length)h+='<button type="button" class="todayi tfind" data-act="tfind"><span class="mti">'+(eg.length?eggIcon(rd.length?rd[0].t:eg[0].t,rd.length?rd[0].c:eg[0].c,!!rd.length):'\u{1F95A}')+'</span><span><b>'+(rd.length?L('Ein Ei schlüpft!','An egg is hatching!'):eg.length?LT("{0} im Nest","{0} in your nest",[eg.length===1?L('1 Ei','1 egg'):eg.length+' '+L('Eier','eggs')]):L('Challenges mit Ei','Challenges with an egg'))+'</b><small>'+(rd.length?L('Tippen und schauen, welche Taube drin war','Tap to see which pigeon was inside'):eg.length?esc(eggLeft(eg.slice().sort(function(a,b){return a.ready-b.ready})[0])):cc?LT("Schaff eine Challenge in {0} und bekomm ein Ei","Complete a challenge in {0} to earn an egg",[esc(dexCN(cc))]):L('Trag eine Reise ein, dann gibt es Challenges für das Land','Add a trip to get challenges for that country'))+'</small></span><span class="mtc" aria-hidden="true">›</span></button>';
   var dq=dailyHTML();if(dq)h+=dq.replace('<section class="pgbox daily">','<div class="todayq">').replace(/<\/section>$/,'</div>');
   h+=goalHTML().replace('<section class="goalcard">','<div class="goalcard in">').replace(/<\/section>$/,'</div>');
   var it=todayItems();

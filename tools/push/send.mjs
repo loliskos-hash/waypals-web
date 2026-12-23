@@ -10,8 +10,13 @@ admin.initializeApp({ credential: admin.credential.cert(sa) });
 const db = admin.firestore();
 const fcm = admin.messaging();
 
+// Quests abgeschaltet (23.12.2026); gehört zu QUESTS_ON in index.html
+const QUESTS_ON = false;
+
 const T = {
   de: {
+    trade: n => [`Tauschangebot von ${n}`, 'Schau, welche Tauben dabei sind.'],
+    tradeOk: n => ['Tausch angenommen', `${n} hat dein Angebot angenommen.`],
     mail: n => [`Taubenpost von ${n}`, 'Deine Brieftaube ist gelandet. Schau rein!'],
     stop: n => [`Eine Taube von ${n} rastet bei dir`, 'Leg ein Foto dazu und schick sie weiter.'],
     home: () => ['Deine Taube ist zurück', 'Sie bringt Fotos und Grüße mit.'],
@@ -23,6 +28,8 @@ const T = {
     someone: 'Jemand'
   },
   en: {
+    trade: n => [`Trade offer from ${n}`, 'See which pigeons are included.'],
+    tradeOk: n => ['Trade accepted', `${n} accepted your offer.`],
     mail: n => [`Pigeon post from ${n}`, 'Your carrier pigeon has landed. Take a look!'],
     stop: n => [`A pigeon from ${n} is resting with you`, 'Add a photo and send it on.'],
     home: () => ['Your pigeon is back', 'It brings photos and greetings.'],
@@ -90,8 +97,8 @@ const since = Math.max(st.t, now - 6 * 3600e3);
 const jobs = []; // {to, kind, name, from, tag}
 const range = (col, field) => db.collection(col).where(field, '>', since).where(field, '<=', now).get();
 
-const [mails, quests, reqs, flocks] = await Promise.all([
-  range('mail', 'arriveAt'), range('quests', 'arriveAt'), range('friendRequests', 'upd'), range('flocks', 'upd')
+const [mails, quests, reqs, flocks, trades] = await Promise.all([
+  range('mail', 'arriveAt'), QUESTS_ON ? range('quests', 'arriveAt') : [], range('friendRequests', 'upd'), range('flocks', 'upd'), range('trades', 'upd')
 ]);
 mails.forEach(d => {
   const m = d.data(); if (m.status !== 'carried' || !m.holder) return;
@@ -115,6 +122,12 @@ flocks.forEach(d => {
   else if (k.status === 'carried' && k.holder !== k.from) jobs.push({ to: k.holder, kind: 'flock', name: k.fromName, from: k.from, tag: 'flock-' + d.id });
 });
 
+trades.forEach(d => {
+  const t = d.data();
+  if (t.status === 'open' && t.to) jobs.push({ to: t.to, kind: 'trade', name: t.fromName, from: t.from, tag: 'trade-' + d.id });
+  else if (t.status === 'done' && t.from) jobs.push({ to: t.from, kind: 'tradeOk', name: t.toName, from: t.to, tag: 'trade-' + d.id });
+});
+
 const pushCache = {}, blockCache = {};
 async function pushDoc(uid) { if (!(uid in pushCache)) pushCache[uid] = (await db.doc('push/' + uid).get()).data() || null; return pushCache[uid]; }
 async function blocked(uid, from) {
@@ -132,7 +145,7 @@ for (const j of jobs) {
   for (const [key, dev] of Object.entries(p.t)) {
     if (!dev || !dev.tk) continue;
     const tx = T[dev.lang] || T.en;
-    const [title, body] = tx[j.kind](j.name || tx.someone);
+    const [title, body] = (tx[j.kind] || T.en[j.kind])(j.name || tx.someone);
     try {
       await fcm.send({
         token: dev.tk,
