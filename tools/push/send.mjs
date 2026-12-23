@@ -41,6 +41,8 @@ const T = {
     someone: 'Someone'
   },
   es: {
+    trade: n => [`Oferta de intercambio de ${n}`, `Mira qué palomas incluye.`],
+    tradeOk: n => [`Intercambio aceptado`, `${n} ha aceptado tu oferta.`],
     mail: n => [`Correo de paloma de ${n}`, 'Tu paloma mensajera ha llegado. ¡Échale un vistazo!'],
     stop: n => [`Una paloma de ${n} descansa contigo`, 'Añade una foto y envíala.'],
     home: () => ['Tu paloma ha vuelto', 'Trae fotos y saludos.'],
@@ -52,6 +54,8 @@ const T = {
     someone: 'Alguien'
   },
   fr: {
+    trade: n => [`Offre d’échange de ${n}`, `Regarde quels pigeons sont inclus.`],
+    tradeOk: n => [`Échange accepté`, `${n} a accepté ton offre.`],
     mail: n => [`Pigeon voyageur de ${n}`, 'Ton pigeon est arrivé. Viens voir !'],
     stop: n => [`Un pigeon de ${n} fait escale chez toi`, 'Ajoute une photo et renvoie-le.'],
     home: () => ['Ton pigeon est de retour', 'Il rapporte des photos et des salutations.'],
@@ -63,6 +67,8 @@ const T = {
     someone: 'Quelqu’un'
   },
   it: {
+    trade: n => [`Offerta di scambio da ${n}`, `Guarda quali piccioni ci sono.`],
+    tradeOk: n => [`Scambio accettato`, `${n} ha accettato la tua offerta.`],
     mail: n => [`Posta del piccione da ${n}`, 'Il tuo piccione viaggiatore è arrivato. Dai un’occhiata!'],
     stop: n => [`Un piccione di ${n} si riposa da te`, 'Aggiungi una foto e mandalo avanti.'],
     home: () => ['Il tuo piccione è tornato', 'Porta foto e saluti.'],
@@ -74,6 +80,8 @@ const T = {
     someone: 'Qualcuno'
   },
   pt: {
+    trade: n => [`Oferta de troca de ${n}`, `Vê que pombos estão incluídos.`],
+    tradeOk: n => [`Troca aceite`, `${n} aceitou a tua oferta.`],
     mail: n => [`Correio de pombo de ${n}`, 'O teu pombo-correio chegou. Vem ver!'],
     stop: n => [`Um pombo de ${n} está a descansar contigo`, 'Junta uma foto e envia-o adiante.'],
     home: () => ['O teu pombo voltou', 'Traz fotos e saudações.'],
