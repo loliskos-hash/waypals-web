@@ -1,0 +1,32 @@
+Bitte uebersetze diese App-Texte (Freundebuch-App Waypals, freundlich, du-Form) in Spanisch (es), Franzoesisch (fr), Italienisch (it), Portugiesisch (pt), Albanisch (sq) und Arabisch (ar).
+Antworte nur mit Zeilen im Format: Sprachcode|Nummer|Uebersetzung
+Platzhalter wie {0} unveraendert lassen.
+
+Nummer|Deutsch|Englisch
+401|noch {0} Tage|{0} days left
+402|Wiederherstellen|Restore
+403|Endgültig löschen|Delete forever
+404|Person|Person
+405|Papierkorb|Trash
+406|Gelöschte Personen und Reisen bleiben 30 Tage hier. Danach sind sie endgültig weg.|Deleted people and trips stay here for 30 days. After that they are gone for good.
+407|Der Papierkorb ist leer.|The trash is empty.
+408|Wiederhergestellt|Restored
+409|Sprachnotiz|Voice note
+410|Bleibt nur auf diesem Gerät. Nicht im Konto und nicht im Backup.|Stays on this device only. Not in your account and not in backups.
+411|Aufnahme beenden|Stop recording
+412|Anhören|Play
+413|Neu aufnehmen|Record again
+414|Aufnehmen|Record
+415|Die Aufnahme konnte nicht gespeichert werden.|The recording could not be saved.
+416|Ohne Mikrofon-Erlaubnis geht keine Aufnahme.|Recording needs microphone permission.
+417|Abspielen geht hier nicht.|Playback does not work here.
+418|Kein Internet – alles bleibt auf diesem Gerät|No internet – everything stays on this device
+419|Kein Internet – wird später gesichert|No internet – will be saved later
+420|Schriftgröße|Text size
+421|Größer|Larger
+422|Nutzungsbedingungen|Terms of use
+423|Datenschutzerklärung|Privacy policy
+424|Im Papierkorb, 30 Tage lang (Einstellungen)|In the trash for 30 days (Settings)
+425|Angeheftet|Pinned
+426|Oben anheften|Pin to top
+427|+ Noch jemand von hier|+ Someone else from here

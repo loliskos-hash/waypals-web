@@ -254,6 +254,8 @@ textarea.ruled:focus{box-shadow:none}
 
 /* Sheets */
 .sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background-color:var(--paper);background-image:radial-gradient(50rem 24rem at 100% -8%,var(--g1),transparent 62%);padding-bottom:env(safe-area-inset-bottom,0px)}
+.offl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:999;width:max-content;max-width:92vw;background:#2D2A3E;color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;pointer-events:none;text-align:center}
+:root[data-txtbig] #main:not(.mapmain),:root[data-txtbig] .sheet-in,:root[data-txtbig] #toast{zoom:1.15}
 .sheet-in{align-content:start;max-width:640px;margin:0 auto;padding:0 16px 48px;display:grid;gap:22px}
 .sbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--paper)}
 .sbar-r{display:flex;gap:4px}
@@ -790,6 +792,7 @@ wpStep(1)})();
 </div>
 <div id="layer"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="offl" class="offl" role="status" hidden></div>
 
 <script>
 (function(){
@@ -797,7 +800,7 @@ var PREF=(function(){var p={};try{p=JSON.parse(localStorage.getItem('waypals-pre
 var HOST_THEME=document.documentElement.getAttribute('data-theme');
 var APP_LANG=/^(de|en|es|fr|it|pt|sq|ar)$/.test(PREF.lang)?PREF.lang:'en';
 var APP_LOC={de:'de-DE',en:'en-GB',es:'es-ES',fr:'fr-FR',it:'it-IT',pt:'pt-PT',sq:'sq-AL',ar:'ar'}[APP_LANG];
-function applyPrefs(){var r=document.documentElement;if(PREF.style&&PREF.style!=='bunt')r.setAttribute('data-style',PREF.style);else r.removeAttribute('data-style');if(PREF.theme==='light'||PREF.theme==='dark')r.setAttribute('data-theme',PREF.theme);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');try{r.setAttribute('lang',APP_LANG)}catch(e){}}
+function applyPrefs(){document.documentElement.toggleAttribute('data-txtbig',!!PREF.big);var r=document.documentElement;if(PREF.style&&PREF.style!=='bunt')r.setAttribute('data-style',PREF.style);else r.removeAttribute('data-style');if(PREF.theme==='light'||PREF.theme==='dark')r.setAttribute('data-theme',PREF.theme);else if(HOST_THEME)r.setAttribute('data-theme',HOST_THEME);else r.removeAttribute('data-theme');try{r.setAttribute('lang',APP_LANG)}catch(e){}}
 function savePref(){try{localStorage.setItem('waypals-pref',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 applyPrefs();
 if(APP_LANG==='ar'){document.documentElement.setAttribute('dir','rtl');document.documentElement.lang='ar'}
@@ -4762,7 +4765,7 @@ var WPLAG=(function(){
 var LS_KEY='wegmarken-v1',LS_POST_KEY='wegmarken-post-v1';
 var S={tab:'map',mapMode:'met',mapSel:null,q:'',tag:'',sort:'new'};
 function normPost(o){var r=normPost0(o),h=r.profile;if(h&&h.homeLat!=null&&h.homeLon!=null)r.me={name:h.home||'',lat:h.homeLat,lon:h.homeLon,tz:h.homeTz||''};return r}
-function normPost0(o){return {pub:o.pub&&typeof o.pub==='object'?o.pub:{},me:o.me||null,pigeons:Array.isArray(o.pigeons)?o.pigeons:[],trips:Array.isArray(o.trips)?o.trips:[],posts:Array.isArray(o.posts)?o.posts:[],diet:o.diet&&typeof o.diet==='object'?o.diet:{},profile:o.profile&&typeof o.profile==='object'?o.profile:null,loft:o.loft&&typeof o.loft==='object'?o.loft:null,wkb:o.wkb&&typeof o.wkb==='object'?o.wkb:null,rkb:o.rkb&&typeof o.rkb==='object'?o.rkb:null,wish:Array.isArray(o.wish)?o.wish:[],plus:o.plus&&typeof o.plus==='object'?o.plus:{},city:o.city&&typeof o.city==='object'?o.city:{},username:typeof o.username==='string'?o.username:'',findable:typeof o.findable==='boolean'?o.findable:undefined,savedAt:+o.savedAt||0}}
+function normPost0(o){return {pub:o.pub&&typeof o.pub==='object'?o.pub:{},me:o.me||null,pigeons:Array.isArray(o.pigeons)?o.pigeons:[],trips:Array.isArray(o.trips)?o.trips:[],posts:Array.isArray(o.posts)?o.posts:[],diet:o.diet&&typeof o.diet==='object'?o.diet:{},profile:o.profile&&typeof o.profile==='object'?o.profile:null,loft:o.loft&&typeof o.loft==='object'?o.loft:null,wkb:o.wkb&&typeof o.wkb==='object'?o.wkb:null,rkb:o.rkb&&typeof o.rkb==='object'?o.rkb:null,wish:Array.isArray(o.wish)?o.wish:[],bin:Array.isArray(o.bin)?o.bin:[],plus:o.plus&&typeof o.plus==='object'?o.plus:{},city:o.city&&typeof o.city==='object'?o.city:{},username:typeof o.username==='string'?o.username:'',findable:typeof o.findable==='boolean'?o.findable:undefined,savedAt:+o.savedAt||0}}
 var store={
   friends:[],mode:'pending',col:null,post:{me:null,pigeons:[],trips:[],posts:[],diet:{},profile:null},
   loadLocal:function(){try{var raw=localStorage.getItem(LS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}return []},
@@ -4784,10 +4787,37 @@ var store={
     return false;
   },
   saveLocal:function(){this.lsFull(LS_KEY,JSON.stringify(this.friends))},
+  /* Papierkorb: gelöschte Einträge bleiben 30 Tage (im Konto als Feld del), Sprachnotiz solange mit */
+  bin:[],
+  loadBin:function(){try{var a=JSON.parse(localStorage.getItem('waypals-bin')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}},
+  saveBin:function(){this.lsFull('waypals-bin',JSON.stringify(this.bin))},
+  trash:function(id){
+    var f=this.friends.find(function(x){return x.id===id});if(!f)return;
+    f=Object.assign({},f,{del:Date.now()});
+    this.friends=this.friends.filter(function(x){return x.id!==id});
+    this.saveLocal();this.bin=[f].concat(this.bin.filter(function(x){return x.id!==id}));this.saveBin();onChange();
+    if(!this.col)return;
+    var data=JSON.parse(JSON.stringify(f));delete data.id;
+    this.col.doc(id).set(data).catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
+  },
+  restore:function(id){
+    var f=this.bin.find(function(x){return x.id===id});if(!f)return;
+    f=Object.assign({},f);delete f.del;this.save(f);
+  },
+  purge:function(id){
+    this.bin=this.bin.filter(function(x){return x.id!==id});this.saveBin();voiceDel(id);
+    if(this.col)this.col.doc(id).delete().catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
+  },
+  purgeOld:function(){
+    var self=this,min=Date.now()-BIN_DAYS*864e5;
+    this.bin.filter(function(x){return x.del<min}).forEach(function(x){self.purge(x.id)});
+    var tb=this.post.bin||[],keep=tb.filter(function(x){return x.del>=min});
+    if(keep.length!==tb.length){this.post.bin=keep;this.savePost()}
+  },
   init:function(){
-    var self=this;this.friends=this.loadLocal();this.post=this.loadPost();
+    var self=this;this.friends=this.loadLocal();this.post=this.loadPost();this.bin=this.loadBin();
     var c=window.claude;
-    if(!c||!c.use){this.mode='local';onChange();return}
+    if(!c||!c.use){this.mode='local';this.purgeOld();onChange();return}
     function lsJ(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
     function lsW(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
     function hasPost(p){return !!(p&&(p.me||p.profile||(p.pigeons&&p.pigeons.length)||(p.trips&&p.trips.length)||(p.posts&&p.posts.length)||(p.loft&&p.loft.owned&&Object.keys(p.loft.owned).length)))}
@@ -4801,7 +4831,7 @@ var store={
           /* Anderes Konto auf diesem Gerät: Daten des vorigen Kontos nie löschen, sondern beiseitelegen */
           if(foreign){
             if(self.friends.length||hasPost(self.post))lsW('wegmarken-backup-'+prevOwner,{friends:self.friends,post:self.post,at:Date.now()});
-            self.post=normPost({});self.friends=[];try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post));localStorage.setItem(LS_KEY,'[]')}catch(e){}
+            self.post=normPost({});self.friends=[];self.bin=[];self.saveBin();try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post));localStorage.setItem(LS_KEY,'[]')}catch(e){}
           }
           /* Früher beiseitegelegte Daten dieses Kontos wieder dazunehmen */
           var bkKey='wegmarken-backup-'+id,bk=lsJ(bkKey);
@@ -4819,8 +4849,13 @@ var store={
             if(!nch&&cache===lastCache)return;lastCache=cache;
             WPLAG.mark('Konto '+snap.size+(cache?' Speicher':' Server')+' '+nch);
             var idsBefore=self.friends.map(function(f){return f&&f.id}).join('|'),postBefore=self.post;
-            var cloud=snap.docs.filter(function(d){return d.id!=='_post'}).map(function(d){return Object.assign({},d.data(),{id:d.id})});
-            var inCloud={};cloud.forEach(function(f){inCloud[f.id]=1});
+            var all=snap.docs.filter(function(d){return d.id!=='_post'}).map(function(d){return Object.assign({},d.data(),{id:d.id})});
+            var cloud=all.filter(function(f){return !f.del}),gone=all.filter(function(f){return f.del});
+            var inCloud={};all.forEach(function(f){inCloud[f.id]=1});
+            /* Papierkorb: Stand aus dem Konto; nur lokal Vorhandenes bleibt, solange es nie im Konto war */
+            var binNext=gone.concat(self.bin.filter(function(x){return !inCloud[x.id]&&(cache||!synced[x.id])}));
+            var binCh=JSON.stringify(binNext.map(function(x){return x.id}))!==JSON.stringify(self.bin.map(function(x){return x.id}));
+            self.bin=binNext;
             /* Nur lokal vorhandene Einträge: nie still verwerfen. Weg nur, wenn sie schon einmal im Konto waren (also anderswo gelöscht wurden). */
             var localOnly=self.friends.filter(function(f){return f&&f.id&&!f.example&&!inCloud[f.id]});
             var keep=cache?localOnly:localOnly.filter(function(f){return !synced[f.id]});
@@ -4852,9 +4887,10 @@ var store={
             }
             if(!cache){if(!prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
               if(!merged){merged=true;keep.forEach(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;self.col.doc(f.id).set(d).catch(function(){})});lsW(bkKey,null)}
-              synced={};cloud.forEach(function(f){synced[f.id]=1});lsW(synKey,synced);
+              synced={};all.forEach(function(f){synced[f.id]=1});lsW(synKey,synced);
             }
             self.friends=cloud.concat(keep);
+            if(binCh)self.saveBin();
             var pd=snap.docs.find(function(d){return d.id==='_post'});
             if(pd){var po=pd.data();if(po){
               if(!postDone&&!cache&&!prevOwner&&hasPost(self.post)&&JSON.stringify(self.post)!==JSON.stringify(normPost(po)))lsW('wegmarken-post-backup',{post:self.post,at:Date.now()});
@@ -4873,6 +4909,7 @@ var store={
             if(nch===0&&idsBefore===self.friends.map(function(f){return f&&f.id}).join('|')){}
             else WPLAG.time('Freunde sichern',function(){self.saveLocal()});
             WPLAG.time('Anzeige',onChange);
+            if(!cache&&postDone&&!self.purged){self.purged=true;setTimeout(function(){self.purgeOld()},3000)}
           }
           self.col.onSnapshot({includeMetadataChanges:true},onSnap,function(){self.mode='local';self.col=null;onChange()});
         }else{self.mode='local'}
@@ -4882,6 +4919,7 @@ var store={
   },
   save:function(f){
     var self=this;f.updatedAt=Date.now();
+    if(this.bin.some(function(x){return x.id===f.id})){this.bin=this.bin.filter(function(x){return x.id!==f.id});this.saveBin()}
     var i=this.friends.findIndex(function(x){return x.id===f.id});
     if(i>=0)this.friends[i]=f;else this.friends.unshift(f);
     this.saveLocal();onChange();
@@ -4967,6 +5005,7 @@ function sorted(list){
   var a=list.slice();
   if(S.sort==='az')a.sort(function(x,y){return x.name.localeCompare(y.name,'de')});
   else a.sort(function(x,y){return (y.metDate||'').localeCompare(x.metDate||'')||(y.createdAt||0)-(x.createdAt||0)});
+  a.sort(function(x,y){return (y.pin?1:0)-(x.pin?1:0)});
   return a;
 }
 function capState(f){var c=f.capsule;if(!c||!c.text)return null;if(c.openedAt)return 'open';if(c.openOn&&c.openOn<=todayISO())return 'ready';return 'sealed'}
@@ -7254,7 +7293,87 @@ function openAddMail(){
   });
 }
 function addMailResult(){var r=null;try{r=localStorage.getItem('waypals-addmail-result');if(r)localStorage.removeItem('waypals-addmail-result')}catch(e){}if(!r)return;toast(r==='ok'?L('Fertig! Du kannst dich jetzt auch mit der neuen Adresse anmelden.','Done! You can now sign in with the new address too.'):(r==='auth/credential-already-in-use'||r==='auth/email-already-in-use'?L('Diese Adresse gehört schon zu einem anderen Waypals-Konto. Es wurde nichts verändert.','This address already belongs to another Waypals account. Nothing was changed.'):L('Das hat nicht geklappt. Bitte nochmal versuchen.','That did not work. Please try again.')))}
-var APP_VER=153;/* gleiche Nummer wie V in sw.js */
+/* ---------- Papierkorb ---------- */
+var BIN_DAYS=30;
+function binTrips(){var live={};(store.post.trips||[]).forEach(function(t){live[t.id]=1});return (store.post.bin||[]).filter(function(t){return !live[t.id]})}
+function openBin(after){
+  var el=openSheet('','fsheet'),armed='';
+  function row(k,id,title,sub,del){var left=Math.max(1,Math.ceil((del+BIN_DAYS*864e5-Date.now())/864e5));
+    return '<div class="tsrow"><p><b>'+esc(title)+'</b></p><small>'+esc(sub)+' · '+LT('noch {0} Tage','{0} days left',[left])+'</small><div class="btnrow"><button type="button" class="btn pri sm" data-bin="back" data-k="'+k+'" data-id="'+esc(id)+'">'+L('Wiederherstellen','Restore')+'</button><button type="button" class="btn ghost sm" data-bin="kill" data-k="'+k+'" data-id="'+esc(id)+'">'+(armed===id?L('Wirklich löschen? Nochmal tippen','Really delete? Tap again'):L('Endgültig löschen','Delete forever'))+'</button></div></div>'}
+  function paint(){
+    var h=store.bin.map(function(f){return row('f',f.id,f.name||'?',L('Person','Person'),f.del)}).join('')+
+      binTrips().map(function(t){var ff=store.friends.find(function(x){return x.id===t.who});return row('t',t.id,(t.dest&&t.dest.name)||'?',L('Reise','Trip')+(ff?' · '+ff.name:'')+' · '+tripWhen(t),t.del)}).join('');
+    $('.sheet-in',el).innerHTML='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Papierkorb','Trash')+'</h2><p class="hint">'+L('Gelöschte Personen und Reisen bleiben 30 Tage hier. Danach sind sie endgültig weg.','Deleted people and trips stay here for 30 days. After that they are gone for good.')+'</p>'+(h||'<p class="hint">'+L('Der Papierkorb ist leer.','The trash is empty.')+'</p>');
+  }
+  paint();
+  el._onClose=after;
+  el.addEventListener('click',function(e){
+    if(e.target.closest('[data-act=close]')){closeSheet(el);return}
+    var b=e.target.closest('[data-bin]');if(!b)return;var id=b.getAttribute('data-id'),trip=b.getAttribute('data-k')==='t',back=b.getAttribute('data-bin')==='back';
+    if(!back&&armed!==id){armed=id;paint();return}
+    if(trip){
+      var t=(store.post.bin||[]).find(function(x){return x.id===id});if(!t)return;
+      store.post.bin=store.post.bin.filter(function(x){return x.id!==id});
+      if(back){t=Object.assign({},t);delete t.del;store.post.trips=(store.post.trips||[]).concat(t)}
+      store.savePost();onChange();try{circlePublish()}catch(x){}
+    }else if(back)store.restore(id);else{store.purge(id);onChange()}
+    if(back)toast(L('Wiederhergestellt','Restored'));
+    paint();
+  });
+}
+
+/* ---------- Sprachnotiz: bleibt nur auf diesem Gerät (IndexedDB), nie im Konto oder Backup ---------- */
+var VOICE_MAX=120,VREC=null,VPLAY=null;
+function voiceOk(){var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return false;/* App-Hülle ohne Mikrofon-Berechtigung */return !!(window.indexedDB&&window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+function voiceDb(mode,fn){
+  return new Promise(function(ok,no){
+    var o=indexedDB.open('waypals-voice',1);
+    o.onupgradeneeded=function(){o.result.createObjectStore('v')};
+    o.onerror=function(){no(o.error)};
+    o.onsuccess=function(){var db=o.result,tx=db.transaction('v',mode),r=fn(tx.objectStore('v'));tx.oncomplete=function(){db.close();ok(r.result)};tx.onerror=tx.onabort=function(){db.close();no(tx.error)}};
+  });
+}
+function voiceGet(id){return voiceDb('readonly',function(s){return s.get(id)})}
+function voiceDel(id){voiceHush();return window.indexedDB?voiceDb('readwrite',function(s){return s.delete(id)}).catch(function(){}):Promise.resolve()}
+function voiceHush(){if(VPLAY){try{VPLAY.pause()}catch(e){}VPLAY=null}}
+function voiceFill(el,f){
+  var box=$('[data-voice]',el);if(!box)return;
+  var head='<h3 class="who">'+L('Sprachnotiz','Voice note')+'</h3>',hint='<p class="hint">'+L('Bleibt nur auf diesem Gerät. Nicht im Konto und nicht im Backup.','Stays on this device only. Not in your account and not in backups.')+'</p>';
+  if(VREC&&VREC.id===f.id){box.innerHTML=head+'<div class="btnrow"><button type="button" class="btn danger" data-act="v-stop">■ '+L('Aufnahme beenden','Stop recording')+'</button></div>'+hint;box.hidden=false;return}
+  voiceGet(f.id).then(function(n){
+    box.innerHTML=head+'<div class="btnrow">'+(n?'<button type="button" class="btn sm pri" data-act="v-play">▶ '+L('Anhören','Play')+' ('+n.dur+' s)</button><button type="button" class="btn sm" data-act="v-rec">'+L('Neu aufnehmen','Record again')+'</button><button type="button" class="btn ghost sm" data-act="v-del">'+L('Löschen','Delete')+'</button>':'<button type="button" class="btn sm" data-act="v-rec">● '+L('Aufnehmen','Record')+'</button>')+'</div>'+hint;
+    box.hidden=false;
+  }).catch(function(){box.hidden=true});
+}
+function voiceRec(id,done){
+  if(VREC)return;voiceHush();VREC={id:id};
+  var cur=VREC;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    function off(){st.getTracks().forEach(function(t){t.stop()})}
+    if(VREC!==cur||document.visibilityState==='hidden'){off();if(VREC===cur)VREC=null;return}
+    var mr=new MediaRecorder(st),parts=[],t0=Date.now();cur.mr=mr;
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)parts.push(e.data)};
+    mr.onstop=function(){
+      clearTimeout(cur.t);off();if(VREC===cur)VREC=null;
+      var b=new Blob(parts,{type:mr.mimeType||'audio/webm'});
+      if(!b.size){done();return}
+      voiceDb('readwrite',function(s){return s.put({blob:b,dur:Math.max(1,Math.round((Date.now()-t0)/1000)),at:Date.now()},id)}).then(done,function(){toast(L('Die Aufnahme konnte nicht gespeichert werden.','The recording could not be saved.'));done()});
+    };
+    mr.start();cur.t=setTimeout(voiceStop,VOICE_MAX*1000);done();
+  }).catch(function(){if(VREC===cur)VREC=null;toast(L('Ohne Mikrofon-Erlaubnis geht keine Aufnahme.','Recording needs microphone permission.'))});
+}
+function voiceStop(){if(!VREC)return;if(VREC.mr){if(VREC.mr.state!=='inactive')VREC.mr.stop()}else VREC=null}
+function voicePlay(id){
+  voiceHush();
+  voiceGet(id).then(function(n){if(!n)return;var u=URL.createObjectURL(n.blob),a=new Audio(u);VPLAY=a;a.onended=function(){URL.revokeObjectURL(u)};a.play().catch(function(){toast(L('Abspielen geht hier nicht.','Playback does not work here.'))})});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){voiceStop();voiceHush()}});
+
+/* ---------- Hinweis ohne Internet ---------- */
+function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
+window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
+
+var APP_VER=154;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7291,11 +7410,12 @@ function openSettings(){
       [['bunt',L('Bunt','Colourful'),L('Der verspielte Standard','The playful default')],['minimal',L('Minimal','Minimal'),L('Schlicht, wenig Farbe','Plain, little colour')],['notebook',L('Notizbuch','Notebook'),L('Liniertes Papier, Handschrift','Ruled paper, handwriting')],['reise',L('Reise\u00ADtagebuch','Travel journal'),L('Papier, Polaroids, nachts Nachtblau mit Gold','Paper, polaroids, at night midnight blue with gold')]].map(function(s){
         return '<button type="button" class="stylecard" data-st="'+s[0]+'" data-pv="'+s[0]+'" aria-pressed="'+(st===s[0])+'"><span class="prev"><i></i><i></i><i></i></span><b>'+s[1]+'</b><small>'+s[2]+'</small></button>'}).join('')+'</div>'+
       '<div class="fl"><span>'+L('Hell oder dunkel','Light or dark')+'</span><div class="chips">'+chip('data-th','auto',L('Automatisch','Automatic'),th)+chip('data-th','light',L('Hell','Light'),th)+chip('data-th','dark',L('Dunkel','Dark'),th)+'</div></div>'+
+      '<div class="fl"><span>'+L('Schriftgröße','Text size')+'</span><div class="chips">'+chip('data-big','0',L('Normal','Normal'),PREF.big?'1':'0')+chip('data-big','1',L('Größer','Larger'),PREF.big?'1':'0')+'</div></div>'+
       '<div class="fl"><span>'+L('Ton und Vibration','Sound and vibration')+'</span><div class="chips">'+chip('data-snd','on',L('An','On'),PREF.snd==='off'?'off':'on')+chip('data-snd','off',L('Aus','Off'),PREF.snd==='off'?'off':'on')+'</div></div>'+
       '<div class="fl"><span>'+L('3D-Figuren (bei langsamen Geräten ausschalten)','3D figures (turn off on slow devices)')+'</span><div class="chips">'+chip('data-d3','1',L('An','On'),d3On()?'1':'0')+chip('data-d3','0',L('Aus','Off'),d3On()?'1':'0')+'</div></div>'+
       '<div class="fl"><span>'+L('Sprache','Language')+'</span><div class="chips">'+chip('data-lg','de',_t('Deutsch'),APP_LANG)+chip('data-lg','en','English',APP_LANG)+chip('data-lg','es','Español',APP_LANG)+chip('data-lg','fr','Français',APP_LANG)+chip('data-lg','it','Italiano',APP_LANG)+chip('data-lg','pt','Português',APP_LANG)+chip('data-lg','sq','Shqip',APP_LANG)+chip('data-lg','ar','العربية',APP_LANG)+'</div></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Feiertage (freiwillig)','Holidays (optional)')+'</h3><p class="hint">'+L('Wähle, welche religiösen Feste du feiern möchtest. Dann bekommst du zu diesen Festen besondere Tauben. Wenn du nichts wählst, gibt es nur Silvester und Sommer. Deine Auswahl bleibt nur auf diesem Gerät und wird nirgends hochgeladen.','Choose which religious festivals you would like to celebrate. You then get special pigeons for them. If you choose nothing, there are only New Year’s Eve and summer. Your choice stays on this device only and is never uploaded.')+'</p><div class="chips">'+FAITHS.map(function(f){return '<button type="button" class="cb" data-faith="'+f[0]+'" aria-pressed="'+(faithSel().indexOf(f[0])>=0)+'">'+esc(L(f[1][0],f[1][1]))+'</button>'}).join('')+'</div></section>';
-    h+='<section class="tell"><h3 class="who">'+L('Meine Daten','My data')+'</h3><p class="hint">'+L('Sichere deine Einträge als Datei. So kannst du sie auf ein neues Gerät mitnehmen oder wiederherstellen.','Save your entries as a file. This lets you move them to a new device or restore them.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="export">'+L('Backup speichern','Save backup')+'</button><label class="btn sm" for="imp-file">'+L('Backup laden','Load backup')+'</label><input id="imp-file" type="file" accept="application/json,.json" hidden></div></section>';
+    h+='<section class="tell"><h3 class="who">'+L('Meine Daten','My data')+'</h3><p class="hint">'+L('Sichere deine Einträge als Datei. So kannst du sie auf ein neues Gerät mitnehmen oder wiederherstellen.','Save your entries as a file. This lets you move them to a new device or restore them.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="export">'+L('Backup speichern','Save backup')+'</button><label class="btn sm" for="imp-file">'+L('Backup laden','Load backup')+'</label><input id="imp-file" type="file" accept="application/json,.json" hidden><button type="button" class="btn sm" data-act="bin">'+L('Papierkorb','Trash')+' ('+(store.bin.length+binTrips().length)+')</button></div></section>';
     if(acc)h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Angemeldet als ','Signed in as ')+esc(acc.email||acc.name||'')+'</p>'+((acc.emails||[]).length>1?'<p class="hint">'+L('Weitere Adressen: ','More addresses: ')+esc(acc.emails.filter(function(m){return m!==acc.email}).join(', '))+'</p>':'')+(acc.addEmail?'<div class="btnrow"><button type="button" class="btn sm" data-act="addmail">'+L('Weitere E-Mail-Adresse hinzufügen','Add another email address')+'</button></div>':'')+(acc.email?'<div class="fl"><span>'+L('Über meine E-Mail-Adresse auffindbar','Findable by my email address')+'</span><div class="chips">'+chip('data-findme','1',L('An','On'),store.post.findable?'1':'0')+chip('data-findme','0',L('Aus','Off'),store.post.findable?'1':'0')+'</div><small class="hint">'+L('Freunde, die deine Adresse kennen, sehen dann, dass du Waypals nutzt. Deine Adresse selbst wird nicht gespeichert, nur eine Prüfsumme.','Friends who know your address can then see that you use Waypals. Your address itself is not stored, only a checksum.')+'</small></div>':'')+'<div class="btnrow"><button type="button" class="btn sm" data-act="signout">'+L('Abmelden','Sign out')+'</button><button type="button" class="btn ghost sm" data-act="delacc">'+L('Konto und alle Daten löschen','Delete account and all data')+'</button></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Mehr','More')+'</h3><div class="btnrow">'+blkListHTML()+'<button type="button" class="btn sm" data-act="intro">'+L('Einführung','Introduction')+'</button><a class="btn sm" href="'+esc(bugMail())+'">'+L('Fehler melden','Report a problem')+'</a><a class="btn sm" href="'+esc(ideaMail())+'">'+L('Idee oder Wunsch schicken','Send an idea or wish')+'</a><button type="button" class="btn sm" data-act="legal">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</button><button type="button" class="btn sm" data-report="general" data-ruid="" data-rref="" data-rname="">'+L('Kinderschutz-Bedenken melden','Report a child safety concern')+'</button><a class="btn ghost sm" href="kinderschutz.html" target="_blank" rel="noopener">'+L('Kinderschutz','Child safety')+'</a></div></section>';
     (function(){var lg=[];try{lg=WPLAG.get()}catch(e){}if(!lg.length)return;
@@ -7309,6 +7429,7 @@ function openSettings(){
   var delArmed=false;
   el.addEventListener('click',function(e){
     var b=e.target.closest('[data-st]');if(b){PREF.style=b.getAttribute('data-st');savePref();paint();return}
+    b=e.target.closest('[data-big]');if(b){PREF.big=b.getAttribute('data-big')==='1';savePref();paint();return}
     b=e.target.closest('[data-snd]');if(b){PREF.snd=b.getAttribute('data-snd');savePref();paint();if(PREF.snd!=='off')sfx(2);return}
     b=e.target.closest('[data-d3]');if(b){PREF.d3=b.getAttribute('data-d3');savePref();try{location.reload()}catch(x){toast(L('Bitte öffne die App neu.','Please reopen the app.'))}return}
     b=e.target.closest('[data-faith]');if(b){var fv=b.getAttribute('data-faith'),fl=faithSel(),ix=fl.indexOf(fv);if(ix>=0)fl.splice(ix,1);else fl.push(fv);PREF.faith=fl;savePref();paint();return}
@@ -7320,6 +7441,7 @@ function openSettings(){
     if(act==='close')closeSheet(el);
     else if(act==='install'||act==='push')mainAct(act);
     else if(act==='export')exportAll();
+    else if(act==='bin')openBin(paint);
     else if(act==='intro')startTour();
     else if(act==='legal')openLegal();
     else if(act==='addmail')openAddMail();
@@ -7459,6 +7581,7 @@ function openLegal(){
   h+='<section class="tell"><h3 class="who">'+L('Daten anderer Menschen','Other people\'s data')+'</h3><p>'+L('Wenn du Namen, Telefonnummern, Geburtstage oder Fotos anderer einträgst, brauchst du ihr Einverständnis. Die App ist für den privaten Gebrauch gedacht. Auf Wunsch einer Person löschst du ihren Eintrag.','If you enter other people\'s names, phone numbers, birthdays or photos, you need their consent. The app is meant for private use. Delete a person\'s entry if they ask you to.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Deine Rechte','Your rights')+'</h3><p>'+L('Du kannst deine Daten jederzeit als Backup speichern (Einstellungen) und dein Konto samt allen Daten in den Einstellungen löschen.','You can save your data as a backup at any time (Settings) and delete your account with all data in Settings.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Quellen und Marken','Sources and trademarks')+'</h3><p class="hint">'+L('Kartendaten: Natural Earth (gemeinfrei). Schriften: Nunito, Caveat und Patrick Hand (SIL Open Font License). „QR Code" ist eine eingetragene Marke von DENSO WAVE INCORPORATED. Instagram und WhatsApp sind Marken ihrer jeweiligen Inhaber. Waypals steht in keiner Verbindung zu diesen Unternehmen. Figuren, Stempel und Symbole sind eigene Gestaltungen.','Map data: Natural Earth (public domain). Fonts: Nunito, Caveat and Patrick Hand (SIL Open Font License). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. Instagram and WhatsApp are trademarks of their respective owners. Waypals is not affiliated with these companies. Figures, stamps and symbols are original designs.')+'<br>© OpenStreetMap contributors (ODbL) · Photon by komoot · MyMemory</p><p class="hint">'+L('Dieser Text ist keine Rechtsberatung.','This text is not legal advice.')+'</p></section>';
+  h+='<p><a class="btn sm" href="nutzungsbedingungen.html" target="_blank" rel="noopener">'+L('Nutzungsbedingungen','Terms of use')+'</a> <a class="btn sm" href="datenschutz.html" target="_blank" rel="noopener">'+L('Datenschutzerklärung','Privacy policy')+'</a></p>';
   var el=openSheet(h,'legal');el.addEventListener('click',function(e){if(e.target.closest('[data-act=close]'))closeSheet(el)});
 }
 
@@ -7888,7 +8011,7 @@ function openTripForm(who,trip,pre){
     if(act==='close')closeSheet(el);
     else if(act==='del'){$('.dz',el).innerHTML=_t('<span>Reise wirklich löschen?</span><button type="button" class="btn danger" data-act="del-yes">Ja, löschen</button><button type="button" class="btn" data-act="del-no">Behalten</button>')}
     else if(act==='del-no'){$('.dz',el).innerHTML=_t('<button type="button" class="btn danger" data-act="del">Reise löschen</button>')}
-    else if(act==='del-yes'){store.post.trips=(store.post.trips||[]).filter(function(t){return t.id!==trip.id});store.savePost();closeSheet(el);toast(_t('Reise gelöscht'))}
+    else if(act==='del-yes'){store.post.bin=[Object.assign({},trip,{del:Date.now()})].concat((store.post.bin||[]).filter(function(t){return t.id!==trip.id}));store.post.trips=(store.post.trips||[]).filter(function(t){return t.id!==trip.id});store.savePost();closeSheet(el);toast(L('Im Papierkorb, 30 Tage lang (Einstellungen)','In the trash for 30 days (Settings)'),4500)}
     else if(act==='save'){
       var s=pp.get(),from=$('[name=from]',el).value,to=$('[name=to]',el).value;
       function bad(m){err.hidden=false;err.textContent=m}
@@ -9679,7 +9802,7 @@ function rowHTML(f){
   var at=(S.tab==='map'&&S.mapMode==='home')?activeTrip(f.id):null;
   var meta=at?_t('Gerade in ')+at.dest.name+(tripOpen(at)?'':' (bis '+fmtDM(at.to)+')'):(S.tab==='map'&&S.mapMode==='home'&&f.home)?_t('Wohnt in ')+f.home:[f.place,fmtDate(f.metDate)].filter(Boolean).join(' · ');
   var tg=(f.tags&&f.tags[0])?'<span class="tg">'+esc(f.tags[0])+'</span>':'<span></span>';
-  return '<li><button type="button" class="row" data-open="'+esc(f.id)+'">'+avatarFlag(f)+'<span style="min-width:0"><span class="nm"><span class="nmt">'+esc(f.name)+'</span>'+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+(f.example?_t('<span class="ex">Beispiel</span>'):'')+'</span><span class="meta">'+esc(meta||_t('Noch ohne Ort'))+'</span></span>'+tg+'</button></li>';
+  return '<li><button type="button" class="row" data-open="'+esc(f.id)+'">'+avatarFlag(f)+'<span style="min-width:0"><span class="nm"><span class="nmt">'+(f.pin?'★ ':'')+esc(f.name)+'</span>'+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+(f.example?_t('<span class="ex">Beispiel</span>'):'')+'</span><span class="meta">'+esc(meta||_t('Noch ohne Ort'))+'</span></span>'+tg+'</button></li>';
 }
 var refreshPeople=null;
 function peopleTab(){
@@ -12343,6 +12466,7 @@ function openDetail(id){if(id==='__me'){closeAllSheets();S.tab='me';renderMain()
     if(!f){closeSheet(el);return}
     var dh=detailHTML(f).replace('</h2>','</h2>'+invReplyHint(f)+frPhotoHint(f)),fh=findHTML(f),si=dh.indexOf('<section');if(fh)dh=si>=0?dh.slice(0,si)+fh+dh.slice(si):dh+fh;
     $('.sheet-in',el).innerHTML=dh;
+    voiceFill(el,f);
   }
   paint();
   (function(){var f0=allFriends().find(function(x){return x.id===id});if(f0&&f0.email&&!f0.uid&&FIND_CACHE[f0.email]===undefined)findLookup(f0.email).then(function(v){if(v&&document.contains(el))paint()})})();
@@ -12371,12 +12495,18 @@ function openDetail(id){if(id==='__me'){closeAllSheets();S.tab='me';renderMain()
     else if(act==='edit-trip'){var tr=tripsAll().find(function(x){return x.id===a.getAttribute('data-id')});if(tr&&tr.example)toast(_t('Das ist nur ein Beispiel.'));else if(tr)openTripForm(f.id,tr)}
     else if(act==='del'){$('.dz',el).innerHTML=_t('<span>Eintrag wirklich löschen?</span><button type="button" class="btn danger" data-act="del-yes">Ja, löschen</button><button type="button" class="btn" data-act="del-no">Behalten</button>')}
     else if(act==='del-no'){paint()}
-    else if(act==='del-yes'){store.remove(f.id);closeSheet(el);toast(_t('Gelöscht'))}
+    else if(act==='del-yes'){store.trash(f.id);closeSheet(el);toast(L('Im Papierkorb, 30 Tage lang (Einstellungen)','In the trash for 30 days (Settings)'),4500)}
+    else if(act==='pin'){store.save(Object.assign({},f,{pin:!f.pin}))}
+    else if(act==='more-here'){closeSheet(el);openForm(null,{place:f.place||'',lat:f.lat,lon:f.lon,country:f.country||'',metDate:f.metDate||'',via:f.via||'',tags:(f.tags||[]).slice()})}
+    else if(act==='v-rec')voiceRec(f.id,paint);
+    else if(act==='v-stop')voiceStop();
+    else if(act==='v-play')voicePlay(f.id);
+    else if(act==='v-del'){if(a.getAttribute('data-sure')){voiceDel(f.id).then(paint)}else{a.setAttribute('data-sure','1');a.textContent=L('Wirklich löschen? Nochmal tippen','Really delete? Tap again')}}
   });
   var hb=$('[data-hold-cap]',el);
   function bindCap(){var b=$('[data-hold-cap]',el);if(b&&!b._b){b._b=1;bindHold(b,1400,function(){var f=allFriends().find(function(x){return x.id===id});if(f)openCapsule(f)})}}
   var mo=new MutationObserver(bindCap);mo.observe(el,{childList:true,subtree:true});bindCap();
-  var prevClose=el._onClose;el._onClose=function(){mo.disconnect();prevClose()};
+  var prevClose=el._onClose;el._onClose=function(){voiceStop();voiceHush();mo.disconnect();prevClose()};
 }
 
 /* Vorhandenen Eintrag mit einem angenommenen Konto-Freund verbinden (nichts wird gelöscht) */
@@ -12504,10 +12634,10 @@ function detailHTML(f){
   return '<div class="sbar"><button type="button" class="btn ghost" data-act="back">'+ic('back')+_t('Zurück</button>')+(f.example?'':'<div class="sbar-r"><button type="button" class="btn ghost" data-act="edit">'+ic('edit')+_t('Bearbeiten</button></div>'))+'</div>'+
     (f.example?_t('<p class="banner">Beispiel-Eintrag. So sieht eine fertige Seite aus.</p>'):'')+
     '<header class="dh"><figure class="polaroid">'+(f.photo&&f.av&&!F3.fail?'<div class="pflip"><i><span class="pf"><img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'"></span><span class="pb">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</span></i></div>':f.photo?'<img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'">':f.av?'<div class="pfig">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</div>':'<div class="ph">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</div>')+'<figcaption>'+esc(f.nick||fn)+'</figcaption></figure>'+
-    '<div><h2 class="dname hand">'+esc(f.name)+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+'</h2><p class="dmeta">'+meta.join(' · ')+'</p>'+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(f.lat!=null?'<button type="button" class="btn sm" data-act="showmap">'+ic('pin')+_t('Auf dem Globus</button>'):'')+(f.uid&&!f.example&&frUnlinked(f.id).length?'<button type="button" class="btn sm" data-act="frmerge">'+L('Alten Eintrag verbinden','Link old entry')+'</button>':'')+'<button type="button" class="btn sm pri" data-act="pigeon">'+ic('dove')+_t('Brieftaube schicken</button><button type="button" class="btn sm" data-act="trip">')+ic('plane')+_t('Reise eintragen</button></div>')+'</div></header>'+
+    '<div><h2 class="dname hand">'+esc(f.name)+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+'</h2><p class="dmeta">'+meta.join(' · ')+'</p>'+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(f.example?'':'<button type="button" class="btn sm" data-act="pin" aria-pressed="'+!!f.pin+'">'+(f.pin?'★ '+L('Angeheftet','Pinned'):'☆ '+L('Oben anheften','Pin to top'))+'</button>'+(f.place||f.lat!=null?'<button type="button" class="btn sm" data-act="more-here">'+L('+ Noch jemand von hier','+ Someone else from here')+'</button>':''))+(f.lat!=null?'<button type="button" class="btn sm" data-act="showmap">'+ic('pin')+_t('Auf dem Globus</button>'):'')+(f.uid&&!f.example&&frUnlinked(f.id).length?'<button type="button" class="btn sm" data-act="frmerge">'+L('Alten Eintrag verbinden','Link old entry')+'</button>':'')+'<button type="button" class="btn sm pri" data-act="pigeon">'+ic('dove')+_t('Brieftaube schicken</button><button type="button" class="btn sm" data-act="trip">')+ic('plane')+_t('Reise eintragen</button></div>')+'</div></header>'+
     _t('<section class="tell"><h3 class="who">Unsere Geschichte</h3>')+story+'</section>'+
     (f.sig?_t('<section><p class="who">Unterschrift</p>')+sigSvg(f.sig)+'</section>':'')+bookHTML(f)+albumHTML(f)+momentsHTML(f)+
-    (rows?'<dl class="kvs">'+rows+'</dl>':'')+(f.pfS&&!f.example?'<p class="hint">'+LT('{0} teilt das eigene Profil mit dir. Diese Angaben ändern sich automatisch mit, deine eigenen bleiben.','{0} shares their profile with you. Those details update automatically, your own stay as they are.',[esc(fn)])+'</p>':'')+trh+pgh+statsHTML(f)+cap+
+    (f.example||!voiceOk()?'':'<section class="tell" data-voice hidden></section>')+(rows?'<dl class="kvs">'+rows+'</dl>':'')+(f.pfS&&!f.example?'<p class="hint">'+LT('{0} teilt das eigene Profil mit dir. Diese Angaben ändern sich automatisch mit, deine eigenen bleiben.','{0} shares their profile with you. Those details update automatically, your own stay as they are.',[esc(fn)])+'</p>':'')+trh+pgh+statsHTML(f)+cap+
     (f.example?'':_t('<div class="dz"><button type="button" class="btn danger" data-act="del">Eintrag löschen</button></div>'));
 }
 

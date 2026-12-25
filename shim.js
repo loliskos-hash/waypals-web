@@ -259,7 +259,7 @@
       .then(function () { return fs.doc('blocks/' + uid).delete().catch(function () {}) })
       .then(function () { return fs.doc('push/' + uid).delete().catch(function () {}) })
       .then(function () { return user.delete() })
-      .then(function () { try { localStorage.clear() } catch (e) {} setTimeout(function () { location.reload() }, 800) });
+      .then(function () { try { localStorage.clear() } catch (e) {} try { indexedDB.deleteDatabase('waypals-voice') } catch (e) {} setTimeout(function () { location.reload() }, 800) });
   }
 
   if (!configured) {
