@@ -44,7 +44,8 @@ service cloud.firestore {
         && resource.data.to == request.auth.uid
         && request.resource.data.from == resource.data.from
         && request.resource.data.to == resource.data.to
-        && request.resource.data.status in ['accepted', 'declined'];
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','toName','toUser','toAv','upd']);
       allow delete: if request.auth != null
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
@@ -136,7 +137,10 @@ service cloud.firestore {
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if request.auth != null && request.resource.data.from == request.auth.uid
         && !blockedBy(request.resource.data.to);
-      allow update, delete: if request.auth != null
+      allow update: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid)
+        && request.resource.data.from == resource.data.from && request.resource.data.to == resource.data.to;
+      allow delete: if request.auth != null
         && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
     // Tauben-Tausch. Eine Taube (birds) hat immer genau einen Besitzer. Den Besitzer wechselt sie nur in derselben
@@ -237,7 +241,8 @@ service cloud.firestore {
         && request.resource.data.holder in request.resource.data.members
         && request.resource.data.members.size() <= 8
         && request.resource.data.text is string && request.resource.data.text.size() <= 500
-        && !blockedBy(request.resource.data.holder);
+        && !blockedBy(request.resource.data.holder)
+        && !blockedBy(request.resource.data.to);
       allow update: if request.auth != null
         && (resource.data.holder == request.auth.uid
             || (resource.data.from == request.auth.uid && request.time.toMillis() > resource.data.arriveAt + 86400000))
