@@ -6536,7 +6536,10 @@ function isBlocked(u){return !!(u&&blk.b[u])}
 function isMuted(u){return !!(u&&blk.m[u])}
 function isHidden(u){return isBlocked(u)||isMuted(u)}
 function blkSave(){return circle.db.doc('blocks/'+circle.me).set(JSON.parse(JSON.stringify({b:blk.b,m:blk.m})))}
-function frEnd(u){return Promise.all([circle.me+'_'+u,u+'_'+circle.me].map(function(id){return frAll().some(function(r){return r.id===id})?circle.db.doc('friendRequests/'+id).delete().catch(function(){}):null}))}
+function frEnd(u){
+  /* Eigene offene Tauschangebote an diese Person zurückziehen: die Tauben werden wieder frei */
+  (tr.out||[]).forEach(function(t){if(t.to===u&&t.status==='open')trSet(t,'withdrawn').catch(function(){})});
+  return Promise.all([circle.me+'_'+u,u+'_'+circle.me].map(function(id){return frAll().some(function(r){return r.id===id})?circle.db.doc('friendRequests/'+id).delete().catch(function(){}):null}))}
 function blkSet(kind,o,on){
   var m=kind==='b'?blk.b:blk.m;
   if(on)m[o.uid]={n:String(o.name||'').slice(0,60),u:String(o.user||'').slice(0,20),at:Date.now()};else delete m[o.uid];
@@ -7384,7 +7387,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=155;/* gleiche Nummer wie V in sw.js */
+var APP_VER=156;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -11051,7 +11054,7 @@ function trBase(p){
 function trMs(t){return t.at&&t.at.toMillis?t.at.toMillis():(t.upd||Date.now())}
 function trOld(t){return Date.now()>trMs(t)+TR_DAYS*864e5}
 function trOpen(t){return t.status==='open'&&!trOld(t)}
-function trIn(){return (tr.inc||[]).filter(function(t){return trOpen(t)&&!isHidden(t.from)}).sort(function(a,b){return trMs(b)-trMs(a)})}
+function trIn(){return (tr.inc||[]).filter(function(t){return trOpen(t)&&!isHidden(t.from)&&frIsFriend(t.from)}).sort(function(a,b){return trMs(b)-trMs(a)})}
 function trOut(){return (tr.out||[]).filter(trOpen).sort(function(a,b){return trMs(b)-trMs(a)})}
 function trHist(){return (tr.inc||[]).concat(tr.out||[]).filter(function(t){return !trOpen(t)&&!isHidden(t.from===circle.me?t.to:t.from)}).sort(function(a,b){return (b.upd||0)-(a.upd||0)})}
 function trCount(l){var o={};l.forEach(function(s){o[s]=(o[s]||0)+1});return o}
@@ -11072,7 +11075,7 @@ function trUnits(skins){
 }
 function trTs(){return window.firebase.firestore.FieldValue.serverTimestamp()}
 function trErr(e){
-  var c=e&&(e.message||e.code)||'';
+  var c=e&&e.code==='permission-denied'?'tr-closed':e&&(e.message||e.code)||'';
   toast(c==='tr-gone'?L('Eine der Tauben ist nicht mehr da. Mach am besten ein Gegenangebot.','One of the pigeons is gone. Best make a counter-offer.'):c==='tr-closed'?L('Dieses Angebot ist nicht mehr offen.','This offer is no longer open.'):L('Das hat nicht geklappt. Bist du online?','That did not work. Are you online?'));
 }
 function trSend(to,toName,giveS,want,re){

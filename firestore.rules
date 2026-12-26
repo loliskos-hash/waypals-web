@@ -148,7 +148,11 @@ service cloud.firestore {
     function moved(id, old, now, tid) {
       let t = getAfter(/databases/$(database)/documents/trades/$(tid)).data;
       return t.status == 'done' && t.doneAt == request.time && t.to == request.auth.uid
-        && ((id in t.give && old == t.from && now == t.to) || (id in t.take && old == t.to && now == t.from));
+        && ((id in t.give && old == t.from && now == t.to && stillFriends(t.from)) || (id in t.take && old == t.to && now == t.from));
+    }
+    // Angebot von früher: nur annehmbar, solange beide noch befreundet sind (auch Blockieren beendet die Freundschaft)
+    function stillFriends(other) {
+      return (isFriend(request.auth.uid + '_' + other) || isFriend(other + '_' + request.auth.uid)) && !blockedBy(other);
     }
     function arrived(id, owner, skin) {
       let b = getAfter(/databases/$(database)/documents/birds/$(id)).data;
