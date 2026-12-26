@@ -752,6 +752,10 @@ body{letter-spacing:.005em}
 .sc-diff{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:8px 0}.sc-diff .sc-r:first-child{border-top:0}.sc-diff .sc-r.ch b{color:var(--pen)}.sc-diff .sc-r.dn b{color:var(--danger)}.sc-diff s{color:var(--muted);font-weight:400}
 .sc-warn{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);border-radius:10px;padding:10px 12px;font-weight:600}
 .sc-act{display:grid;gap:6px}.btn.sc-danger{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:none}
+/* schmale Handys: untere Leiste und Seiten müssen ganz passen */
+@media (max-width:389px){.tabs{gap:2px;padding-inline:2px}.tabs .tab{min-width:0}.tabs .tab .lbl{padding:0 3px}}
+:root[data-txtbig] .sheet-in,:root[data-txtbig] #main:not(.mapmain){grid-template-columns:minmax(0,1fr)}
+.phead{flex-wrap:wrap}
 </style>
 
 <div id="splash" role="presentation"><div class="sp-in"><svg class="sp-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="#FF6B5B"/><circle cx="12" cy="10" r="2.6" fill="#FFF8EE"/></svg><div class="sp-name"><span style="--i:0">W</span><span style="--i:1">a</span><span style="--i:2">y</span><span style="--i:3">p</span><span style="--i:4">a</span><span style="--i:5">l</span><span style="--i:6">s</span></div><div class="sp-by"><i></i><span>by Ludeldoo</span><i></i></div><div class="sp-prog" aria-live="polite"><div class="sp-track"><i id="sp-b"></i></div><div class="sp-meta"><span id="sp-l"></span><span id="sp-p"></span></div></div></div></div>
@@ -4804,6 +4808,11 @@ var store={
     var f=this.bin.find(function(x){return x.id===id});if(!f)return;
     f=Object.assign({},f);delete f.del;this.save(f);
   },
+  /* Eintrag im Papierkorb ändern, ohne ihn wiederherzustellen */
+  binPut:function(f){
+    this.bin=this.bin.map(function(x){return x.id===f.id?f:x});this.saveBin();
+    if(!this.col)return;var data=JSON.parse(JSON.stringify(f));delete data.id;this.col.doc(f.id).set(data).catch(function(){});
+  },
   purge:function(id){
     this.bin=this.bin.filter(function(x){return x.id!==id});this.saveBin();voiceDel(id);
     if(this.col)this.col.doc(id).delete().catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
@@ -5216,7 +5225,7 @@ function isActive(t,d){d=d||todayISO();return t.from<=d&&d<=t.to}
 function activeTrip(who){var d=todayISO(),r=null;tripsAllOf(who).forEach(function(t){if(isActive(t,d))r=t});return r}
 function tripWhen(t){return t.vague?L('ca. ','approx. ')+fmtRange(t.from,t.to)+' '+L('(noch unsicher)','(not sure yet)'):fmtRange(t.from,t.to)}
 var TRIP_OPEN='9999-12-31';function tripOpen(t){return !!t&&String(t.to||'')>='9999'}
-function fmtRange(a,b){if(String(b||'')>='9999')return L('seit ','since ')+fmtDate(a);if(a===b)return fmtDate(a);return fmtDM(a)+' bis '+fmtDate(b)}
+function fmtRange(a,b){if(String(b||'')>='9999')return L('seit ','since ')+fmtDate(a);if(a===b)return fmtDate(a);return fmtDM(a)+(APP_LANG==='de'?' bis ':' – ')+fmtDate(b)}
 function overlap(a,b){var f=a.from>b.from?a.from:b.from,t=a.to<b.to?a.to:b.to;return f<=t?[f,t]:null}
 function radar(){
   var out=[],today=todayISO(),fr=allFriends(),mine=tripsAllOf('me').filter(function(t){return t.to>=today});
@@ -6316,6 +6325,8 @@ function frFigSync(u){
 }
 function frFigUndo(u){
   if(!fr.ready)return;
+  /* auch im Papierkorb: geteilte Angaben und Figur gehen mit dem Ende der Freundschaft */
+  store.bin.slice().forEach(function(f){if(f.uid!==u||!(f.pfS||f.figSync))return;var n=f.pfS?pfUndo(f):Object.assign({},f);if(n.figSync){n.av=n.guestAv||null;delete n.figSync;delete n.guestAv;delete n.figK}store.binPut(n)});
   store.friends.slice().forEach(function(f){if(f.uid===u&&f.pfS)store.save(pfUndo(f))});
   store.friends.forEach(function(f){
     if(f.uid!==u||!f.figSync)return;
@@ -6644,7 +6655,7 @@ function circleHTML(){
     '<label class="chk"><input type="checkbox" name="on"'+(pub.on?' checked':'')+(QUESTS_ON?_t('> <span>Mein Level und meine geschafften Challenges für den Kreis sichtbar machen</span></label>'):'> <span>'+L('Mein Level und meine Tauben für Freunde sichtbar machen','Show my level and pigeons to friends')+'</span></label>')+
     '<label class="chk"><input type="checkbox" name="pf"'+(pub.pf?' checked':'')+'> <span>'+L('Meine Profilangaben im Eintrag meiner Freunde anzeigen (Bild, Lieblingsessen, Lieblingslied, Instagram …)','Show my profile details in my friends’ entries (picture, favourite food, favourite song, Instagram …)')+'</span></label>'+
     '<label class="chk"><input type="checkbox" name="pfc"'+(pub.pfc?' checked':'')+'> <span>'+L('Dabei auch Handynummer und Geburtstag zeigen','Include my phone number and birthday')+'</span></label>'+
-    '<label class="chk"><input type="checkbox" name="loc"'+(pub.loc?' checked':'')+'> <span>Auch meinen Wohnort und meine Reisen teilen (für das Wiedersehen-Radar)</span></label>'+
+    '<label class="chk"><input type="checkbox" name="loc"'+(pub.loc?' checked':'')+'> <span>'+L('Auch meinen Wohnort und meine Reisen teilen (für das Wiedersehen-Radar)','Also share my home town and trips (for the reunion radar)')+'</span></label>'+
     '<label class="chk"><input type="checkbox" name="stop"'+(pub.stop!==false?' checked':'')+'> <span>'+L('Brieftauben meiner Freunde dürfen bei mir Halt machen (Foto dazulegen, weiterfliegen)','Carrier pigeons of my friends may stop at my place (add a photo, fly on)')+'</span></label>'+
     _t('<button type="button" class="btn pri" data-act="save-pub">Speichern</button></form>')+(mine?_t('<p class="hint">Aktuell sichtbar als Level ')+mine.level+' mit '+mine.xp+_t(' XP.</p>'):_t('<p class="hint">Noch nicht sichtbar. Dein Name und der erste Haken reichen.</p>'))+'</section>';
   var inc=circle.quests.filter(function(q){return q.to===circle.me&&!isBlocked(q.from)&&qState(q)!=='flying'&&qState(q)!=='done'}),out=circle.quests.filter(function(q){return q.from===circle.me&&qState(q)!=='done'}),don=circle.quests.filter(function(q){return qState(q)==='done'&&(q.from===circle.me||q.to===circle.me)});
@@ -7373,7 +7384,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=154;/* gleiche Nummer wie V in sw.js */
+var APP_VER=155;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -9552,7 +9563,7 @@ function openProfile(){
   var p=Object.assign({veg:!!myDiet().veg,noAlc:!!myDiet().noAlc},myProfile());
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button><button type="button" class="btn pri" data-act="save">Speichern</button></div><h2 class="stitle">Mein Profil</h2>')+
     '<div class="mtiles unrow">'+tile('uname','at',L('Mein Benutzername','My username'),unMine()?'@'+esc(unMine())+' · '+L('QR-Code und Link','QR code and link'):L('Wählen, dann per QR oder Link finden lassen','Pick one, then share it by QR or link'))+'</div>'+
-    _t('<p class="hint">Was sich nie ändert: einmal eintragen, dann kann jede Person, die Waypals hat, es per QR-Code von deinem Handy übernehmen. Das Foto wird nicht mitgeschickt, deine Figur schon.</p>')+'<p class="hint">'+(pubCfg().on&&pubCfg().pf?L('Deine Freunde bei Waypals sehen dein Profil in ihrem Eintrag über dich. Ändern kannst du das unter Entdecken → Kreis.','Your friends on Waypals see your profile in their entry about you. You can change this under Explore → Circle.'):L('Freunde bei Waypals sehen diese Angaben erst, wenn du sie unter Entdecken → Kreis freigibst.','Friends on Waypals only see these details once you share them under Explore → Circle.'))+'</p>'+
+    '<p class="hint">'+L('Was sich nie ändert: einmal eintragen, dann kann jede Person, die Waypals hat, es per QR-Code von deinem Handy übernehmen. Das Foto wird nicht mitgeschickt, deine Figur schon.','The things that never change: enter them once, and anyone with Waypals can take them from your phone via QR code. The photo is not sent, your figure is.')+'</p>'+'<p class="hint">'+(pubCfg().on&&pubCfg().pf?L('Deine Freunde bei Waypals sehen dein Profil in ihrem Eintrag über dich. Ändern kannst du das unter Entdecken → Kreis.','Your friends on Waypals see your profile in their entry about you. You can change this under Explore → Circle.'):L('Freunde bei Waypals sehen diese Angaben erst, wenn du sie unter Entdecken → Kreis freigibst.','Friends on Waypals only see these details once you share them under Explore → Circle.'))+'</p>'+
     '<form class="form" novalidate autocomplete="off"><div class="photoblock"><div data-ph></div><div class="pcol"><label class="btn" for="me-cam">'+ic('cam')+_t('Selfie aufnehmen')+'</label><input id="me-cam" type="file" accept="image/*" capture="user" hidden><label class="btn sm" for="me-gal">'+_t('Aus Galerie')+'</label><input id="me-gal" type="file" accept="image/*" hidden><button type="button" class="btn ghost sm" data-act="ph-del" hidden>'+_t('Foto entfernen')+'</button></div></div>'+fld(_t('Name'),'name',p.name,'class="hand-input"')+fld(_t('Spitzname'),'nick',p.nick,'')+fld(_t('Instagram'),'insta',p.insta?('@'+p.insta):'','placeholder="@name" autocapitalize="none" autocorrect="off"')+fld(_t('Handynummer'),'phone',p.phone,'type="tel" placeholder="+49 …"')+fld(_t('Geburtstag'),'birthday',p.birthday,'type="date"')+
     '<div data-pp="home"></div>'+fld(_t('Sprachen'),'langs',p.langs,'')+fld(_t('Was trinkst du gern?'),'drink',p.drink,'')+fld(_t('Lieblingsessen'),'food',p.food,'')+fld(L('Beruf, Studium oder Ausbildung','Job, studies or apprenticeship'),'job',p.job,'')+fld(L('Lieblingslied','Favourite song'),'song',p.song,'')+
     '<div class="chk"><label><input type="checkbox" name="veg"'+(p.veg?' checked':'')+_t('> ich esse vegetarisch</label><label><input type="checkbox" name="noAlc"')+(p.noAlc?' checked':'')+_t('> ich trinke keinen Alkohol</label></div>')+
@@ -9825,7 +9836,7 @@ function peopleTab(){
     all.filter(function(f){return !f.example&&(f.moments||[]).length}).map(function(f){return {f:f,n:lastSeen(f)}}).filter(function(x){return x.n!=null&&x.n>=45}).sort(function(a,b){return b.n-a.n}).slice(0,2).forEach(function(x){soon.push({f:x.f,d:60,t:seenText(x.n)})});
     radar().slice(0,3).forEach(function(r){var dd=Math.max(0,Math.round((new Date(r.from)-new Date(todayISO()))/864e5));soon.push({f:r.f,d:dd+.5,t:_t('Wiedersehen in ')+r.place+' · '+fmtDM(r.from)})});
     soon.sort(function(a,b){return a.d-b.d});
-    $('[data-soon]',wrap).innerHTML=soon.length?'<p class="who">Bald</p><div class="soon">'+soon.map(function(s){return '<button type="button" class="soon-i" data-open="'+esc(s.f.id)+'"><span class="nm">'+esc(first(s.f.name))+'</span><small>'+esc(s.t)+'</small></button>'}).join('')+'</div>':'';
+    $('[data-soon]',wrap).innerHTML=soon.length?'<p class="who">'+L('Bald','Soon')+'</p><div class="soon">'+soon.map(function(s){return '<button type="button" class="soon-i" data-open="'+esc(s.f.id)+'"><span class="nm">'+esc(first(s.f.name))+'</span><small>'+esc(s.t)+'</small></button>'}).join('')+'</div>':'';
     var q=NORM(S.q);
     var list=sorted(all).filter(function(f){
       if(S.tag&&(f.tags||[]).indexOf(S.tag)<0)return false;
@@ -9972,7 +9983,7 @@ function openForm(existing,draft){
     _t('<section class="grp"><h3>Vorlieben</h3>')+fld(_t('Was trinkt die Person gern?'),'drink',d.drink,'')+fld(_t('Lieblingsessen'),'food',d.food,'')+fld(L('Lieblingslied','Favourite song'),'song',d.song,'')+_t('<div class="fl"><span>Gut zu wissen beim Essen und Trinken</span><div class="chk"><label><input type="checkbox" name="veg"')+(d.veg?' checked':'')+_t('> isst vegetarisch</label><label><input type="checkbox" name="noAlc"')+(d.noAlc?' checked':'')+_t('> trinkt keinen Alkohol</label></div></div>')+fld(_t('Was bringst du zum Wiedersehen mit?'),'bring',d.bring,'')+'</section>'+
     '<section class="grp"><h3>'+L('Freundebuch-Seite','Friend book page')+'</h3>'+area(L('Das mag ich an der Person','What I like about this person'),'likeMine',d.likeMine,L('Was macht sie besonders?','What makes them special?'))+area(L('Das mag die Person an dir','What they like about you'),'likeTheirs',d.likeTheirs,'')+fld(L('Lebensmotto','Life motto'),'motto',d.motto,'')+fld(L('Davon träumt die Person','Their dream'),'dream',d.dream,'')+(isNew?'<p class="hint">'+L('Eine Zeichnung kannst du nach dem Speichern in der Detailansicht hinzufügen.','You can add a drawing in the detail view after saving.')+'</p>':'')+'</section>'+
     _t('<section class="grp"><h3>Tags</h3><div class="chips" data-tagchips></div>')+fld(_t('Eigener Tag'),'tagnew','',_t('placeholder="Tag eintippen, dann Enter"'))+'</section>'+
-    '<section class="grp"><h3>Notizen (nur für dich)</h3>'+area(_t('Notizen'),'notes',d.notes,_t('Gesprächsthemen, Pläne, Insider'))+'</section>'+
+    '<section class="grp"><h3>'+L('Notizen (nur für dich)','Notes (just for you)')+'</h3>'+area(_t('Notizen'),'notes',d.notes,_t('Gesprächsthemen, Pläne, Insider'))+'</section>'+
     _t('<section class="grp"><h3>Zeitkapsel</h3>')+
       (cs==='sealed'?_t('<p class="hint">Die Kapsel ist versiegelt. Du kannst nur das Öffnungsdatum ändern.</p>'):area(_t('Nachricht fürs Wiedersehen'),'cap_text',(d.capsule&&d.capsule.text)||'',_t('Bleibt versiegelt, bis ihr euch wiederseht.')))+
       fld('An diesem Datum öffnen (optional)','cap_on',(d.capsule&&d.capsule.openOn)||'','type="date"')+'</section>'+
