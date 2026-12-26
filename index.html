@@ -238,7 +238,7 @@ textarea.ruled:focus{box-shadow:none}
 .plist{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1.5px dotted var(--line);padding:12px 2px;min-height:68px}
 .row .nm{display:flex;align-items:center;gap:6px;min-width:0;font:700 1.6rem/1.1 var(--f-hand)}
-.row .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nmt{min-width:0;overflow-wrap:anywhere}
 .wpk{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--pen);color:var(--on-pen);font:700 .68rem/1 var(--f-ui)}
 .dname .wpk{width:22px;height:22px;font-size:.9rem;margin-left:10px;vertical-align:middle}
 .row .meta{display:block;font-size:.86rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -533,7 +533,7 @@ html,body{transition:background-color .35s ease,color .35s ease}
 .mtile:first-child{border-top:0}.mtile:active{background:var(--pen-soft)}
 .mti{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--pen-soft);color:var(--pen);flex:none}
 .mti .ic{width:20px;height:20px}
-.mtt{display:grid;gap:1px;min-width:0;flex:1}.mtt b{font-weight:700}.mtt small{color:var(--muted);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtt{display:grid;gap:1px;min-width:0;flex:1}.mtt b{font-weight:700}.mtt small{color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
 .mtc{color:var(--muted);font-size:1.4rem;line-height:1}
 .daily{margin:0}
 #splash{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:var(--paper);color:var(--ink);text-align:center;transition:opacity .4s ease,visibility .4s ease}
@@ -7387,7 +7387,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=156;/* gleiche Nummer wie V in sw.js */
+var APP_VER=157;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
