@@ -5600,7 +5600,7 @@ function rcScene(y,st,cb,draft,anim){
   var add=function(o2,len){o2.len=len*(G.spd==='s'?1.5:G.spd==='f'?.62:1);seg.push(o2)};
   legs.forEach(function(l,i){l.zb=W/width(l.b);if(l.from){l.za=W/width(l.a);if(!i)add({stop:l.from,q:l.a,z:l.za,i:-1},.9);add({go:l,i:i},l.dl<.02?.2:1.3+Math.min(1.7,l.dl*.07))}
     add({stop:l.s,q:l.b,z:l.zb,i:i},G.ppl&&l.pp.length?2.1:l.s.home?.6:1.05)});
-  var tot=seg.reduce(function(a,s){return a+s.len},0),ff=Math.min(1,55/(tot||1));seg.forEach(function(s){s.t0=T;s.len*=ff;T+=s.len});
+  var tot=seg.reduce(function(a,s){return a+s.len},0),ff=Math.min(1,53/(tot||1));/* mit Anfang und Schluss unter 60 s (Instagram-Story) */seg.forEach(function(s){s.t0=T;s.len*=ff;T+=s.len});
   /* Leiste rechts: Länder (und Orte) in der Reihenfolge der Reise */
   var rows=[],lc='';if(G.tl)seg.forEach(function(s){if(!s.stop||s.i<0||s.stop.home)return;var C=pc[s.stop.k]||'';if(C&&C!==lc){rows.push({t:cn(C),fl:rcFlag(C),h:78,t0:s.t0});lc=C}if(G.tl==='p')rows.push({t:s.stop.place,sub:1,h:46,t0:s.t0})});
   function bar(c,t){
@@ -5709,7 +5709,111 @@ function recapCard(y,st,cb){
   (st==='people'?yearStoryCanvas:st==='num'?rcNumbers:st==='lands'?rcLands:rcMonths)(y,cb);
 }
 function recapShare(y,st){recapCard(y,st,function(c){c.toBlob(function(b){if(!b){toast(L('Das Bild konnte nicht erstellt werden.','The image could not be created.'));return}shareBlob(b,'waypals-'+st+'-'+y+'.png')},'image/png')})}
-function rcVidMime(){try{if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)return '';var m=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],i;for(i=0;i<m.length;i++)if(MediaRecorder.isTypeSupported(m[i]))return m[i]}catch(e){}return ''}
+/* Video-Datei für Instagram & Co.: normales MP4 (nicht zerstückelt), moov vorne, H.264 mit festen 30 Bildern/s,
+   jede Sekunde ein Schlüsselbild, stumme AAC-Tonspur. Die reine Browser-Aufnahme (MediaRecorder) liefert eine zerstückelte
+   Datei, von der Instagram beim Posten in die Story nur die ersten 1 bis 2 Sekunden nimmt. */
+var RC_FPS=30,RC_MAXS=59;/* Instagram-Story: höchstens 60 s am Stück */
+function rcU8(a){return new Uint8Array(a)}
+function rcCat(l){var n=0,i;for(i=0;i<l.length;i++)n+=l[i].length;var o=new Uint8Array(n),p=0;for(i=0;i<l.length;i++){o.set(l[i],p);p+=l[i].length}return o}
+function rcN(v,b){var o=[],i;for(i=b-1;i>=0;i--)o.push(Math.floor(v/Math.pow(256,i))&255);return rcU8(o)}
+function rc32(v){return rcN(v>>>0,4)}
+function rcS(s){return rcU8(s.split('').map(function(c){return c.charCodeAt(0)}))}
+function rcBox(t){var k=rcCat([].slice.call(arguments,1));return rcCat([rc32(k.length+8),rcS(t),k])}
+function rcFull(t,ver,fl){return rcBox.apply(null,[t,rcCat([rcU8([ver]),rcN(fl,3)])].concat([].slice.call(arguments,3)))}
+function rcTab(rows){var o=new Uint8Array(rows.length*4),i,v;for(i=0;i<rows.length;i++){v=rows[i]>>>0;o[4*i]=v>>>24;o[4*i+1]=v>>>16&255;o[4*i+2]=v>>>8&255;o[4*i+3]=v&255}return o}
+function rcRuns(a){var o=[],i;for(i=0;i<a.length;i++){if(o.length&&o[o.length-1]===a[i])o[o.length-2]++;else o.push(1,a[i])}return o}
+/* v: {w,h,avcC,samples:[{data,dur (in 1/30000 s),key,cto}]} → fertige Datei als Uint8Array */
+function rcMux(v){
+  var VT=30000,AT=44100,i,vdur=0;v.samples.forEach(function(s){vdur+=s.dur});
+  var secs=vdur/VT,na=Math.max(1,Math.round(secs*AT/1024)),sil=rcU8([0x21,0x10,0,0,0,0x1c]),matrix=rcTab([0x10000,0,0,0,0x10000,0,0,0,0x40000000]);
+  /* Häppchen von je etwa einer Sekunde, Bild und Ton abwechselnd */
+  var vc=[],ac=[],t=0,cur=[],a=0,sec=1;
+  v.samples.forEach(function(s,i){cur.push(s);t+=s.dur;if(t>=sec*VT||i===v.samples.length-1){vc.push(cur);cur=[];var upto=i===v.samples.length-1?na:Math.min(na,Math.round(sec*AT/1024));ac.push(Math.max(0,upto-a));a=Math.max(a,upto);sec=Math.floor(t/VT)+1}});
+  function moov(vo,ao){
+    function trak(id,dur,mdur,ts,hd,name,mh,stsd,tables,w,h){
+      return rcBox('trak',
+        rcFull('tkhd',0,3,rc32(0),rc32(0),rc32(id),rc32(0),rc32(dur),rc32(0),rc32(0),rcN(0,2),rcN(0,2),rcN(w?0:0x100,2),rcN(0,2),matrix,rc32(w*65536),rc32(h*65536)),
+        rcBox('mdia',rcFull('mdhd',0,0,rc32(0),rc32(0),rc32(ts),rc32(mdur),rcN(0x55c4,2),rcN(0,2)),
+          rcFull('hdlr',0,0,rc32(0),rcS(hd),rc32(0),rc32(0),rc32(0),rcS(name+'\0')),
+          rcBox('minf',mh,rcBox('dinf',rcFull('dref',0,0,rc32(1),rcFull('url ',0,1))),rcBox.apply(null,['stbl',rcFull('stsd',0,0,rc32(1),stsd)].concat(tables)))));
+    }
+    function stsc(counts){var r=[],i;for(i=0;i<counts.length;i++)if(!i||counts[i]!==counts[i-1])r.push(i+1,counts[i],1);return rcFull('stsc',0,0,rc32(r.length/3),rcTab(r))}
+    var S=v.samples,stts=rcRuns(S.map(function(s){return s.dur})),keys=[],ct=S.map(function(s){return s.cto||0}),runs,k;
+    S.forEach(function(s,i){if(s.key)keys.push(i+1)});
+    var vt=[rcFull('stts',0,0,rc32(stts.length/2),rcTab(stts)),rcFull('stss',0,0,rc32(keys.length),rcTab(keys))];
+    if(ct.some(function(x){return x})){runs=rcRuns(ct);vt.push(rcFull('ctts',1,0,rc32(runs.length/2),rcTab(runs)))}
+    vt.push(stsc(vc.map(function(c){return c.length})),rcFull('stsz',0,0,rc32(0),rc32(S.length),rcTab(S.map(function(s){return s.data.length}))),rcFull('stco',0,0,rc32(vo.length),rcTab(vo)));
+    var avc1=rcBox('avc1',rcN(0,6),rcN(1,2),rcN(0,2),rcN(0,2),rc32(0),rc32(0),rc32(0),rcN(v.w,2),rcN(v.h,2),rc32(0x480000),rc32(0x480000),rc32(0),rcN(1,2),new Uint8Array(32),rcN(24,2),rcN(65535,2),rcBox('avcC',v.avcC));
+    var esds=rcFull('esds',0,0,rcU8([3,25,0,1,0,4,17,0x40,0x15,0,0,0,0,0,0x7d,0,0,0,0x7d,0,5,2,0x12,0x10,6,1,2]));
+    var mp4a=rcBox('mp4a',rcN(0,6),rcN(1,2),rc32(0),rc32(0),rcN(2,2),rcN(16,2),rc32(0),rc32(AT*65536),esds);
+    var at=[rcFull('stts',0,0,rc32(1),rcTab([na,1024])),stsc(ac.filter(function(n){return n})),rcFull('stsz',0,0,rc32(sil.length),rc32(na)),rcFull('stco',0,0,rc32(ao.length),rcTab(ao))];
+    var md=Math.round(secs*1000),ad=Math.round(na*1024/AT*1000);
+    return rcBox('moov',
+      rcFull('mvhd',0,0,rc32(0),rc32(0),rc32(1000),rc32(md),rc32(0x10000),rcN(0x100,2),rcN(0,2),rc32(0),rc32(0),matrix,rc32(0),rc32(0),rc32(0),rc32(0),rc32(0),rc32(0),rc32(3)),
+      trak(1,md,vdur,VT,'vide','Video',rcFull('vmhd',0,1,rc32(0),rc32(0)),avc1,vt,v.w,v.h),
+      trak(2,Math.min(ad,md),na*1024,AT,'soun','Sound',rcFull('smhd',0,0,rc32(0)),mp4a,at,0,0));
+  }
+  var ftyp=rcBox('ftyp',rcS('isom'),rc32(512),rcS('isomiso2avc1mp41'));
+  var zv=vc.map(function(){return 0}),za=ac.filter(function(n){return n}).map(function(){return 0}),off=ftyp.length+moov(zv,za).length+8,vo=[],ao=[],parts=[];
+  vc.forEach(function(c,i){vo.push(off);c.forEach(function(s){parts.push(s.data);off+=s.data.length});if(ac[i]){ao.push(off);for(var k=0;k<ac[i];k++){parts.push(sil);off+=sil.length}}});
+  var mdat=rcCat(parts);
+  return rcCat([ftyp,moov(vo,ao),rc32(mdat.length+8),rcS('mdat'),mdat]);
+}
+/* Ausweg für Geräte ohne VideoEncoder: zerstückelte MP4-Aufnahme in eine normale Datei umpacken */
+function rcDefrag(u){
+  var dv=new DataView(u.buffer,u.byteOffset,u.byteLength),r32=function(p){return dv.getUint32(p)};
+  function kids(a,b){var o=[],n;while(a+8<=b){n=r32(a);if(n<8||a+n>b)break;o.push({t:String.fromCharCode(u[a+4],u[a+5],u[a+6],u[a+7]),s:a,a:a+8,b:a+n});a+=n}return o}
+  function one(p,t){return kids(p.a,p.b).filter(function(x){return x.t===t})[0]}
+  var top=kids(0,u.length),mv=top.filter(function(x){return x.t==='moov'})[0],tr=null,id=0,ts=0;
+  kids(mv.a,mv.b).forEach(function(k){if(k.t!=='trak')return;var md=one(k,'mdia'),h=one(md,'hdlr');if(String.fromCharCode(u[h.a+8],u[h.a+9],u[h.a+10],u[h.a+11])!=='vide')return;tr=k;var th=one(k,'tkhd'),mh=one(md,'mdhd');id=r32(th.a+(u[th.a]?20:12));ts=r32(mh.a+(u[mh.a]?20:12))});
+  var sd=one(one(one(one(tr,'mdia'),'minf'),'stbl'),'stsd'),en=kids(sd.a+8,sd.b)[0],w=dv.getUint16(en.a+24),h=dv.getUint16(en.a+26),cc=kids(en.a+78,en.b).filter(function(x){return x.t==='avcC'})[0];
+  var def={dur:0,size:0,flags:0},ex=one(mv,'mvex');if(ex)kids(ex.a,ex.b).forEach(function(k){if(k.t==='trex'&&r32(k.a+4)===id)def={dur:r32(k.a+12),size:r32(k.a+16),flags:r32(k.a+20)}});
+  var out=[];
+  top.forEach(function(m){if(m.t!=='moof')return;kids(m.a,m.b).forEach(function(tf){if(tf.t!=='traf')return;var th=one(tf,'tfhd'),f=r32(th.a)&0xffffff,p=th.a+4;if(r32(p)!==id)return;p+=4;
+    var base=m.s,d={dur:def.dur,size:def.size,flags:def.flags};if(f&1){base=r32(p)*4294967296+r32(p+4);p+=8}if(f&2)p+=4;if(f&8){d.dur=r32(p);p+=4}if(f&16){d.size=r32(p);p+=4}if(f&32){d.flags=r32(p);p+=4}
+    var pos=base;kids(tf.a,tf.b).forEach(function(rn){if(rn.t!=='trun')return;var fl=r32(rn.a)&0xffffff,n=r32(rn.a+4),q=rn.a+8,first=null,i;
+      if(fl&1){pos=base+dv.getInt32(q);q+=4}if(fl&4){first=r32(q);q+=4}
+      for(i=0;i<n;i++){var du=d.dur,sz=d.size,sf=!i&&first!==null?first:d.flags,co=0;if(fl&256){du=r32(q);q+=4}if(fl&512){sz=r32(q);q+=4}if(fl&1024){sf=r32(q);q+=4}if(fl&2048){co=dv.getInt32(q);q+=4}
+        out.push({data:u.subarray(pos,pos+sz),dur:du,cto:co,key:!(sf&0x10000)});pos+=sz}})})});
+  var t=0,T=0;out.forEach(function(s){t+=s.dur;var e=Math.round(t*30000/ts);s.dur=e-T;s.cto=Math.round(s.cto*30000/ts);T=e});
+  return {w:w,h:h,avcC:u.slice(cc.a,cc.b),samples:out};
+}
+/* Fertige Datei gegenprüfen: Der Browser muss sie in voller Länge lesen können */
+function rcCheckVid(blob,secs,w){return new Promise(function(ok,no){var v=document.createElement('video'),url=URL.createObjectURL(blob),done=function(good){clearTimeout(to);v.removeAttribute('src');URL.revokeObjectURL(url);good?ok(blob):no(new Error('video-check'))},to=setTimeout(function(){done(false)},15000);
+  v.preload='auto';v.muted=true;v.onloadedmetadata=function(){done(Math.abs(v.duration-secs)<.25&&v.videoWidth===w)};v.onerror=function(){done(false)};v.src=url;v.load()})}
+function rcTick(){return new Promise(function(r){var m=new MessageChannel();m.port1.onmessage=function(){r()};m.port2.postMessage(0)})}
+/* Animation Bild für Bild berechnen (unabhängig davon, wie schnell das Handy ist) */
+function rcEncode(sc,canvas,alive,progress,small){
+  var weak=(navigator.deviceMemory||8)<=3||(navigator.hardwareConcurrency||8)<=4,list=[];
+  (weak||small?[[720,1280]]:[[1080,1920],[720,1280]]).forEach(function(s){(s[0]>720?['avc1.640028','avc1.4d0028','avc1.42e028']:['avc1.64001f','avc1.4d001f','avc1.42e01f']).forEach(function(c){list.push({codec:c,width:s[0],height:s[1],bitrate:s[0]>720?6e6:4e6,framerate:RC_FPS,avc:{format:'avc'}})})});
+  function pick(i){if(i>=list.length)return Promise.reject(new Error('no-h264'));return VideoEncoder.isConfigSupported(list[i]).then(function(r){return r.supported?list[i]:pick(i+1)},function(){return pick(i+1)})}
+  return pick(0).then(function(cfg){
+    var n=Math.round(Math.min(sc.T+.5,RC_MAXS)*RC_FPS),x=canvas.getContext('2d'),samples=[],avcC=null,fail=null,stamps=[];
+    canvas.width=cfg.width;canvas.height=cfg.height;x.setTransform(cfg.width/sc.W,0,0,cfg.height/sc.H,0,0);
+    var enc=new VideoEncoder({output:function(ch,meta){var d=meta&&meta.decoderConfig&&meta.decoderConfig.description;if(d&&!avcC)avcC=new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d.slice(0));var b=new Uint8Array(ch.byteLength);ch.copyTo(b);samples.push({data:b,dur:1000,key:ch.type==='key'});stamps.push(Math.round(ch.timestamp*RC_FPS/1e6))},error:function(e){fail=e}});
+    enc.configure(cfg);
+    var i=0,t0=performance.now();
+    function step(){
+      if(fail)throw fail;if(!alive()){throw new Error('cancel')}
+      if(i>=n)return enc.flush();
+      if(enc.encodeQueueSize>4)return new Promise(function(r){var k=0,go=function(){if(!k){k=1;r()}};enc.addEventListener('dequeue',go,{once:true});setTimeout(go,100)}).then(step);
+      sc.frame(x,Math.min(i/RC_FPS,sc.T));
+      var f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/RC_FPS),duration:Math.round(1e6/RC_FPS)});enc.encode(f,{keyFrame:i%RC_FPS===0});f.close();i++;
+      if(i%6)return rcTick().then(step);
+      if(i===48&&cfg.width>720&&(performance.now()-t0)/i>60)throw new Error('slow');/* langsames Gerät: kleiner neu anfangen */
+      progress(Math.round(i/n*100));return rcTick().then(step);
+    }
+    return rcTick().then(step).then(function(){
+      enc.close();if(fail)throw fail;
+      if(samples.length!==n||!avcC||!samples[0].key)throw new Error('video-frames');
+      samples.forEach(function(s,k){s.cto=(stamps[k]-k)*1000});/* falls der Encoder die Reihenfolge umstellt */
+      var blob=new Blob([rcMux({w:cfg.width,h:cfg.height,avcC:avcC,samples:samples})],{type:'video/mp4'});
+      return rcCheckVid(blob,n/RC_FPS,cfg.width);
+    },function(e){try{enc.close()}catch(x){}if(e&&e.message==='slow')return rcEncode(sc,canvas,alive,progress,true);throw e});
+  });
+}
+function rcCanVid(){return (typeof VideoEncoder==='function'&&typeof VideoFrame==='function')||!!rcVidMime()}
+function rcVidMime(){try{if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)return '';var m=['video/mp4;codecs=avc1','video/mp4'],i;/* kein WebM: das nimmt Instagram nicht sauber an */for(i=0;i<m.length;i++)if(MediaRecorder.isTypeSupported(m[i]))return m[i]}catch(e){}return ''}
 function recapHTML(y,st,conf){conf=conf&&RC_MAPS[st];
   var d=recapData(y),yrs=recapYears(),nC=d.countries.length;
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+_t('Zurück</button></div><h2 class="stitle">Reiserückblick</h2>');
@@ -5717,7 +5821,7 @@ function recapHTML(y,st,conf){conf=conf&&RC_MAPS[st];
   h+='<div class="rcv'+(conf?' rcv-s':'')+'" data-rcv><div class="rcv-w">'+L('Bild wird erstellt …','Creating image …')+'</div></div>';
   h+='<div class="chips rcs">'+rcStyles().map(function(s){return '<button type="button" class="cb" data-rs="'+s[0]+'" aria-pressed="'+(st===s[0])+'">'+esc(s[1])+'</button>'}).join('')+'</div>';
   var mk=rcMarkGet();h+='<div class="chips rcs rck"><span>'+L('Zeichen unten:','Corner mark:')+'</span><button type="button" class="cb" data-rk="dove" aria-pressed="'+(mk==='dove')+'">'+L('Taube','Pigeon')+'</button><button type="button" class="cb" data-rk="logo" aria-pressed="'+(mk==='logo')+'">'+L('Waypals-Logo','Waypals logo')+'</button></div>';
-  h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button><button type="button" class="btn sm" data-act="rc-conf" aria-expanded="'+!!conf+'">'+ic('gear')+L('Animation gestalten','Customise animation')+'</button>'+(rcVidMime()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+(d.can.length?'<button type="button" class="btn sm" data-act="rc-edit">'+ic('map')+L('Route selbst antippen','Tap your own route')+'</button>':'')+'<button type="button" class="btn sm" data-act="rc-add">'+ic('plane')+L('Reise eintragen','Add a trip')+'</button></div>'+(conf?rcCfgHTML():'');
+  h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button><button type="button" class="btn sm" data-act="rc-conf" aria-expanded="'+!!conf+'">'+ic('gear')+L('Animation gestalten','Customise animation')+'</button>'+(rcCanVid()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+(d.can.length?'<button type="button" class="btn sm" data-act="rc-edit">'+ic('map')+L('Route selbst antippen','Tap your own route')+'</button>':'')+'<button type="button" class="btn sm" data-act="rc-add">'+ic('plane')+L('Reise eintragen','Add a trip')+'</button></div>'+(conf?rcCfgHTML():'');
   if(d.added.length&&RC_MAPS[st])h+='<p class="hint">'+LT('Neu dazugekommen und in deine Route eingefügt: {0}','Newly added to your route: {0}',[esc(d.added.join(', '))])+'</p>';
   if(d.undated.length)h+='<p class="hint">'+LT('Ohne Datum und deshalb nicht im Jahr dabei: {0}','No date, so not part of this year: {0}',[esc(d.undated.slice(0,8).join(', '))])+'</p>';
   h+='<div class="stiles"><div><b>'+d.people.length+_t('</b><span>Menschen</span></div><div><b>')+nC+'</b><span>'+(nC===1?L('Land','country'):L('Länder','countries'))+'</span></div><div><b>'+d.newC.length+_t('</b><span>neue Länder</span></div><div><b>')+d.places.length+_t('</b><span>Orte</span></div><div><b>')+d.days+_t('</b><span>Reisetage</span></div>')+(d.km>50?'<div><b>'+rcNum(d.km)+'</b><span>'+L('km gereist','km travelled')+'</span></div>':'')+'</div>';
@@ -5814,18 +5918,29 @@ function openRecap(){
   var redo=function(){vid=null;cur=sig();var old=$('[data-rcv] canvas',el),si=$('.sheet-in',el);si.innerHTML=recapHTML(y,st,conf);if(old)put(old);if(conf&&RC_MAPS[st])sample();else paint()};
   var play=function(rec){
     var my=++tok,btn=$('[data-act=rc-rec]',el);vid=null;
+    var alive=function(){return my===tok&&el.isConnected};
+    var label=function(t,busy){if(btn&&btn.isConnected){btn.disabled=busy;btn.textContent=t}};
+    var done=function(blob){if(!alive())return;vid={b:blob,n:'waypals-reise-'+y+'.mp4'};label(L('Video teilen','Share video'),false);if(btn&&btn.isConnected)btn.classList.add('pri');toast(L('Video ist fertig.','Video is ready.'))};
+    var broken=function(){if(!alive())return;label(L('Als Video speichern','Save as video'),false);toast(L('Das Video konnte nicht erstellt werden. Bitte nochmal versuchen.','The video could not be created. Please try again.'))};
     rcScene(y,st,function(sc){if(my!==tok)return;
-      var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');x.scale(720/sc.W,1280/sc.H);sc.frame(x,0);put(c);
-      var mr=null,chunks=[],mime=rec?rcVidMime():'';
-      if(mime){try{mr=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:5e6});mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-        mr.onstop=function(){if(my!==tok||!chunks.length)return;var mp4=mime.indexOf('mp4')>=0;vid={b:new Blob(chunks,{type:mp4?'video/mp4':'video/webm'}),n:'waypals-reise-'+y+(mp4?'.mp4':'.webm')};if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=L('Video teilen','Share video');btn.classList.add('pri')}toast(L('Video ist fertig.','Video is ready.'))};
-        mr.start();if(btn){btn.disabled=true;btn.textContent=L('Video wird erstellt …','Creating video …')}}catch(e){mr=null}}
-      var t0=performance.now();
-      (function loop(){
-        if(my!==tok||!c.isConnected){if(mr&&mr.state!=='inactive'){mr.onstop=null;try{mr.stop()}catch(e){}}return}
-        var t=(performance.now()-t0)/1000;sc.frame(x,Math.min(t,sc.T));
-        if(t<sc.T+(mr?.5:0))requestAnimationFrame(loop);else if(mr&&mr.state!=='inactive')mr.stop();
-      })();
+      var canvas=function(){var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');x.scale(720/sc.W,1280/sc.H);sc.frame(x,0);put(c);return {c:c,x:x}};
+      /* Echtzeit: zum Ansehen, und als Ausweg zum Aufnehmen (die Aufnahme wird danach in eine normale MP4 umgepackt) */
+      var live=function(mime){
+        var k=canvas(),c=k.c,x=k.x,mr=null,chunks=[];
+        if(mime){try{mr=new MediaRecorder(c.captureStream(RC_FPS),{mimeType:mime,videoBitsPerSecond:5e6});mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+          mr.onstop=function(){if(!alive())return;new Blob(chunks).arrayBuffer().then(function(buf){var v=rcDefrag(new Uint8Array(buf)),n=0;v.samples.forEach(function(s){n+=s.dur});if(n/30000<sc.T-1)throw new Error('short');return rcCheckVid(new Blob([rcMux(v)],{type:'video/mp4'}),n/30000,v.w)}).then(done).catch(broken)};
+          mr.start();label(L('Video wird erstellt …','Creating video …'),true)}catch(e){mr=null;broken()}}
+        var t0=performance.now();
+        (function loop(){
+          if(my!==tok||!c.isConnected){if(mr&&mr.state!=='inactive'){mr.onstop=null;try{mr.stop()}catch(e){}}return}
+          var t=(performance.now()-t0)/1000;sc.frame(x,Math.min(t,sc.T));
+          if(t<Math.min(sc.T+(mr?.5:0),mr?RC_MAXS:1e9))requestAnimationFrame(loop);else if(mr&&mr.state!=='inactive')mr.stop();
+        })();
+      };
+      if(!rec){live('');return}
+      if(typeof VideoEncoder!=='function'||typeof VideoFrame!=='function'){live(rcVidMime());return}
+      var k=canvas(),busy=L('Video wird erstellt …','Creating video …');label(busy,true);
+      rcEncode(sc,k.c,alive,function(p){label(busy+' '+p+' %',true)}).then(done).catch(function(e){if(!alive())return;try{console.warn('video',e&&e.message)}catch(x){}var m=rcVidMime();if(m)live(m);else broken()});
     },null,true);
   };
   el.addEventListener('click',function(e){
@@ -7388,7 +7503,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=158;/* gleiche Nummer wie V in sw.js */
+var APP_VER=159;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
