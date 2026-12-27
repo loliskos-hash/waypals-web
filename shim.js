@@ -265,7 +265,7 @@
       '<button id="wp-g" type="button">' + T('Mit Google anmelden', 'Sign in with Google') + badge('google') + '</button>' + who('google') +
       (inApp ? '<p class="wpnote">' + T('Google erlaubt die Anmeldung nicht im Browser dieser App. Nimm den E-Mail-Link oben, oder tippe oben rechts auf ••• und wähle „' + (iosDev ? 'In Safari öffnen' : 'Im Browser öffnen') + '“.', 'Google does not allow signing in inside this app\'s browser. Use the email link above, or tap ••• at the top right and choose “' + (iosDev ? 'Open in Safari' : 'Open in browser') + '”.') + '</p>' : '') +
       ((inApp || (iosDev && !standalone)) && codeLink ? '<p style="font-size:14px">' + T('' + (iosDev ? 'Du hast Waypals als App auf dem iPhone? Das iPhone öffnet Links nicht in dieser App. ' : '') + 'Kopiere den Link, öffne Waypals und füge ihn bei + → „Code oder Link einfügen“ ein.', (iosDev ? 'Using the Waypals app on your iPhone? The iPhone does not open links in that app. ' : '') + 'Copy the link, open Waypals and paste it under + → “Paste code or link”.') + '</p><button id="wp-c" type="button" class="wpout">' + T('Link kopieren', 'Copy link') + '</button>' : '') +
-      '<button id="wp-l" type="button" class="wpquiet">' + T('Ohne Konto fortfahren (nur auf diesem Gerät)', 'Continue without account (this device only)') + '</button></div>'
+      '<button id="wp-l" type="button" class="wpquiet">' + T('Erstmal nur umschauen', 'Just look around first') + '</button></div>'
     );
     // Anderer Weg als zuletzt: kurz warnen (nicht sperren), sonst landet man leicht in einem neuen, leeren Konto
     var warn = o.querySelector('#wp-warn'), main = o.querySelector('#wp-main'), pending = null, from = null;
@@ -339,7 +339,7 @@
       var url = startHref, done = function () { cb.textContent = T('Kopiert ✓', 'Copied ✓') };
       try { navigator.clipboard.writeText(url).then(done, function () { window.prompt('', url) }) } catch (e) { window.prompt('', url) }
     };
-    o.querySelector('#wp-l').onclick = function () { lsSet(LOCALKEY, '1'); o.remove(); overlay = null; resolveReady(null) };
+    o.querySelector('#wp-l').onclick = function () { lsSet(LOCALKEY, '1'); window.WAYPALS_AUTH = null; o.remove(); overlay = null; resolveReady(null) };
     return o;
   }
 
@@ -370,7 +370,7 @@
 
   function deleteAccount() {
     var uid = user.uid;
-    try { localStorage.removeItem('wegmarken-post-v1'); localStorage.removeItem('wegmarken-v1'); localStorage.removeItem('wegmarken-owner'); localStorage.removeItem(LOCALKEY) } catch (e) {}
+    try { localStorage.removeItem('wegmarken-post-v1'); localStorage.removeItem('wegmarken-v1'); localStorage.removeItem('wegmarken-owner'); localStorage.removeItem('waypals-offacc'); localStorage.removeItem(LOCALKEY) } catch (e) {}
     function wipe(colPath) {
       return fs.collection(colPath).get().then(function (s) {
         return Promise.all(s.docs.map(function (d) { return d.ref.delete() }));

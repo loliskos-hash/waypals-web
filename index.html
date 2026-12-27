@@ -4776,8 +4776,24 @@ var store={
   friends:[],mode:'pending',col:null,post:{me:null,pigeons:[],trips:[],posts:[],diet:{},profile:null},
   loadLocal:function(){try{var raw=localStorage.getItem(LS_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a}}catch(e){}return []},
   loadPost:function(){try{var raw=localStorage.getItem('wegmarken-post-v1');if(raw){var o=JSON.parse(raw);if(o&&Array.isArray(o.pigeons))return normPost(o)}}catch(e){}return {me:null,pigeons:[],trips:[]}},
+  /* Nach dem Abmelden ohne Konto Geändertes merken ({own,f:{id:1 geändert|2 neu},at,ids}), damit es beim nächsten Anmelden nicht vom Konto-Stand überschrieben wird */
+  offGet:function(own){var o=null;try{o=JSON.parse(localStorage.getItem('waypals-offacc')||'null')}catch(e){}return o&&o.f&&(!own||o.own===own)?o:null},
+  offMark:function(id,v){
+    if(this.col||this.mode!=='local')return;
+    var own=null;try{own=localStorage.getItem('wegmarken-owner')}catch(e){}if(!own)return;
+    var o=this.offGet(own)||{own:own,f:{}};
+    if(id)o.f[id]=Math.max(v||1,o.f[id]||0);else if(o.at!=null)return;else{o.at=this.base0.at;o.ids=this.base0.ids}
+    try{localStorage.setItem('waypals-offacc',JSON.stringify(o))}catch(e){}
+  },
+  /* Eigene Einträge, die nur auf diesem Gerät liegen? */
+  unsaved:function(){
+    var own=null,P=this.post;try{own=localStorage.getItem('wegmarken-owner')}catch(e){}
+    if(!own)return this.friends.some(function(f){return f&&!f.example})||!!((P.trips||[]).length||(P.posts||[]).length);
+    var o=this.offGet(own);if(!o)return false;
+    return this.friends.some(function(f){return f&&o.f[f.id]})||(o.at!=null&&['trips','posts'].some(function(k){return (P[k]||[]).some(function(x){return !o.ids[x.id]})}));
+  },
   savePost:function(){
-    this.post.savedAt=Date.now();
+    this.post.savedAt=Date.now();this.offMark();
     this.lsFull(LS_POST_KEY,JSON.stringify(this.post));
     onChange();
     if(!this.col)return Promise.resolve();
@@ -4799,7 +4815,7 @@ var store={
   saveBin:function(){this.lsFull('waypals-bin',JSON.stringify(this.bin))},
   trash:function(id){
     var f=this.friends.find(function(x){return x.id===id});if(!f)return;
-    f=Object.assign({},f,{del:Date.now()});
+    f=Object.assign({},f,{del:Date.now()});this.offMark(id);
     this.friends=this.friends.filter(function(x){return x.id!==id});
     this.saveLocal();this.bin=[f].concat(this.bin.filter(function(x){return x.id!==id}));this.saveBin();onChange();
     if(!this.col)return;
@@ -4827,6 +4843,7 @@ var store={
   },
   init:function(){
     var self=this;this.friends=this.loadLocal();this.post=this.loadPost();this.bin=this.loadBin();
+    this.base0={at:this.post.savedAt||0,ids:{}};['trips','pigeons','posts'].forEach(function(k){(self.post[k]||[]).forEach(function(x){if(x&&x.id!=null)self.base0.ids[x.id]=1})});
     var c=window.claude;
     if(!c||!c.use){this.mode='local';this.purgeOld();onChange();return}
     function lsJ(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
@@ -4840,14 +4857,26 @@ var store={
           var prevOwner=null;try{prevOwner=localStorage.getItem('wegmarken-owner')}catch(e){}
           var foreign=!!(prevOwner&&prevOwner!==id);
           /* Anderes Konto auf diesem Gerät: Daten des vorigen Kontos nie löschen, sondern beiseitelegen */
+          var off=self.offGet(prevOwner);
           if(foreign){
-            if(self.friends.length||hasPost(self.post))lsW('wegmarken-backup-'+prevOwner,{friends:self.friends,post:self.post,at:Date.now()});
-            self.post=normPost({});self.friends=[];self.bin=[];self.saveBin();try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post));localStorage.setItem(LS_KEY,'[]')}catch(e){}
+            /* Nach dem Abmelden ohne Konto neu Eingetragenes gehört zur Person, die sich jetzt anmeldet: mitnehmen. Der Rest bleibt beim vorigen Konto. */
+            var mvF=self.friends.filter(function(f){return off&&f&&!f.example&&off.f[f.id]===2}),mvId={},mvP={},nP=0,rest=Object.assign({},self.post);
+            mvF.forEach(function(f){mvId[f.id]=1});
+            if(off&&off.at!=null)['trips','pigeons','posts'].forEach(function(k){
+              mvP[k]=(self.post[k]||[]).filter(function(x){if(!x||x.id==null||off.ids[x.id])return false;var w=k==='trips'?x.who:x.fid;return !w||w==='me'||!!mvId[w]});
+              nP+=mvP[k].length;rest[k]=(self.post[k]||[]).filter(function(x){return mvP[k].indexOf(x)<0})});
+            var restF=self.friends.filter(function(f){return f&&!mvId[f.id]}),offR=off?Object.assign({},off,{f:{}}):null;
+            if(offR)Object.keys(off.f).forEach(function(k){if(!mvId[k])offR.f[k]=1});
+            if(restF.length||hasPost(rest))lsW('wegmarken-backup-'+prevOwner,{friends:restF,post:rest,off:offR,at:Date.now()});
+            self.post=normPost(mvP);self.friends=mvF;self.bin=[];self.saveBin();
+            off=nP?{own:id,f:{},at:-1,ids:{}}:null;lsW('waypals-offacc',off);
+            try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post));localStorage.setItem(LS_KEY,JSON.stringify(mvF))}catch(e){}
           }
           /* Früher beiseitegelegte Daten dieses Kontos wieder dazunehmen */
           var bkKey='wegmarken-backup-'+id,bk=lsJ(bkKey);
           if(bk&&Array.isArray(bk.friends)){var have={};self.friends.forEach(function(f){have[f.id]=1});bk.friends.forEach(function(f){if(f&&f.id&&!have[f.id])self.friends.push(f)})}
           if(bk&&bk.post&&!hasPost(self.post))self.post=normPost(bk.post);
+          if(bk&&bk.off&&!off)off=bk.off;
           if(prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
           var synKey='wegmarken-synced-'+id,synced=lsJ(synKey)||{},merged=false,postDone=false;
           var postBase={};Object.keys(self.post).forEach(function(k){postBase[k]=JSON.stringify(self.post[k])});
@@ -4861,6 +4890,9 @@ var store={
             WPLAG.mark('Konto '+snap.size+(cache?' Speicher':' Server')+' '+nch);
             var idsBefore=self.friends.map(function(f){return f&&f.id}).join('|'),postBefore=self.post;
             var all=snap.docs.filter(function(d){return d.id!=='_post'}).map(function(d){return Object.assign({},d.data(),{id:d.id})});
+            /* Ohne Konto geänderte oder gelöschte Einträge: der neuere Stand gewinnt */
+            var ups=[],tm=function(x){return Math.max(+x.del||0,+x.updatedAt||0)};
+            if(off)all=all.map(function(c){if(!off.f[c.id])return c;var q=function(x){return x&&x.id===c.id},l=self.friends.find(q)||self.bin.find(q);if(!l||tm(l)<=tm(c))return c;ups.push(l);return l});
             var cloud=all.filter(function(f){return !f.del}),gone=all.filter(function(f){return f.del});
             var inCloud={};all.forEach(function(f){inCloud[f.id]=1});
             /* Papierkorb: Stand aus dem Konto; nur lokal Vorhandenes bleibt, solange es nie im Konto war */
@@ -4869,7 +4901,7 @@ var store={
             self.bin=binNext;
             /* Nur lokal vorhandene Einträge: nie still verwerfen. Weg nur, wenn sie schon einmal im Konto waren (also anderswo gelöscht wurden). */
             var localOnly=self.friends.filter(function(f){return f&&f.id&&!f.example&&!inCloud[f.id]});
-            var keep=cache?localOnly:localOnly.filter(function(f){return !synced[f.id]});
+            var keep=cache?localOnly:localOnly.filter(function(f){return !synced[f.id]||(off&&off.f[f.id])});
             /* Erstes Anmelden auf einem Gerät, das schon einen eigenen Stand hat, und das Konto hat auch einen: fragen statt überschreiben */
             if(!cache&&!merged&&!prevOwner&&!self.choiceMade){
               var pdc=snap.docs.find(function(d){return d.id==='_post'}),cpo=normPost(pdc&&pdc.data()||{});
@@ -4897,7 +4929,10 @@ var store={
               }
             }
             if(!cache){if(!prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
-              if(!merged){merged=true;keep.forEach(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;self.col.doc(f.id).set(d).catch(function(){})});lsW(bkKey,null)}
+              if(!merged){merged=true;
+                var put=keep.concat(ups).map(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;return self.col.doc(f.id).set(d)});
+                if(put.length)Promise.all(put).then(function(){toast(L('Deine Einträge von diesem Gerät sind jetzt in deinem Konto gesichert.','Your entries from this device are now saved in your account.'),5000)},function(){toast(L('Nicht alle Einträge konnten ins Konto übernommen werden. Sie bleiben auf diesem Gerät, die App versucht es beim nächsten Öffnen erneut.','Not all entries could be added to your account. They stay on this device and the app will try again next time you open it.'),9000)});
+                lsW(bkKey,null)}
               synced={};all.forEach(function(f){synced[f.id]=1});lsW(synKey,synced);
             }
             self.friends=cloud.concat(keep);
@@ -4906,17 +4941,22 @@ var store={
             if(pd){var po=pd.data();if(po){
               if(!postDone&&!cache&&!prevOwner&&hasPost(self.post)&&JSON.stringify(self.post)!==JSON.stringify(normPost(po)))lsW('wegmarken-post-backup',{post:self.post,at:Date.now()});
               var cp=normPost(po),localNewer=(self.post.savedAt||0)>cp.savedAt;
-              if(!cache&&!postDone){postDone=true;self.postReady=true;
+              /* Auch das Konto hat sich seit dem Abmelden geändert: beide Stände vereinen */
+              var offP=!!(off&&off.at!=null&&!postDone),mix=offP&&cp.savedAt!==off.at;
+              if(!cache&&mix){postDone=true;self.postReady=true;self.postDirty=false;
+                self.post=localNewer?mergePosts(self.post,cp):mergePosts(cp,self.post);setTimeout(function(){self.savePost()},0);
+              }else if(!cache&&!postDone){postDone=true;self.postReady=true;
                 /* Lokal neuer (z. B. noch nicht hochgeladen): lokal behalten und hochladen. Änderungen vor der ersten Server-Antwort nie verlieren. */
                 if(localNewer||self.postDirty){
                   if(!localNewer){Object.keys(self.post).forEach(function(k){if(JSON.stringify(self.post[k])!==postBase[k])cp[k]=self.post[k]});self.post=cp}
                   self.postDirty=false;setTimeout(function(){self.savePost()},0);
                 }else self.post=cp;
-              }else if(!localNewer&&!self.postDirty)self.post=cp;
+              }else if(!localNewer&&!self.postDirty&&!offP)self.post=cp;
               /* Unveränderte Daten nicht noch einmal komplett auf das Gerät schreiben (bei vielen Fotos dauerte das spürbar) */
               var postSame=nch===0&&postBefore&&self.post&&(self.post===postBefore||((self.post.savedAt||0)>0&&self.post.savedAt===postBefore.savedAt));
               if(postSame)self.post=postBefore;else try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post))}catch(e){}}}
             else if(!cache&&!postDone){postDone=true;self.postReady=true;self.postDirty=false;self.savePost()}
+            if(!cache&&off){off=null;lsW('waypals-offacc',null)}
             if(nch===0&&idsBefore===self.friends.map(function(f){return f&&f.id}).join('|')){}
             else WPLAG.time('Freunde sichern',function(){self.saveLocal()});
             WPLAG.time('Anzeige',onChange);
@@ -4930,6 +4970,7 @@ var store={
   },
   save:function(f){
     var self=this;f.updatedAt=Date.now();
+    this.offMark(f.id,this.friends.concat(this.bin).some(function(x){return x.id===f.id})?1:2);
     if(this.bin.some(function(x){return x.id===f.id})){this.bin=this.bin.filter(function(x){return x.id!==f.id});this.saveBin()}
     var i=this.friends.findIndex(function(x){return x.id===f.id});
     if(i>=0)this.friends[i]=f;else this.friends.unshift(f);
@@ -4964,7 +5005,10 @@ function mergeVal(a,b,d){
   return a;
 }
 /* Konto-Stand (a) bleibt Grundlage; was nur auf dem Gerät (b) ist, kommt dazu */
-function mergePosts(a,b){a=trBase(a);b=trBase(b);var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});o.savedAt=Date.now();return normPost(o)}
+function mergePosts(a,b){a=trBase(a);b=trBase(b);
+  var has=function(l){var o={};(l||[]).forEach(function(x){if(x&&x.id!=null)o[x.id]=1});return o},aB=has(a.bin),aT=has(a.trips);
+  b=Object.assign({},b,{trips:(b.trips||[]).filter(function(x){return !x||!aB[x.id]}),bin:(b.bin||[]).filter(function(x){return !x||!aT[x.id]})});
+  var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});o.savedAt=Date.now();return normPost(o)}
 function openStateChoice(dev,acc,mail,done){
   var sD=stateStats(dev.friends,dev.post),sA=stateStats(acc.friends,acc.post);
   var allFr=acc.friends.concat(dev.friends.filter(function(f){return !acc.friends.some(function(g){return g.id===f.id})}));
@@ -4979,6 +5023,9 @@ function openStateChoice(dev,acc,mail,done){
     ['merge',L('Beide zusammenführen','Merge both'),'',L('Menschen, Tauben, Reisen und Beiträge aus beiden Ständen werden vereint. Profil und Einstellungen kommen aus dem Konto.','People, pigeons, trips and posts from both are combined. Profile and settings come from the account.')],
     ['dev',L('Stand dieses Geräts übernehmen','Use this device’s data'),'',L('Level, Tauben, Reisen und Profil im Konto werden durch den Stand dieses Geräts ersetzt. Menschen im Konto bleiben erhalten.','Level, pigeons, trips and profile in the account are replaced by this device’s data. People in the account are kept.')]
   ];
+  /* Liegt auf dem Gerät etwas, das im Konto fehlt: Zusammenführen empfehlen, sonst den Konto-Stand */
+  var more=sM.people>sA.people||['trips','pigeons','posts'].some(function(k){var h={};(acc.post[k]||[]).forEach(function(x){h[x.id]=1});return (dev.post[k]||[]).some(function(x){return x&&!h[x.id]})});
+  if(more){opts[1][2]=opts[0][2];opts[0][2]='';opts.unshift(opts.splice(1,1)[0])}
   var FILE=L('Beide Stände vorher als Datei sichern','Save both as a file first');
   var el=openSheet('<h2 class="stitle">'+L('Zwei verschiedene Stände','Two different versions')+'</h2>'+
     '<p class="hint">'+(mail?LT('Mit {0} ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.','{0} already has saved data. This device has different data.',['<b>'+esc(mail)+'</b>']):L('Mit diesem Konto ist schon ein Stand verbunden. Auf diesem Gerät liegt ein anderer.','This account already has saved data. This device has different data.'))+' '+L('Wähle, womit du weitermachst. Ohne deine Bestätigung wird nichts überschrieben.','Choose which one to continue with. Nothing is overwritten without your confirmation.')+'</p>'+
@@ -4986,7 +5033,7 @@ function openStateChoice(dev,acc,mail,done){
     '<div class="sc-opts" role="radiogroup">'+opts.map(function(o,i){return '<button type="button" role="radio" class="sc-opt'+(i===0?' on':'')+'" aria-checked="'+(i===0)+'" data-o="'+o[0]+'"><span class="sc-dot"></span><span class="sc-tx"><b>'+o[1]+'</b>'+(o[2]?' <em>'+o[2]+'</em>':'')+'<small>'+o[3]+'</small></span></button>'}).join('')+'</div>'+
     '<div class="sc-step2" hidden></div>'+
     '<div class="sc-act"><button type="button" class="btn pri big" data-go="next">'+L('Weiter','Continue')+'</button><button type="button" class="btn ghost" data-go="file">'+FILE+'</button></div>','fsheet lock sc-sheet');
-  var pick='acc';
+  var pick=opts[0][0];
   function diff(a,b){return rows.map(function(r){var ch=a[r[0]]!==b[r[0]];return '<div class="sc-r'+(ch?(b[r[0]]<a[r[0]]?' ch dn':' ch'):'')+'"><span>'+r[1]+'</span><b dir="ltr">'+(ch?'<s>'+a[r[0]]+'</s> → ':'')+b[r[0]]+'</b></div>'}).join('')}
   function step2(){
     var h,s2=$('.sc-step2',el),res=pick==='acc'?sA:pick==='merge'?sM:sT;
@@ -6169,6 +6216,21 @@ function pushDisable(){
   if(!circleOn()||!pushCan()){done();return}
   pushToken().then(function(tk){var ref=circle.db.doc('push/'+circle.me),k=pushHash(tk||'');
     return ref.get().then(function(d){if(!d.exists)return;var x=d.data()||{},t=x.t||{};delete t[k];return ref.set({t:t,on:x.on!==false})})}).catch(function(){}).then(done);
+}
+/* ---------- Ohne Konto: an die Anmeldung erinnern ----------
+   Erst wenn es eigene Einträge gibt, höchstens alle 7 Tage, nie über einem offenen Fenster, der Einführung oder einem laufenden Video, nicht für Gäste über Einladungslink. */
+function noAcc(){try{return window.WAYPALS_AUTH===null&&!!localStorage.getItem('waypals-localmode')}catch(e){return false}}
+var saT=0;
+function saveAsk(ms){clearTimeout(saT);saT=setTimeout(saveAsk2,ms||6000)}
+function saveAsk2(){
+  if(store.mode!=='local'||!noAcc()||!store.unsaved())return;
+  var t=0;try{t=+localStorage.getItem('waypals-saveask')||0}catch(e){}
+  if(t&&Date.now()-t<7*864e5&&t<=Date.now())return;
+  var ae=document.activeElement;
+  if(layer.children.length||document.hidden||navigator.onLine===false||document.querySelector('.tour,#splash,#rcjob,#wp-login')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){saveAsk(15000);return}
+  try{localStorage.setItem('waypals-saveask',String(Date.now()))}catch(e){}
+  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Sichere deine Einträge','Keep your entries safe')+'</h2><p class="hint">'+L('Deine Einträge liegen nur auf diesem Gerät. Wird die App gelöscht oder das Handy gewechselt, sind sie weg. Melde dich an, dann sind sie gesichert.','Your entries are only on this device. If the app is deleted or you change phones, they are gone. Sign in and they are saved.')+'</p><p class="hint">'+L('Sprachnotizen bleiben immer nur auf diesem Gerät.','Voice notes always stay on this device only.')+'</p><div class="btnrow"><button type="button" class="btn pri" data-sa="1">'+L('Jetzt anmelden','Sign in now')+'</button><button type="button" class="btn ghost" data-sa="0">'+L('Später','Later')+'</button></div></div>','chooser-wrap',true);
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-sa]');if(!b)return;closeSheet(el);if(b.getAttribute('data-sa')==='1')unLogin('')});
 }
 /* Beim Start: Token auffrischen (es kann sich ändern), Sprache aktuell halten */
 function pushRefresh(){
@@ -7630,7 +7692,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=164;/* gleiche Nummer wie V in sw.js */
+var APP_VER=165;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7674,6 +7736,7 @@ function openSettings(){
     h+='<section class="tell"><h3 class="who">'+L('Feiertage (freiwillig)','Holidays (optional)')+'</h3><p class="hint">'+L('Wähle, welche religiösen Feste du feiern möchtest. Dann bekommst du zu diesen Festen besondere Tauben. Wenn du nichts wählst, gibt es nur Silvester und Sommer. Deine Auswahl bleibt nur auf diesem Gerät und wird nirgends hochgeladen.','Choose which religious festivals you would like to celebrate. You then get special pigeons for them. If you choose nothing, there are only New Year’s Eve and summer. Your choice stays on this device only and is never uploaded.')+'</p><div class="chips">'+FAITHS.map(function(f){return '<button type="button" class="cb" data-faith="'+f[0]+'" aria-pressed="'+(faithSel().indexOf(f[0])>=0)+'">'+esc(L(f[1][0],f[1][1]))+'</button>'}).join('')+'</div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Meine Daten','My data')+'</h3><p class="hint">'+L('Sichere deine Einträge als Datei. So kannst du sie auf ein neues Gerät mitnehmen oder wiederherstellen.','Save your entries as a file. This lets you move them to a new device or restore them.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="export">'+L('Backup speichern','Save backup')+'</button><label class="btn sm" for="imp-file">'+L('Backup laden','Load backup')+'</label><input id="imp-file" type="file" accept="application/json,.json" hidden><button type="button" class="btn sm" data-act="bin">'+L('Papierkorb','Trash')+' ('+(store.bin.length+binTrips().length)+')</button></div></section>';
     if(acc)h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Angemeldet als ','Signed in as ')+esc(acc.email||acc.name||'')+'</p>'+((acc.emails||[]).length>1?'<p class="hint">'+L('Weitere Adressen: ','More addresses: ')+esc(acc.emails.filter(function(m){return m!==acc.email}).join(', '))+'</p>':'')+(acc.addEmail?'<div class="btnrow"><button type="button" class="btn sm" data-act="addmail">'+L('Weitere E-Mail-Adresse hinzufügen','Add another email address')+'</button></div>':'')+(acc.email?'<div class="fl"><span>'+L('Über meine E-Mail-Adresse auffindbar','Findable by my email address')+'</span><div class="chips">'+chip('data-findme','1',L('An','On'),store.post.findable?'1':'0')+chip('data-findme','0',L('Aus','Off'),store.post.findable?'1':'0')+'</div><small class="hint">'+L('Freunde, die deine Adresse kennen, sehen dann, dass du Waypals nutzt. Deine Adresse selbst wird nicht gespeichert, nur eine Prüfsumme.','Friends who know your address can then see that you use Waypals. Your address itself is not stored, only a checksum.')+'</small></div>':'')+'<div class="btnrow"><button type="button" class="btn sm" data-act="signout">'+L('Abmelden','Sign out')+'</button><button type="button" class="btn ghost sm" data-act="delacc">'+L('Konto und alle Daten löschen','Delete account and all data')+'</button></div></section>';
+    else if(noAcc())h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Du bist nicht angemeldet. Was du einträgst, liegt nur auf diesem Gerät und ist weg, wenn die App gelöscht oder das Handy gewechselt wird. Melde dich an, dann sind deine Einträge gesichert.','You are not signed in. What you add is only on this device and is gone if the app is deleted or you change phones. Sign in and your entries are saved.')+' '+L('Sprachnotizen bleiben immer nur auf diesem Gerät.','Voice notes always stay on this device only.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="signin">'+L('Jetzt anmelden','Sign in now')+'</button></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Mehr','More')+'</h3><div class="btnrow">'+blkListHTML()+'<button type="button" class="btn sm" data-act="intro">'+L('Einführung','Introduction')+'</button><a class="btn sm" href="'+esc(bugMail())+'">'+L('Fehler melden','Report a problem')+'</a><a class="btn sm" href="'+esc(ideaMail())+'">'+L('Idee oder Wunsch schicken','Send an idea or wish')+'</a><button type="button" class="btn sm" data-act="legal">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</button><button type="button" class="btn sm" data-report="general" data-ruid="" data-rref="" data-rname="">'+L('Kinderschutz-Bedenken melden','Report a child safety concern')+'</button><a class="btn ghost sm" href="kinderschutz.html" target="_blank" rel="noopener">'+L('Kinderschutz','Child safety')+'</a></div></section>';
     (function(){var lg=[];try{lg=WPLAG.get()}catch(e){}if(!lg.length)return;
       h+='<details class="hint" style="opacity:.8"><summary>'+L('Ruckel-Protokoll','Stutter log')+' ('+lg.length+')</summary><div style="font:11px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;word-break:break-word">'+lg.slice().reverse().map(function(r){return esc(r[0]+' · '+r[1]+'s · '+r[2]+' '+r[3]+'ms'+(r[4]?' · '+r[4]:''))}).join('<br>')+'</div></details>'})();
@@ -7702,6 +7765,7 @@ function openSettings(){
     else if(act==='intro')startTour();
     else if(act==='legal')openLegal();
     else if(act==='addmail')openAddMail();
+    else if(act==='signin')unLogin('');
     else if(act==='signout')window.WAYPALS_AUTH.signOut();
     else if(act==='delacc'){
       if(!delArmed){delArmed=true;a.textContent=L('Wirklich alles löschen? Nochmal tippen','Really delete everything? Tap again');a.classList.add('danger');return}
@@ -10122,7 +10186,7 @@ function onChange(){
   try{circlePublish()}catch(e){}
   try{unSync()}catch(e){}
   try{frBadge()}catch(e){}
-  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pfAsk,6000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}
+  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pfAsk,6000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}try{if(store.mode==='local')saveAsk()}catch(e){}
   try{bellBadge()}catch(e){}
   var chip=$('#sync');
   var txt=store.mode==='cloud'?_t('In deinem Konto gespeichert'):store.mode==='local'?_t('Nur auf diesem Gerät'):_t('Lädt …');
