@@ -227,6 +227,7 @@ textarea.ruled:focus{box-shadow:none}
 .stat b{font-size:1.5rem;font-weight:800}
 .infocard{border:1.5px solid var(--line);border-radius:20px;background:var(--sheet);padding:14px 14px 6px;display:grid;gap:4px}
 .infocard h3{font-size:1.1rem;display:flex;align-items:center;gap:8px}
+#wp-accload{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:20px;background:var(--paper);color:var(--ink);text-align:center}.acl{display:grid;gap:12px;justify-items:center;max-width:340px}.acl p{margin:0}.acl img{border-radius:14px}.acchint{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}.accmiss p{margin:0}.accmiss .tell{display:grid;gap:8px;margin:0}
 .banner{background:var(--pen-soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
 
 /* Listen */
@@ -4798,7 +4799,7 @@ var store={
     onChange();
     if(!this.col)return Promise.resolve();
     if(!this.postReady){this.postDirty=true;return Promise.resolve()}
-    return this.col.doc('_post').set(JSON.parse(JSON.stringify(this.post))).catch(function(){toast(_t('Die Post konnte nicht im Konto gespeichert werden.'))});
+    var at=this.post.savedAt,own=circle.me;return this.col.doc('_post').set(JSON.parse(JSON.stringify(this.post))).then(function(){postBaseSet(own,at)}).catch(function(){toast(_t('Die Post konnte nicht im Konto gespeichert werden.'))});
   },
   removePostItem:function(id){this.post.posts=(this.post.posts||[]).filter(function(p){return p.id!==id});this.savePost()},
   /* Schreibt ins Gerätespeicher; bei vollem Speicher ohne Konto deutlich warnen (sonst ist der neue Eintrag nach dem Schließen weg) */
@@ -4879,7 +4880,7 @@ var store={
           if(bk&&bk.off&&!off)off=bk.off;
           if(prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
           var synKey='wegmarken-synced-'+id,synced=lsJ(synKey)||{},merged=false,postDone=false;
-          var postBase={};Object.keys(self.post).forEach(function(k){postBase[k]=JSON.stringify(self.post[k])});
+          var base0=JSON.parse(JSON.stringify(self.post)),known=prevOwner===id,at0=self.base0.at,baseAt=(lsJ('waypals-postbase')||{});baseAt=baseAt.id===id?+baseAt.at||0:0;
           var lastCache=null,lastSnap=null,devFr0=self.friends.filter(function(f){return f&&f.id&&!f.example}),devPost0=self.post;
           function onSnap(snap){
             if(self.choosing){lastSnap=snap;return}
@@ -4921,7 +4922,6 @@ var store={
                       self.post=normPost(devPost0);self.post.savedAt=Date.now()}
                     else self.post=mergePosts(cpo,devPost0);
                   }
-                  postBase={};Object.keys(self.post).forEach(function(k){postBase[k]=JSON.stringify(self.post[k])});
                   try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
                   self.choosing=false;self.choiceMade=true;lastCache=null;onSnap(lastSnap);
                 });
@@ -4930,6 +4930,7 @@ var store={
             }
             if(!cache){if(!prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
               if(!merged){merged=true;
+                var ped=snap.docs.find(function(d){return d.id==='_post'});self.emptyAcc=!all.length&&!self.friends.some(function(f){return f&&!f.example})&&!hasPost(normPost(ped&&ped.data()||{}))&&!hasPost(self.post);
                 var put=keep.concat(ups).map(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;return self.col.doc(f.id).set(d)});
                 if(put.length)Promise.all(put).then(function(){toast(L('Deine Einträge von diesem Gerät sind jetzt in deinem Konto gesichert.','Your entries from this device are now saved in your account.'),5000)},function(){toast(L('Nicht alle Einträge konnten ins Konto übernommen werden. Sie bleiben auf diesem Gerät, die App versucht es beim nächsten Öffnen erneut.','Not all entries could be added to your account. They stay on this device and the app will try again next time you open it.'),9000)});
                 lsW(bkKey,null)}
@@ -4946,12 +4947,19 @@ var store={
               if(!cache&&mix){postDone=true;self.postReady=true;self.postDirty=false;
                 self.post=localNewer?mergePosts(self.post,cp):mergePosts(cp,self.post);setTimeout(function(){self.savePost()},0);
               }else if(!cache&&!postDone){postDone=true;self.postReady=true;
-                /* Lokal neuer (z. B. noch nicht hochgeladen): lokal behalten und hochladen. Änderungen vor der ersten Server-Antwort nie verlieren. */
-                if(localNewer||self.postDirty){
-                  if(!localNewer){Object.keys(self.post).forEach(function(k){if(JSON.stringify(self.post[k])!==postBase[k])cp[k]=self.post[k]});self.post=cp}
-                  self.postDirty=false;setTimeout(function(){self.savePost()},0);
-                }else self.post=cp;
-              }else if(!localNewer&&!self.postDirty&&!offP)self.post=cp;
+                /* Erste Antwort vom Server. Der Zeitstempel allein sagt nichts: Schon das Öffnen der App speichert Kleinigkeiten (Benutzername, Einführung …) und macht einen leeren Gerätestand „neuer“.
+                   Deshalb nur dann als Ganzes hochladen, wenn der Gerätestand sicher auf dem Konto-Stand aufbaut; sonst vereinen. Test: tools/test-sync.mjs */
+                var dirty=localNewer||self.postDirty,up=true;self.postDirty=false;
+                if(self.choiceMade){up=localNewer;if(!up)self.post=cp}
+                else if(postLost(devPost0,cp)){self.post=mergePosts(mergePosts(cp,self.post),devPost0);setTimeout(function(){toast(L('Fehlende Einträge von diesem Gerät sind wieder in deinem Konto.','Missing entries from this device are back in your account.'),7000)},1500)}
+                else if(!known){if(dirty||hasPost(self.post)&&JSON.stringify(self.post)!==JSON.stringify(cp))self.post=mergePosts(cp,self.post);else{self.post=cp;up=false}}
+                else if(!dirty){self.post=cp;up=false}
+                else if(cp.savedAt>0&&(cp.savedAt===baseAt||cp.savedAt===at0)){}
+                else if(at0>cp.savedAt||baseAt&&at0!==baseAt)self.post=mergePosts(self.post,cp);
+                else self.post=mergePost3(base0,self.post,cp);
+                if(up)setTimeout(function(){self.savePost()},0);else postBaseSet(id,cp.savedAt);
+              }else if(postDone&&!cache&&!localNewer&&postLost(self.post,cp)){self.post=mergePosts(cp,self.post);setTimeout(function(){self.savePost()},0);
+              }else if(!localNewer&&!self.postDirty&&!offP&&!(cache&&!postDone&&postLost(devPost0,cp))){self.post=cp;if(!cache)postBaseSet(id,cp.savedAt)}
               /* Unveränderte Daten nicht noch einmal komplett auf das Gerät schreiben (bei vielen Fotos dauerte das spürbar) */
               var postSame=nch===0&&postBefore&&self.post&&(self.post===postBefore||((self.post.savedAt||0)>0&&self.post.savedAt===postBefore.savedAt));
               if(postSame)self.post=postBefore;else try{localStorage.setItem('wegmarken-post-v1',JSON.stringify(self.post))}catch(e){}}}
@@ -4962,7 +4970,7 @@ var store={
             WPLAG.time('Anzeige',onChange);
             if(!cache&&postDone&&!self.purged){self.purged=true;setTimeout(function(){self.purgeOld()},3000)}
           }
-          self.col.onSnapshot({includeMetadataChanges:true},onSnap,function(){self.mode='local';self.col=null;onChange()});
+          self.col.onSnapshot({includeMetadataChanges:true},onSnap,function(){self.loadErr=!self.postReady;self.mode='local';self.col=null;onChange();accLoad()});accLoad();
         }else{self.mode='local'}
         onChange();
       });
@@ -4999,16 +5007,41 @@ function stateStats(fr,post){
   store.friends=of;store.post=op;return r;
 }
 function mergeVal(a,b,d){
-  if(a==null)return b;if(b==null)return a;
+  if(a==null||a==='')return b==null?a:b;if(b==null)return a;
   if(Array.isArray(a)&&Array.isArray(b)){var seen={},out=[];a.concat(b).forEach(function(x){var k=x&&typeof x==='object'&&x.id!=null?'i'+x.id:'j'+JSON.stringify(x);if(!seen[k]){seen[k]=1;out.push(x)}});return out}
-  if(d<2&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){var o=Object.assign({},b);Object.keys(a).forEach(function(k){o[k]=mergeVal(a[k],b[k],d+1)});return o}
+  if(d<2&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){var o=Object.assign({},b);Object.keys(a).forEach(function(k){o[k]=k==='bonus'?Math.max(+a[k]||0,+b[k]||0):mergeVal(a[k],b[k],d+1)});return o}
   return a;
 }
 /* Konto-Stand (a) bleibt Grundlage; was nur auf dem Gerät (b) ist, kommt dazu */
 function mergePosts(a,b){a=trBase(a);b=trBase(b);
   var has=function(l){var o={};(l||[]).forEach(function(x){if(x&&x.id!=null)o[x.id]=1});return o},aB=has(a.bin),aT=has(a.trips);
   b=Object.assign({},b,{trips:(b.trips||[]).filter(function(x){return !x||!aB[x.id]}),bin:(b.bin||[]).filter(function(x){return !x||!aT[x.id]})});
-  var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});o.savedAt=Date.now();return normPost(o)}
+  var o={};Object.keys(Object.assign({},b,a)).forEach(function(k){o[k]=mergeVal(a[k],b[k],0)});ownedUniq(o);o.savedAt=Date.now();return normPost(o)}
+/* Jede Taube gibt es nur einmal im Schlag; die ältere (mit ihrem Namen) bleibt */
+function ownedUniq(o){var l=o.loft;if(!l||!Array.isArray(l.owned))return;var m={};l.owned.forEach(function(b){if(b&&b.skin&&(!m[b.skin]||(b.born||0)<(m[b.skin].born||0)))m[b.skin]=b});o.loft=Object.assign({},l,{owned:l.owned.filter(function(b){return !b||!b.skin||m[b.skin]===b})})}
+/* Beide Seiten haben sich seit dem gemeinsamen Stand b0 geändert: je Feld gilt, was geändert wurde; Listen werden nach id vereint, Gelöschtes bleibt gelöscht */
+function mergePost3(b0,l,c){b0=trBase(b0);l=trBase(l);c=trBase(c);
+  var eq=function(a,b){return JSON.stringify(a)===JSON.stringify(b)},obj=function(x){return !!x&&typeof x==='object'&&!Array.isArray(x)},
+    key=function(x){return x&&typeof x==='object'&&x.id!=null?'i'+x.id:'j'+JSON.stringify(x)},map=function(a){var m={};(a||[]).forEach(function(x){m[key(x)]=x});return m};
+  function m3(b,x,y,k){
+    if(eq(x,y)||eq(y,b))return x;if(eq(x,b))return y;
+    if(Array.isArray(x)&&Array.isArray(y)){var B=map(Array.isArray(b)?b:[]),X=map(x),Y=map(y),out=[];
+      x.forEach(function(v){var q=key(v);if(B[q]!==undefined&&Y[q]===undefined&&eq(B[q],v))return;out.push(Y[q]!==undefined&&eq(v,B[q])?Y[q]:v)});
+      y.forEach(function(v){var q=key(v);if(X[q]===undefined&&(B[q]===undefined||!eq(B[q],v)))out.push(v)});return out}
+    if(obj(x)&&obj(y)){var o={},g=obj(b)?b:{};Object.keys(Object.assign({},y,x)).forEach(function(q){var v=m3(g[q],x[q],y[q],q);if(v!==undefined)o[q]=v});return o}
+    if(k==='bonus')return Math.max(+x||0,+y||0);
+    return x===undefined||x===null||x===''?y:x}
+  var o=m3(b0,l,c,'');ownedUniq(o);o.savedAt=Date.now();return normPost(o)}
+/* Merkt, welcher Stand sicher im Konto liegt (Konto-ID + Zeitstempel) */
+function postBaseSet(id,at){try{localStorage.setItem('waypals-postbase',JSON.stringify({id:id,at:at||0}))}catch(e){}}
+/* Ist der Konto-Stand c gegenüber dem Gerät d offensichtlich zurückgesetzt? Bis v166 konnte ein neu angemeldetes Gerät Profil, Reisen, Tauben und Punkte im Konto leeren. Einzelnes Löschen zählt nicht. */
+function postLost(d,c){
+  if(!d||!c)return false;
+  var ids=function(){var m={};[c.trips,c.bin].forEach(function(l){(l||[]).forEach(function(x){if(x)m[x.id]=1})});return m}(),tr=(d.trips||[]).filter(function(x){return x&&x.id!=null}),tLost=tr.length>0&&!tr.some(function(x){return ids[x.id]});
+  var sk=function(p){var l=p.loft||{};return Object.keys(l.dex&&typeof l.dex==='object'?l.dex:{})},ds=sk(d),cs=sk(c),oLost=ds.length>1&&ds.filter(function(k){return cs.indexOf(k)<0}).length>ds.length/2;
+  var dp=d.profile,cq=c.profile,has=function(p){return !!(p&&(p.name||p.photo||p.home))};
+  return has(dp)&&!has(cq)||oLost&&(tLost||ds.length>4||!!(dp&&dp.photo&&!(cq&&cq.photo)))||tLost&&tr.length>2&&!(c.trips||[]).length;
+}
 function openStateChoice(dev,acc,mail,done){
   var sD=stateStats(dev.friends,dev.post),sA=stateStats(acc.friends,acc.post);
   var allFr=acc.friends.concat(dev.friends.filter(function(f){return !acc.friends.some(function(g){return g.id===f.id})}));
@@ -6222,6 +6255,64 @@ function pushDisable(){
 }
 /* ---------- Ohne Konto: an die Anmeldung erinnern ----------
    Erst wenn es eigene Einträge gibt, höchstens alle 7 Tage, nie über einem offenen Fenster, der Einführung oder einem laufenden Video, nicht für Gäste über Einladungslink. */
+/* ---------- Konto wird geladen / Konto leer ---------- */
+/* Eigene Karte bei Freunden noch da, aber im Konto ist das Teilen nie eingestellt worden: Das Konto wurde zurückgesetzt (Fehler bis v166). Name, Foto, Figur und Reisen von dort zurückholen. */
+function pubBack(){
+  var p=circle.pals[circle.me],P=store.post;
+  if(!p||store.mode!=='cloud'||!store.postReady||store.choosing||pubCfg().on!==undefined||!p.name)return;
+  var pr=P.profile=P.profile||{},had={};['trips','bin'].forEach(function(k){(P[k]||[]).forEach(function(t){had[t.id]=1})});
+  if(!pr.name)pr.name=p.name;if(!pr.photo&&typeof p.photo==='string'&&/^data:image\//.test(p.photo))pr.photo=p.photo;if(!pr.av&&p.av)pr.av=p.av;
+  P.trips=(P.trips||[]).concat((Array.isArray(p.trips)?p.trips:[]).filter(function(t){return t&&t.id&&t.dest&&!had[t.id]}).map(function(t){return {id:t.id,who:'me',dest:t.dest,from:t.from,to:t.to,kind:t.kind||'trip',note:'',vague:!!t.vague,tell:!!t.tell}}));
+  P.pub={name:p.name,on:true,loc:!!p.loc,stop:p.stopOk!==false};store.savePost();
+}
+/* Frisches Gerät: nicht erst eine leere App zeigen, während das Konto noch lädt */
+function accLoad(){
+  var id='wp-accload',el=document.getElementById(id),P=store.post,t0=Date.now();
+  function own(){var P=store.post;return store.friends.length||P.profile||(P.trips||[]).length}
+  function need(){return store.loadErr?!own():store.mode==='cloud'&&!store.postReady&&!store.choosing&&!store.loadSkip&&!own()}
+  if(el||!need())return;
+  el=document.createElement('div');el.id=id;el.setAttribute('role','status');document.body.appendChild(el);var st='';
+  function paint(){
+    if(!need()){el.remove();return}
+    var s=store.loadErr?'err':(navigator.onLine===false||Date.now()-t0>10000)?'slow':'load';
+    if(s!==st){st=s;el.innerHTML='<div class="acl"><img src="icons/icon-192.png" alt="" width="56" height="56"><p><b>'+(s==='err'?L('Dein Konto konnte nicht geladen werden.','Your account could not be loaded.'):L('Dein Konto wird geladen …','Loading your account …'))+'</b></p>'+
+      (s==='load'?'':'<p class="hint">'+L('Deine gespeicherten Einträge sind weiter in deinem Konto. Prüfe deine Internetverbindung.','Your saved entries are still in your account. Check your internet connection.')+'</p><div class="btnrow"><button type="button" class="btn pri" data-al="re">'+L('Nochmal versuchen','Try again')+'</button><button type="button" class="btn ghost" data-al="go">'+L('Trotzdem öffnen','Open anyway')+'</button></div>')+'</div>'}
+    setTimeout(paint,300);
+  }
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-al]');if(!b)return;if(b.getAttribute('data-al')==='re')location.reload();else{store.loadSkip=true;store.loadErr=false;el.remove()}});
+  paint();
+}
+/* Konto ist leer: nicht stumm eine leere App zeigen. Neues Konto nur kleiner Hinweis (Freunde, Ich), älteres Konto einmal ein Fenster. */
+function accEmpty(){return store.mode==='cloud'&&!!store.emptyAcc&&!realFriends().length&&!(store.post.trips||[]).length&&!store.post.profile}
+function accHint(){return accEmpty()?'<div class="banner acchint"><span>'+L('In diesem Konto ist noch nichts gespeichert.','Nothing is saved in this account yet.')+'</span> <button type="button" class="btn sm" data-accmiss>'+L('Schon mal Waypals benutzt?','Used Waypals before?')+'</button></div>':''}
+function accHow(){var a=window.WAYPALS_AUTH||{},m='';try{m=(JSON.parse(localStorage.getItem('waypals-lastlogin')||'null')||{}).m}catch(e){}
+  var w={google:'Google',apple:'Apple',mail:L('E-Mail-Link','email link')}[m]||'',ml=/@privaterelay\.appleid\.com$/i.test(a.email||'')?L('versteckte E-Mail-Adresse','hidden email address'):a.email||'';
+  return w&&ml?w+' ('+ml+')':w||ml}
+function openAccMiss(){
+  var how=accHow(),empty=accEmpty(),url=location.origin+location.pathname;
+  var el=openSheet('<div class="chooser accmiss"><h2 class="h2">'+(empty?L('In diesem Konto ist noch nichts gespeichert','Nothing is saved in this account yet'):L('Fehlen dir Einträge?','Are entries missing?'))+'</h2>'+
+    (how?'<p class="hint">'+LT('Angemeldet mit: {0}','Signed in with: {0}',['<b>'+esc(how)+'</b>'])+'</p>':'')+
+    '<p>'+L('Hast du Waypals vorher auf der Website oder mit einer anderen Anmeldung benutzt?','Did you use Waypals on the website before, or with a different sign-in?')+'</p>'+
+    '<div class="tell"><p><b>'+L('Andere Anmeldung','Different sign-in')+'</b></p><p class="hint">'+L('Google, Apple und E-Mail-Link können verschiedene Konten sein, vor allem mit versteckter E-Mail-Adresse bei Apple. Melde dich so an wie früher.','Google, Apple and email link can be different accounts, especially with a hidden email address at Apple. Sign in the way you did before.')+'</p><button type="button" class="btn pri" data-am="other">'+L('Andere Anmeldung probieren','Try a different sign-in')+'</button></div>'+
+    '<div class="tell"><p><b>'+L('Auf der Website eingetragen','Added on the website')+'</b></p><p class="hint">'+(how.indexOf('Apple')===0&&!window.FIREBASE_APPLE_WEB?L('Öffne die Website in dem Browser, in dem du alles eingetragen hast, und melde dich dort mit Google oder E-Mail-Link an. Nimm danach hier dieselbe Anmeldung, denn Apple gibt es auf der Website nicht.','Open the website in the browser where you added everything and sign in there with Google or email link. Then use the same sign-in here, because Apple is not available on the website.'):L('Öffne die Website in dem Browser, in dem du alles eingetragen hast, und melde dich dort genauso an wie hier. Dann kommt alles in dein Konto.','Open the website in the browser where you added everything and sign in there the same way as here. Then everything is added to your account.'))+'</p><button type="button" class="btn" data-am="copy">'+L('Link zur Website kopieren','Copy website link')+'</button></div>'+
+    '<button type="button" class="btn ghost" data-am="x">'+(empty?L('Ich bin neu hier','I am new here'):L('Schließen','Close'))+'</button></div>','chooser-wrap',true);
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-am]');if(!b)return;var k=b.getAttribute('data-am');
+    if(k==='copy'){copyText(url);return}
+    closeSheet(el);if(k==='other'){try{localStorage.removeItem('waypals-lastlogin')}catch(x){}window.WAYPALS_AUTH.signOut()}});
+}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-accmiss]'))openAccMiss()});
+/* Älteres Konto (über einen Tag alt) und leer: einmal von selbst fragen */
+var amT=0;
+function accAsk(){
+  if(!accEmpty())return;var a=window.WAYPALS_AUTH||{},k='waypals-emptyask-'+circle.me;
+  if(!a.created||Date.now()-a.created<864e5)return;try{if(localStorage.getItem(k))return}catch(e){return}
+  clearTimeout(amT);amT=setTimeout(function(){
+    if(!accEmpty())return;if(layer.children.length||document.hidden||document.querySelector('.tour,#splash,#wp-login')){accAsk();return}
+    try{localStorage.setItem(k,'1')}catch(e){}openAccMiss()},2500);
+}
+/* Website auf dem iPhone, ohne Konto, mit eigenen Einträgen: vor dem Wechsel in die App anmelden */
+function webOnly(){return noAcc()&&!isStandalone()&&pushIOS()&&store.unsaved()}
+function webTxt(){return L('Die iPhone-App hat einen eigenen Speicher. Melde dich hier zuerst an und danach in der App genauso, dann sind deine Einträge auch dort.','The iPhone app has its own storage. Sign in here first and then the same way in the app, and your entries will be there too.')}
 function noAcc(){try{return window.WAYPALS_AUTH===null&&!!localStorage.getItem('waypals-localmode')}catch(e){return false}}
 var saT=0;
 function saveAsk(ms){clearTimeout(saT);saT=setTimeout(saveAsk2,ms||6000)}
@@ -6232,7 +6323,7 @@ function saveAsk2(){
   var ae=document.activeElement;
   if(layer.children.length||document.hidden||navigator.onLine===false||document.querySelector('.tour,#splash,#rcjob,#wp-login')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){saveAsk(15000);return}
   try{localStorage.setItem('waypals-saveask',String(Date.now()))}catch(e){}
-  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Sichere deine Einträge','Keep your entries safe')+'</h2><p class="hint">'+L('Deine Einträge liegen nur auf diesem Gerät. Wird die App gelöscht oder das Handy gewechselt, sind sie weg. Melde dich an, dann sind sie gesichert.','Your entries are only on this device. If the app is deleted or you change phones, they are gone. Sign in and they are saved.')+'</p><p class="hint">'+L('Sprachnotizen bleiben immer nur auf diesem Gerät.','Voice notes always stay on this device only.')+'</p><div class="btnrow"><button type="button" class="btn pri" data-sa="1">'+L('Jetzt anmelden','Sign in now')+'</button><button type="button" class="btn ghost" data-sa="0">'+L('Später','Later')+'</button></div></div>','chooser-wrap',true);
+  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Sichere deine Einträge','Keep your entries safe')+'</h2><p class="hint">'+L('Deine Einträge liegen nur auf diesem Gerät. Wird die App gelöscht oder das Handy gewechselt, sind sie weg. Melde dich an, dann sind sie gesichert.','Your entries are only on this device. If the app is deleted or you change phones, they are gone. Sign in and they are saved.')+'</p>'+(webOnly()?'<p class="hint"><b>'+webTxt()+'</b></p>':'')+'<p class="hint">'+L('Sprachnotizen bleiben immer nur auf diesem Gerät.','Voice notes always stay on this device only.')+'</p><div class="btnrow"><button type="button" class="btn pri" data-sa="1">'+L('Jetzt anmelden','Sign in now')+'</button><button type="button" class="btn ghost" data-sa="0">'+L('Später','Later')+'</button></div></div>','chooser-wrap',true);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-sa]');if(!b)return;closeSheet(el);if(b.getAttribute('data-sa')==='1')unLogin('')});
 }
 /* Beim Start: Token auffrischen (es kann sich ändern), Sprache aktuell halten */
@@ -6442,7 +6533,7 @@ function frStart(db,me){
   }
   sub('from','out');sub('to','inc');repStart(db,me);tsStart(db,me);
   try{db.collection('usernames').where('uid','==',me).get().then(function(s){var d=s.docs&&s.docs[0];if(d&&!unMine()){store.post.username=d.id;store.savePost()}}).catch(function(){})}catch(e){}
-  try{db.doc('pals/'+me).onSnapshot(function(d){if(d.exists)circle.pals[me]=Object.assign({},d.data(),{uid:me});else delete circle.pals[me];onChange()},function(){})}catch(e){}
+  try{db.doc('pals/'+me).onSnapshot(function(d){if(d.exists)circle.pals[me]=Object.assign({},d.data(),{uid:me});else delete circle.pals[me];pubBack();onChange()},function(){})}catch(e){}
 }
 function frSyncPals(){
   var want=frFriendUids();
@@ -7576,13 +7667,7 @@ function importAll(text){
   if(!o||o.app!=='waypals'||!Array.isArray(o.friends)){toast(L('Das ist kein Waypals-Backup.','This is not a Waypals backup.'));return}
   var n=0,P=o.post&&typeof o.post==='object'?o.post:{};
   o.friends.forEach(function(f){if(f&&f.id&&typeof f.id==='string'&&!f.example){store.save(f);n++}});
-  ['pigeons','trips','posts'].forEach(function(k){
-    var cur=store.post[k]||[],ids={};cur.forEach(function(x){ids[x.id]=1});
-    (Array.isArray(P[k])?P[k]:[]).forEach(function(x){if(x&&x.id&&!ids[x.id])cur.push(x)});
-    store.post[k]=cur;
-  });
-  ['me','profile'].forEach(function(k){if(!store.post[k]&&P[k])store.post[k]=P[k]});
-  if(P.diet&&!Object.keys(store.post.diet||{}).length)store.post.diet=P.diet;
+  store.post=mergePosts(store.post,normPost(P));
   store.savePost();
   toast(LT("{0} Einträge zusammengeführt.","{0} entries merged.",[n]));
 }
@@ -7695,7 +7780,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=166;/* gleiche Nummer wie V in sw.js */
+var APP_VER=167;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7738,7 +7823,7 @@ function openSettings(){
       '<div class="fl"><span>'+L('Sprache','Language')+'</span><div class="chips">'+chip('data-lg','de',_t('Deutsch'),APP_LANG)+chip('data-lg','en','English',APP_LANG)+chip('data-lg','es','Español',APP_LANG)+chip('data-lg','fr','Français',APP_LANG)+chip('data-lg','it','Italiano',APP_LANG)+chip('data-lg','pt','Português',APP_LANG)+chip('data-lg','sq','Shqip',APP_LANG)+chip('data-lg','ar','العربية',APP_LANG)+'</div></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Feiertage (freiwillig)','Holidays (optional)')+'</h3><p class="hint">'+L('Wähle, welche religiösen Feste du feiern möchtest. Dann bekommst du zu diesen Festen besondere Tauben. Wenn du nichts wählst, gibt es nur Silvester und Sommer. Deine Auswahl bleibt nur auf diesem Gerät und wird nirgends hochgeladen.','Choose which religious festivals you would like to celebrate. You then get special pigeons for them. If you choose nothing, there are only New Year’s Eve and summer. Your choice stays on this device only and is never uploaded.')+'</p><div class="chips">'+FAITHS.map(function(f){return '<button type="button" class="cb" data-faith="'+f[0]+'" aria-pressed="'+(faithSel().indexOf(f[0])>=0)+'">'+esc(L(f[1][0],f[1][1]))+'</button>'}).join('')+'</div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Meine Daten','My data')+'</h3><p class="hint">'+L('Sichere deine Einträge als Datei. So kannst du sie auf ein neues Gerät mitnehmen oder wiederherstellen.','Save your entries as a file. This lets you move them to a new device or restore them.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="export">'+L('Backup speichern','Save backup')+'</button><label class="btn sm" for="imp-file">'+L('Backup laden','Load backup')+'</label><input id="imp-file" type="file" accept="application/json,.json" hidden><button type="button" class="btn sm" data-act="bin">'+L('Papierkorb','Trash')+' ('+(store.bin.length+binTrips().length)+')</button></div></section>';
-    if(acc)h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Angemeldet als ','Signed in as ')+esc(acc.email||acc.name||'')+'</p>'+((acc.emails||[]).length>1?'<p class="hint">'+L('Weitere Adressen: ','More addresses: ')+esc(acc.emails.filter(function(m){return m!==acc.email}).join(', '))+'</p>':'')+(acc.addEmail?'<div class="btnrow"><button type="button" class="btn sm" data-act="addmail">'+L('Weitere E-Mail-Adresse hinzufügen','Add another email address')+'</button></div>':'')+(acc.email?'<div class="fl"><span>'+L('Über meine E-Mail-Adresse auffindbar','Findable by my email address')+'</span><div class="chips">'+chip('data-findme','1',L('An','On'),store.post.findable?'1':'0')+chip('data-findme','0',L('Aus','Off'),store.post.findable?'1':'0')+'</div><small class="hint">'+L('Freunde, die deine Adresse kennen, sehen dann, dass du Waypals nutzt. Deine Adresse selbst wird nicht gespeichert, nur eine Prüfsumme.','Friends who know your address can then see that you use Waypals. Your address itself is not stored, only a checksum.')+'</small></div>':'')+'<div class="btnrow"><button type="button" class="btn sm" data-act="signout">'+L('Abmelden','Sign out')+'</button><button type="button" class="btn ghost sm" data-act="delacc">'+L('Konto und alle Daten löschen','Delete account and all data')+'</button></div></section>';
+    if(acc)h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Angemeldet als ','Signed in as ')+esc(acc.email||acc.name||'')+'</p>'+((acc.emails||[]).length>1?'<p class="hint">'+L('Weitere Adressen: ','More addresses: ')+esc(acc.emails.filter(function(m){return m!==acc.email}).join(', '))+'</p>':'')+(acc.addEmail?'<div class="btnrow"><button type="button" class="btn sm" data-act="addmail">'+L('Weitere E-Mail-Adresse hinzufügen','Add another email address')+'</button></div>':'')+(acc.email?'<div class="fl"><span>'+L('Über meine E-Mail-Adresse auffindbar','Findable by my email address')+'</span><div class="chips">'+chip('data-findme','1',L('An','On'),store.post.findable?'1':'0')+chip('data-findme','0',L('Aus','Off'),store.post.findable?'1':'0')+'</div><small class="hint">'+L('Freunde, die deine Adresse kennen, sehen dann, dass du Waypals nutzt. Deine Adresse selbst wird nicht gespeichert, nur eine Prüfsumme.','Friends who know your address can then see that you use Waypals. Your address itself is not stored, only a checksum.')+'</small></div>':'')+'<div class="btnrow"><button type="button" class="btn sm" data-accmiss>'+L('Fehlen Einträge?','Entries missing?')+'</button><button type="button" class="btn sm" data-act="signout">'+L('Abmelden','Sign out')+'</button><button type="button" class="btn ghost sm" data-act="delacc">'+L('Konto und alle Daten löschen','Delete account and all data')+'</button></div></section>';
     else if(noAcc())h+='<section class="tell"><h3 class="who">'+L('Konto','Account')+'</h3><p class="hint">'+L('Du bist nicht angemeldet. Was du einträgst, liegt nur auf diesem Gerät und ist weg, wenn die App gelöscht oder das Handy gewechselt wird. Melde dich an, dann sind deine Einträge gesichert.','You are not signed in. What you add is only on this device and is gone if the app is deleted or you change phones. Sign in and your entries are saved.')+' '+L('Sprachnotizen bleiben immer nur auf diesem Gerät.','Voice notes always stay on this device only.')+'</p><div class="btnrow"><button type="button" class="btn pri sm" data-act="signin">'+L('Jetzt anmelden','Sign in now')+'</button></div></section>';
     h+='<section class="tell"><h3 class="who">'+L('Mehr','More')+'</h3><div class="btnrow">'+blkListHTML()+'<button type="button" class="btn sm" data-act="intro">'+L('Einführung','Introduction')+'</button><a class="btn sm" href="'+esc(bugMail())+'">'+L('Fehler melden','Report a problem')+'</a><a class="btn sm" href="'+esc(ideaMail())+'">'+L('Idee oder Wunsch schicken','Send an idea or wish')+'</a><button type="button" class="btn sm" data-act="legal">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</button><button type="button" class="btn sm" data-report="general" data-ruid="" data-rref="" data-rname="">'+L('Kinderschutz-Bedenken melden','Report a child safety concern')+'</button><a class="btn ghost sm" href="kinderschutz.html" target="_blank" rel="noopener">'+L('Kinderschutz','Child safety')+'</a></div></section>';
     (function(){var lg=[];try{lg=WPLAG.get()}catch(e){}if(!lg.length)return;
@@ -7896,7 +7981,7 @@ function openTour(){
   show();
 }
 function startTour(){var n=stack.length;stack.slice().reverse().forEach(function(s){try{closeSheet(s)}catch(x){}});setTimeout(openTour,n?260:0)}
-function maybeIntro(){var seen=false;try{seen=!!localStorage.getItem('waypals-intro')}catch(e){}if(!seen&&!store.friends.length&&!document.querySelector('.sheet,.fsheet,.scrim'))openTour()}
+function maybeIntro(){if(document.getElementById('wp-login')||store.mode==='pending'||(store.mode==='cloud'&&!store.postReady&&!store.loadSkip)||store.choosing){setTimeout(maybeIntro,1000);return}var seen=false;try{seen=!!localStorage.getItem('waypals-intro')}catch(e){}if(!seen&&!store.friends.length&&!document.querySelector('.sheet,.fsheet,.scrim'))openTour()}
 function openLegal(){
   var p=cfgProv(),de=APP_LANG!=='en',cloud=window.WAYPALS_AUTH?'Firebase (Google Cloud, EU)':L('der Speicher der Plattform, auf der du die App geöffnet hast','the storage of the platform on which you opened the app');
   var h='<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Zurück','Back')+'</button></div><h2 class="stitle">'+L('Datenschutz & Rechtliches','Privacy & legal')+'</h2>';
@@ -9399,7 +9484,11 @@ function tileFold(k,title,tiles){var h=tiles.join('');return '<details class="tg
 function tileGroup(title,tiles){return '<section class="tgrp"><h3 class="who">'+title+'</h3><div class="mtiles">'+tiles.join('')+'</div></section>'}
 var instEv=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instEv=e;try{if(S.tab==='me')renderMain()}catch(_){}});window.addEventListener('appinstalled',function(){instEv=null;try{if(S.tab==='me')renderMain()}catch(_){}});
 function isStandalone(){try{return !!window.WAYPALS_NATIVE||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
-function installApp(){if(instEv){var ev=instEv;instEv=null;ev.prompt();try{ev.userChoice.then(function(){renderMain()})}catch(e){}return}var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?L('Tippe unten auf Teilen und dann "Zum Home-Bildschirm".','Tap Share, then "Add to Home Screen".'):L('Öffne das Browser-Menü (drei Punkte) und wähle "App installieren" bzw. "Zum Startbildschirm".','Open the browser menu (three dots) and choose "Install app" or "Add to Home screen".'))}
+function installApp(){if(webOnly()){openWebFirst();return}if(instEv){var ev=instEv;instEv=null;ev.prompt();try{ev.userChoice.then(function(){renderMain()})}catch(e){}return}var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);toast(ios?L('Tippe unten auf Teilen und dann "Zum Home-Bildschirm".','Tap Share, then "Add to Home Screen".'):L('Öffne das Browser-Menü (drei Punkte) und wähle "App installieren" bzw. "Zum Startbildschirm".','Open the browser menu (three dots) and choose "Install app" or "Add to Home screen".'))}
+function openWebFirst(){
+  var el=openSheet('<div class="chooser"><h2 class="h2">'+L('Erst anmelden','Sign in first')+'</h2><p class="hint">'+webTxt()+'</p><div class="btnrow"><button type="button" class="btn pri" data-wf="1">'+L('Jetzt anmelden','Sign in now')+'</button><button type="button" class="btn ghost" data-wf="0">'+L('Später','Later')+'</button></div></div>','chooser-wrap',true);
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-wf]');if(!b)return;closeSheet(el);if(b.getAttribute('data-wf')==='1')unLogin('')});
+}
 function mainAct(gx){
   if(gx==='install'){installApp();return true}
 if(gx==='push'){if(pushOn())pushDisable();else pushEnable();return true}
@@ -9582,7 +9671,7 @@ function qprefHTML(){
 function meTab(){
   var wrap=document.createElement('section');wrap.className='people tabpage';
   var pr=store.post.profile||{},pd=passportData();
-  wrap.innerHTML=meCardHTML()+levelCardHTML()+
+  wrap.innerHTML=accHint()+meCardHTML()+levelCardHTML()+
     tileGroup(L('Mein Profil','My profile'),[
       tile('profile','qr',L('Mein Profil','My profile'),unMine()?'@'+esc(unMine())+' · '+L('QR-Code und Link','QR code and link'):L('Einmal eintragen, per QR teilen','Fill in once, share by QR'))])+
     '<section class="tgrp"><h3 class="who">'+L('Meine Sammlung','My collection')+'</h3><div class="coll3">'+[
@@ -10133,12 +10222,13 @@ function peopleTab(){
   var wrap=document.createElement('section');wrap.className='people';
   wrap.innerHTML=_t('<div class="phead"><h2 class="h2">Freunde <span class="count" data-n></span></h2><span class="phbt"><button type="button" class="btn sm" data-act="fr-add">')+L('+ Freund','+ Friend')+_t('</button><button type="button" class="btn ghost sm" data-sort></button></span></div>')+
     _t('<label class="search"><span class="sr">Suchen</span><input type="search" placeholder="Name, Ort oder Tag suchen" value="')+esc(S.q)+'"></label>'+
-    '<div data-frbox></div><div class="chips" data-tags></div><div data-soon></div><ul class="plist" data-list></ul>';
+    '<div data-accbox></div><div data-frbox></div><div class="chips" data-tags></div><div data-soon></div><ul class="plist" data-list></ul>';
   main.replaceChildren(wrap);
   var inp=$('input',wrap);
   function paint(){
     var all=allFriends(),demo=!store.friends.length;
     $('[data-n]',wrap).textContent=String(all.length);
+    var ab=$('[data-accbox]',wrap),ah=accHint();if(ab.innerHTML!==ah)ab.innerHTML=ah;
     var fb=$('[data-frbox]',wrap),fh=frBoxHTML();if(fb.innerHTML!==fh&&!fb.contains(document.activeElement)){var op=$('details',fb);fb.innerHTML=fh;if(op&&op.open){var nd=$('details',fb);if(nd)nd.open=true}}
     $('[data-sort]',wrap).textContent=S.sort==='new'?_t('Neueste zuerst'):_t('A bis Z');
     var tags=[];all.forEach(function(f){(f.tags||[]).forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)})});
@@ -10189,7 +10279,7 @@ function onChange(){
   try{circlePublish()}catch(e){}
   try{unSync()}catch(e){}
   try{frBadge()}catch(e){}
-  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pfAsk,6000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}try{if(store.mode==='local')saveAsk()}catch(e){}
+  try{setTimeout(findAsk,4000)}catch(e){}try{setTimeout(pfAsk,6000)}catch(e){}try{setTimeout(pushAsk,12000)}catch(e){}try{if(store.mode==='local')saveAsk()}catch(e){}try{if(store.emptyAcc)accAsk();if(store.postReady)pubBack()}catch(e){}
   try{bellBadge()}catch(e){}
   var chip=$('#sync');
   var txt=store.mode==='cloud'?_t('In deinem Konto gespeichert'):store.mode==='local'?_t('Nur auf diesem Gerät'):_t('Lädt …');
