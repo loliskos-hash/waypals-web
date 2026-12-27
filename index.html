@@ -5364,7 +5364,7 @@ function recapData(y,draft){
   var goHome=function(){var l=lst();if(l&&!l.home&&!l.near){
       /* Ausflug während eines längeren Aufenthalts: erst dorthin zurück, dann nach Hause */
       var b=null;stays.forEach(function(s){if(!b||s.end>b.end)b=s});
-      if(b&&b.p.k!==l.k&&b.end>here&&!b.p.near)path.push({k:b.p.k,near:false,place:b.p.place,lat:b.p.lat,lon:b.p.lon,via:'',people:[]});l=lst()}
+      if(b&&b.p.k!==l.k&&b.end>here&&!b.p.near)path.push({k:b.p.k,near:false,place:b.p.place,lat:b.p.lat,lon:b.p.lon,via:path.length>1&&path[path.length-2].k===b.p.k?hopVia(b.p,l,l.via):'',people:[]});l=lst()}
     stays=[];here='';
     if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:String(hm.name||'').split(',')[0],lat:hm.lat,lon:hm.lon,via:homeVia(path),people:[]})};
   var geo=items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,k:NORM(String(it.place||'').split(',')[0]),d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
@@ -5373,7 +5373,7 @@ function recapData(y,draft){
     if(!path.length||!(cont===false||(d&&(cont===true?d<end:d<=end))||(!trip&&gap<=1)||(cont!==true&&days2(end)<=3&&hop(lst(),p)))){goHome();end='';cont=null;trip=false}
     l=lst();if(near&&l&&l.home){path.pop();l=lst()}
     if(!l||l.k!==q.k){l={k:q.k,near:near,place:p.place,lat:p.lat,lon:p.lon,via:'',people:[]};path.push(l)}
-    if(it.via&&!l.via)l.via=hopVia(path[path.length-2],l,it.via);if(it.kind==='met'&&pe[it.fid])l.people.push(pe[it.fid]);
+    if(it.via&&!l.via){var pv=path[path.length-2],pp=path[path.length-3];l.via=hopVia(pv,l,it.via);if(!l.via&&pp&&pp.k===l.k)l.via=pv.via/* zurück wie hin */}if(it.kind==='met'&&pe[it.fid])l.people.push(pe[it.fid]);
     if(!near){var u=it.kind==='met'?d:it.to||d;if(stays.length&&stays[stays.length-1].p.k===q.k)here=u>here?u:here;else here=u;if(it.kind!=='met')stays.push({p:l,end:u});else if(!stays.length||stays[stays.length-1].p.k!==q.k)stays.push({p:l,end:u})}
     if(it.kind!=='met'){trip=true;var e=it.to||d;if(e>=end){end=e;cont=it.back===false?false:it.back===true?true:null}}else if(d>end)end=d;
     last=d;
@@ -5394,7 +5394,7 @@ function recapData(y,draft){
       cp.push({k:k,home:k==='@',place:k==='@'?String(hm.name||'').split(',')[0]:p.place,lat:p.lat,lon:p.lon,via:z.v||(k==='@'?(l?homeVia(cp):''):hopVia(l,p,vias[k]||'')),people:ppl[k]||[]});delete ppl[k]});
     if(cp.some(function(p){return !p.home})||draft){path=cp;custom=true}
   }
-  for(i=1;i<path.length;i++)km+=haversine(path[i-1],path[i]);
+  for(i=1;i<path.length;i++)km+=rcLegKm(path[i-1],path[i]);
   var undated=y==='all'?[]:all.filter(function(it){return !it.date&&it.place}).map(function(it){return String(it.place).split(',')[0]}).filter(function(p,i,a){return a.indexOf(p)===i&&!pm[NORM(p)]});
   return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,path:path,custom:custom,added:added,undated:undated,can:can,hm:hm,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
 }
@@ -5407,11 +5407,11 @@ var RC_TH={map:{g:['#16213E','#123E4A','#0B6E65'],ink:'#fff',acc:'#E9C46A',sea:'
   mapwood:{g:['#10251C','#1F4A37','#4B7A45'],ink:'#fff',acc:'#F2C14E',sea:'#0E2A2B',land:'#35533F',vis:'#9BD770',hom:'#9AA89A'},num:{g:['#2B1B3D','#7A2E4D','#D9773F'],ink:'#fff',acc:'#FFD9A0'},lands:{g:['#F6EEDD','#EFE2C6','#E6D3AE'],ink:'#2B2A33',acc:'#A8452F'},months:{g:['#0F2A22','#17503C','#2F7D4F'],ink:'#fff',acc:'#F2D27A'}};
 function rcStyles(){return [['map',L('Karte','Map')],['route',L('Route','Route')],['crew',L('Karte & Freunde','Map & friends')],['world',L('Weltkarte','World map')],['people',L('Menschen','People')],['num',L('Zahlen','Numbers')],['lands',L('Länder','Countries')],['months',L('Monate','Months')]]}
 /* Animation gestalten: Einstellungen liegen nur auf dem Gerät */
-var RC_CFG={ppl:1,name:1,num:1,head:1,tl:'c',spd:'n',cam:'n',col:''};
+var RC_CFG={road:1,ppl:1,name:1,num:1,head:1,tl:'c',spd:'n',cam:'n',col:''};
 function rcCfg(){var o={};try{o=JSON.parse(localStorage.getItem('waypals-recap-anim'))||{}}catch(e){}return Object.assign({},RC_CFG,o)}
 function rcCfgSet(k,v){var o=rcCfg();o[k]=v;try{localStorage.setItem('waypals-recap-anim',JSON.stringify(o))}catch(e){}}
 function rcCfgHTML(){
-  var g=rcCfg(),tog=[['ppl',L('Freunde','Friends')],['name',L('Ortsnamen','Place names')],['num',L('Zähler unten','Counter')],['head',L('Titel oben','Title')]],
+  var g=rcCfg(),tog=[['ppl',L('Freunde','Friends')],['name',L('Ortsnamen','Place names')],['num',L('Zähler unten','Counter')],['head',L('Titel oben','Title')],['road',L('Echte Straßen','Real roads')]],
     pick=[['tl',L('Leiste rechts','List on the right'),[['',L('Aus','Off')],['c',L('Länder','Countries')],['p',L('Länder und Orte','Countries and places')]]],
       ['spd',L('Tempo','Speed'),[['s',L('Langsam','Slow')],['n',L('Normal','Normal')],['f',L('Schnell','Fast')]]],
       ['cam',L('Kamera','Camera'),[['c',L('Nah','Close')],['n',L('Normal','Normal')],['w',L('Weit','Wide')]]],
@@ -5460,11 +5460,21 @@ function rcMark(x,W,H,cb){
 /* Kennzeichnung auf allem, was aus dem Rückblick geteilt wird (statt Website-Link), und Schlussbild im Video.
    Store-Schalter: erst auf true stellen, wenn die App im jeweiligen Store öffentlich ist (App Store: seit 27.12.2026 geprüft).
    RC_BADGE: Dateiendung ('svg' oder 'png'), sobald die offiziellen, unveränderten Badges als badges/apple-<sprache>.<endung> bzw.
-   badges/google-<sprache>.<endung> da sind (ohne Rand im Bild; Abstand setzt die App). Leer = Text statt Badge. */
-var RC_STORES={apple:true,google:false},RC_BADGE={apple:'',google:''},RC_END=2.8,rcIm={};
+   badges/google-<sprache>.<endung> da sind . RC_CROP = Bildausschnitt ohne den durchsichtigen Rand,
+   den Google mitliefert. Fehlt eine Datei, erscheint Text. Abstand rundum mindestens 1/4 der Höhe, nichts verfärben oder animieren. */
+var RC_STORES={apple:true,google:false},RC_BADGE={apple:'svg',google:'png'},RC_CROP={google:[41,41,564,168]},RC_END=2.8,rcIm={};
 function rcAssets(cb){
-  var list=[['logo',RC_LOGO]],n;['apple','google'].forEach(function(k){if(RC_STORES[k]&&RC_BADGE[k])list.push([k,'badges/'+k+'-'+APP_LANG+'.'+RC_BADGE[k]])});n=list.length;
+  var list=[['logo',RC_LOGO]],n;['apple','google'].forEach(function(k){if(RC_STORES[k]&&RC_BADGE[k])list.push([k,'badges/'+k+'-'+(APP_LANG==='sq'?'en':APP_LANG)+'.'+RC_BADGE[k]])});n=list.length;
   list.forEach(function(a){if(rcIm[a[0]]){if(!--n)cb();return}var im=new Image();im.onload=function(){rcIm[a[0]]=im;if(!--n)cb()};im.onerror=function(){if(!--n)cb()};im.src=a[1]});
+}
+/* offizielles Store-Badge zeichnen, gibt die Breite zurück (measure = nur messen) */
+function rcBadge(c,k,x,y,bh,measure){var im=rcIm[k],q=RC_CROP[k]||[0,0,im.width,im.height],w=q[2]*bh/q[3];if(!measure)c.drawImage(im,q[0],q[1],q[2],q[3],x,y,w,bh);return w}
+/* Store-Hinweis unten auf den Bildern, zwischen Name und Logo */
+function rcStoreRow(c,H,th){
+  var on=['apple','google'].filter(function(k){return RC_STORES[k]&&rcIm[k]}),x=544,bh=72,y=on.length>1?H-252:H-168;
+  on.forEach(function(k){rcBadge(c,k,x,y,bh);y+=bh+22});
+  var t=!RC_STORES.apple&&!RC_STORES.google?L('Bald im App Store und bei Google Play','Coming soon to the App Store and Google Play'):!RC_STORES.google?L('Bald bei Google Play','Coming soon to Google Play'):!RC_STORES.apple?L('Bald im App Store','Coming soon to the App Store'):'';
+  if(t&&on.length){c.save();c.textAlign='left';c.fillStyle=th?rcA(th,.75):'rgba(255,255,255,.75)';var s=24;c.font='500 '+s+'px '+RC_F;while(s>16&&c.measureText(t).width>225){s--;c.font='500 '+s+'px '+RC_F}c.fillText(t,x,y+14);c.restore()}
 }
 function rcSub(){return L('Dein Freundebuch für unterwegs','Travel Friend Book')}
 function rcIcon(c,x,y,s){var im=rcIm.logo;if(!im)return;c.save();rcRR(c,x,y,s,s,s*.23);c.clip();c.drawImage(im,x,y,s,s);c.restore()}
@@ -5493,9 +5503,9 @@ function rcEndCard(c){
   c.fillStyle='#E9C46A';c.fillText(fit(rcSub(),54,'600',W-160),W/2,1305);
   /* Store-Bereich (alles über 1670 px: darunter liegen bei Instagram die Knöpfe) */
   var live=['apple','google'].filter(function(k){return RC_STORES[k]&&rcIm[k]});
-  if(live.length){var bh=120,gap=60,ws=live.map(function(k){return rcIm[k].width*bh/rcIm[k].height}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(live.length-1),bx=(W-tot)/2;live.forEach(function(k,i){c.drawImage(rcIm[k],bx,1380,ws[i],bh);bx+=ws[i]+gap})}
+  if(live.length){var bh=120,gap=60,ws=live.map(function(k){return rcBadge(c,k,0,0,bh,true)}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(live.length-1),bx=(W-tot)/2;live.forEach(function(k,i){rcBadge(c,k,bx,1390,bh);bx+=ws[i]+gap})}
   /* öffentlich, aber (noch) ohne Badge: als Text; nicht öffentlich: „Bald“ */
-  var txt=function(k){return RC_STORES[k]&&!rcIm[k]},A=txt('apple'),P=txt('google'),y0=live.length?1580:1440;
+  var txt=function(k){return RC_STORES[k]&&!rcIm[k]},A=txt('apple'),P=txt('google'),y0=live.length?1590:1440;
   var now=A&&P?L('Jetzt im App Store und bei Google Play','Get it on the App Store and Google Play'):A?L('Jetzt im App Store','Get it on the App Store'):P?L('Jetzt bei Google Play','Get it on Google Play'):'';
   var soon=!RC_STORES.apple&&!RC_STORES.google?L('Bald im App Store und bei Google Play','Coming soon to the App Store and Google Play'):!RC_STORES.apple?L('Bald im App Store','Coming soon to the App Store'):!RC_STORES.google?L('Bald bei Google Play','Coming soon to Google Play'):'';
   if(now){c.fillStyle='#fff';c.fillText(fit(now,52,'700',W-140),W/2,y0);y0+=75}
@@ -5504,7 +5514,7 @@ function rcEndCard(c){
 }
 function rcDone(o,cb){
   var x=o.x;x.textAlign='left';
-  rcAssets(function(){rcBrand(x,90,o.H-150,rcMarkGet()!=='logo',o.th);rcMark(x,o.W,o.H,function(){cb(o.c)})});
+  rcAssets(function(){rcBrand(x,90,o.H-150,false,o.th);rcStoreRow(x,o.H,o.th);rcMark(x,o.W,o.H,function(){cb(o.c)})});
 }
 function rcCells(o,cells,y0){
   var x=o.x,th=o.th,n=cells.length,gap=24,w=(o.W-180-(n-1)*gap)/n;
@@ -5561,6 +5571,34 @@ function rcVeh(c,via,X,Y,a,s){
   c.restore();
 }
 function rcLegVia(a,b){return RC_VIA[b.via]?b.via:haversine(a,b)>700?'plane':'car'}
+/* Auto und Bus: echter Straßenverlauf von routing.openstreetmap.de (FOSSGIS, OSRM). Regeln dort: höchstens 1 Anfrage je Sekunde, Quelle nennen, Link „fix the map“.
+   Gesendet werden nur Start und Ziel, auf etwa 1 km gerundet. Jede Strecke wird einmal geholt und bleibt auf dem Gerät. Ohne Antwort: Luftlinie wie bisher. */
+var RD_KEY='waypals-roads',rdMem=null,rdBusy=null,rdFail=0;
+function rdAll(){if(!rdMem){try{rdMem=JSON.parse(localStorage.getItem(RD_KEY))||{}}catch(e){rdMem={}}}return rdMem}
+function rdP(p){return (+p.lon).toFixed(2)+','+(+p.lat).toFixed(2)}
+function rdWants(a,b){if(!a||!b||!rcCfg().road)return false;var v=rcLegVia(a,b);if(v!=='car'&&v!=='bus')return false;var k=haversine(a,b);return k>5&&k<3000&&rdP(a)!==rdP(b)}
+/* {km, p:[[lon,lat],…]} oder null */
+function rcRoad(a,b){if(!rdWants(a,b))return null;var m=rdAll(),r=m[rdP(a)+';'+rdP(b)],q=!r&&m[rdP(b)+';'+rdP(a)],s=r||q;if(!s||!s.p)return null;
+  var o=[],i;for(i=0;i<s.p.length;i+=2)o.push([s.p[i]/1000,s.p[i+1]/1000]);if(!r)o.reverse();return {km:s.km,p:[[a.lon,a.lat]].concat(o,[[b.lon,b.lat]])}}
+/* fehlende Strecken nacheinander holen; cb(true), wenn etwas Neues dazukam */
+function rcRoads(path,cb){
+  var todo=[],m=rdAll(),got=false;for(var i=1;i<path.length;i++)if(rdWants(path[i-1],path[i])){var k=rdP(path[i-1])+';'+rdP(path[i]),z=rdP(path[i])+';'+rdP(path[i-1]);if(!m[k]&&!m[z]&&todo.indexOf(k)<0&&todo.indexOf(z)<0)todo.push(k)}
+  todo=todo.slice(0,40);if(!todo.length||Date.now()-rdFail<6e4||navigator.onLine===false){cb(false);return}
+  if(rdBusy){rdBusy.push(function(){rcRoads(path,function(){cb(true)})});return}
+  rdBusy=[];
+  var end=function(){if(got){var ks=Object.keys(m);ks.slice(0,Math.max(0,ks.length-300)).forEach(function(k){delete m[k]});try{localStorage.setItem(RD_KEY,JSON.stringify(m))}catch(e){}}var w=rdBusy;rdBusy=null;cb(got);w.forEach(function(f){f()})};
+  (function next(){
+    var k=todo.shift();if(!k){end();return}
+    var ctl=typeof AbortController==='function'?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},8000);
+    fetch('https://routing.openstreetmap.de/routed-car/route/v1/driving/'+k+'?overview=simplified&geometries=geojson',ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok&&r.status!==400)throw 0;return r.json()}).then(function(j){
+      clearTimeout(to);var r=j.code==='Ok'&&j.routes&&j.routes[0],far=(j.waypoints||[]).some(function(w){return w.distance>2e4});
+      if(!r&&j.code!=='NoRoute'&&j.code!=='NoSegment')throw 0;
+      if(!r||far)m[k]={n:1};else{var c=r.geometry.coordinates,st=Math.max(1,Math.ceil(c.length/250)),p=[];c.forEach(function(q,i){if(i%st===0||i===c.length-1)p.push(Math.round(q[0]*1000),Math.round(q[1]*1000))});m[k]={km:Math.round(r.distance/1000),p:p}}
+      got=true;if(todo.length)setTimeout(next,1100);else end();
+    }).catch(function(){clearTimeout(to);rdFail=Date.now();end()});
+  })();
+}
+function rcLegKm(a,b){var r=rcRoad(a,b);return r?r.km:haversine(a,b)}
 /* Karten-Szene. Kamera = Mittelpunkt (x,y) und Pixel je Grad (z); Karte wird in jedem Bild neu gezeichnet, damit sie mitwandern kann.
    frame(c,Infinity) = fertiges Bild, frame(c,t) = Animation: Kamera folgt dem Verkehrsmittel, hält an jedem Ort, zoomt am Ende heraus. */
 function rcScene(y,st,cb,draft,anim){
@@ -5594,18 +5632,22 @@ function rcScene(y,st,cb,draft,anim){
   [[th.acc,L('neues Land','new country')],[th.vis,L('besucht','visited')],[th.hom,L('Zuhause','home')]].forEach(function(l){x.fillStyle=l[0];x.beginPath();x.arc(lx0+12,ly0-10,12,0,7);x.fill();x.fillStyle=rcA(th,.85);x.fillText(l[1],lx0+34,ly0);lx0+=34+x.measureText(l[1]).width+44});
   /* Etappen in zeitlicher Reihenfolge */
   var legs=[],prev=null,tally={},nS=0,CV={plane:.18,ship:.12};
-  d.path.forEach(function(s){var from=prev,km=from?haversine(from,s):0,via=from?rcLegVia(from,s):'car';prev=s;
+  var roads=false;d.path.forEach(function(s){var from=prev,km=from?rcLegKm(from,s):0,via=from?rcLegVia(from,s):'car';prev=s;
     if(!from&&s.home&&!s.people.length)return;
     var l={s:s,from:from,km:km,via:via,n:s.home?0:++nS,b:U(s)};
-    if(from){var a=l.a=U(from),b=l.b,dx=b[0]-a[0],dy=b[1]-a[1],cv=CV[via]||.07;l.dl=Math.hypot(dx,dy);l.m=[(a[0]+b[0])/2+dy*cv,(a[1]+b[1])/2-dx*cv-l.dl*cv/3]}
+    if(from){var a=l.a=U(from),b=l.b,dx=b[0]-a[0],dy=b[1]-a[1],cv=CV[via]||.07;l.dl=Math.hypot(dx,dy);l.m=[(a[0]+b[0])/2+dy*cv,(a[1]+b[1])/2-dx*cv-l.dl*cv/3];
+      var rd=rcRoad(from,s);if(rd){roads=true;var sum=0;l.r=rd.p.map(function(q){return [q[0]*k,-q[1]]});l.c=l.r.map(function(q,i){return i?sum+=Math.hypot(q[0]-l.r[i-1][0],q[1]-l.r[i-1][1]):0});if(!sum)l.r=null}}
     l.pp=s.people.slice();legs.push(l);if(km>20)tally[via]=(tally[via]||0)+1});
   /* Wer an keinem Halt der Route eingetragen ist, taucht am nächsten Halt in der Region auf (bis 150 km, ohne Ort auf der Karte: gleiches Land) */
   var pc={};d.places.forEach(function(p){pc[p.k]=p.c});
   d.people.forEach(function(f){if(legs.some(function(l){return l.s.people.indexOf(f)>=0}))return;var b=null,bk=150;
     legs.forEach(function(l){if(f.lat!=null&&f.lon!=null){var e=haversine(f,l.s);if(e<bk){bk=e;b=l}}else if(!b&&f.country&&!l.s.home&&pc[l.s.k]===f.country)b=l});if(b)b.pp.push(f)});
-  function at(l,u){var v=1-u,a=l.a,m=l.m,b=l.b;return [v*v*a[0]+2*v*u*m[0]+u*u*b[0],v*v*a[1]+2*v*u*m[1]+u*u*b[1]]}
-  function dir(l,u){var v=1-u;return Math.atan2(v*(l.m[1]-l.a[1])+u*(l.b[1]-l.m[1]),v*(l.m[0]-l.a[0])+u*(l.b[0]-l.m[0]))}
-  function line(c,r,cam,l,u0,u1,w,col,dash){if(u1<=u0)return;c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();for(var i=0;i<=28;i++){var q=pos(r,cam,at(l,u0+(u1-u0)*i/28));if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1])}c.stroke();c.setLineDash([])}
+  function onRoad(l,u){var L0=l.c[l.c.length-1]*Math.max(0,Math.min(1,u)),i=1;while(i<l.c.length-1&&l.c[i]<L0)i++;var g=l.c[i]-l.c[i-1],f=g?(L0-l.c[i-1])/g:0,a=l.r[i-1],b=l.r[i];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+  function at(l,u){if(l.r)return onRoad(l,u);var v=1-u,a=l.a,m=l.m,b=l.b;return [v*v*a[0]+2*v*u*m[0]+u*u*b[0],v*v*a[1]+2*v*u*m[1]+u*u*b[1]]}
+  function dir(l,u){if(l.r){var p=onRoad(l,u-.02),q=onRoad(l,u+.02);return Math.atan2(q[1]-p[1],q[0]-p[0])}var v=1-u;return Math.atan2(v*(l.m[1]-l.a[1])+u*(l.b[1]-l.m[1]),v*(l.m[0]-l.a[0])+u*(l.b[0]-l.m[0]))}
+  function line(c,r,cam,l,u0,u1,w,col,dash){if(u1<=u0)return;c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();
+    if(l.r){var T=l.c[l.c.length-1],A=pos(r,cam,at(l,u0)),Z=pos(r,cam,at(l,u1));c.moveTo(A[0],A[1]);l.r.forEach(function(q,j){if(l.c[j]>u0*T&&l.c[j]<u1*T){var g=pos(r,cam,q);c.lineTo(g[0],g[1])}});c.lineTo(Z[0],Z[1]);c.stroke();c.setLineDash([]);return}
+    for(var i=0;i<=28;i++){var q=pos(r,cam,at(l,u0+(u1-u0)*i/28));if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1])}c.stroke();c.setLineDash([])}
   function homeDot(c,r,cam,R){if(!hm)return;var q=pos(r,cam,U(hm));c.fillStyle='#16213E';c.beginPath();c.arc(q[0],q[1],R,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=Math.max(3,R*.38);c.stroke()}
   var tints=['#C8665A','#5A8FC8','#C9A23A','#6BA86F','#9A6BC8','#C8865A','#4FA3A0'],img={};
   function person(c,f,X,Y,h,s,rot){c.save();c.translate(X,Y);if(rot)c.rotate(rot);c.scale(s,s);var im=img[f.id],R=h*.27;if(im)c.drawImage(im,-h*.4,-h,h*.8,h);else{c.fillStyle='#fff';c.beginPath();c.arc(0,-R*1.25,R*1.12,0,7);c.fill();c.fillStyle=tints[hashStr(f.id||f.name||'')%7];c.beginPath();c.arc(0,-R*1.25,R,0,7);c.fill();c.fillStyle='#fff';c.font='600 '+Math.round(R)+'px '+RC_SF;c.textAlign='center';c.fillText((first(f.name)||'?').charAt(0).toUpperCase(),0,-R*.9);c.textAlign='left'}c.restore()}
@@ -5649,10 +5691,11 @@ function rcScene(y,st,cb,draft,anim){
   if(st==='crew'&&!crew.length){x.fillStyle=rcA(th,.9);x.font='500 56px '+RC_HF;x.fillText(L('Noch niemand eingetragen','Nobody added yet'),90,gy+120)}
   var OP={nums:st==='route',ppl:st==='map'||st==='crew',lab:st!=='world',small:st==='world'};
   function still(c){
-    c.drawImage(o.c,0,0);c.save();rcRR(c,px,py,pw,ph,36);c.clip();over(c,R0,ov,OP);c.restore();
+    c.drawImage(o.c,0,0);c.save();rcRR(c,px,py,pw,ph,36);c.clip();over(c,R0,ov,OP);if(roads)osm(c,px+pw-16,py+ph-14);c.restore();
     crew.map(function(f,i){return {f:f,i:i}}).sort(function(a,b){return (b.i%2)-(a.i%2)}).forEach(function(g){var cx=gx0+g.i*sp+FW/2;person(c,g.f,cx,gy+(g.i%2?0:18)+FH,FH,1);
       c.textAlign='center';c.font='600 28px '+RC_F;c.fillStyle='#fff';c.fillText(rcFit(c,first(g.f.name)||'',Math.max(110,sp*2-16)),cx,gy+FH+52+(g.i%2?34:0));c.textAlign='left'});
   }
+  function osm(c,X,Y){c.save();c.textAlign='right';c.font='500 20px '+RC_F;c.fillStyle='rgba(255,255,255,.7)';c.fillText('© OpenStreetMap',X,Y);c.restore()}
   /* Drehbuch der Animation */
   var ease=function(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},mix=function(a,b,p){return a+(b-a)*p},FULL=[0,0,W,H],seg=[],T=0;
   var width=function(q){var n=1e9;legs.forEach(function(l){[l.a,l.b].forEach(function(z){if(!z)return;var e=Math.hypot(z[0]-q[0],z[1]-q[1]);if(e>.02)n=Math.min(n,e)})});return Math.max(2.6,Math.min(12,n*3.6))*(G.cam==='c'?.62:G.cam==='w'?1.8:1)};
@@ -5709,7 +5752,7 @@ function rcScene(y,st,cb,draft,anim){
       if(G.num){var g2=c.createLinearGradient(0,H-330,0,H);g2.addColorStop(0,'rgba(8,22,36,0)');g2.addColorStop(1,'rgba(8,22,36,.92)');c.fillStyle=g2;c.fillRect(0,H-330,W,330);
       var seenP={},kmN=0,ppN=0;legs.forEach(function(g,j){if(j<cur||(j===cur&&!l)){kmN+=g.km;ppN+=g.pp.length;if(!g.s.home)seenP[g.s.k]=1}else if(j===cur)kmN+=g.km*u});var nO=Object.keys(seenP).length;
       var tx=[[nO,nO===1?L('Ort','place'):L('Orte','places')],[rcNum(kmN),'km']];if(nP)tx.push([ppN,L('Menschen','people')]);var X=90;tx.forEach(function(z){c.fillStyle='#fff';c.font='700 76px '+RC_F;c.fillText(String(z[0]),X,H-100);X+=c.measureText(String(z[0])).width+14;c.fillStyle='rgba(255,255,255,.75)';c.font='500 36px '+RC_F;c.fillText(z[1],X,H-100);X+=c.measureText(z[1]).width+50})}c.restore()}
-    if(q<.3){c.save();c.globalAlpha=1-q/.3;rcBrand(c,90,H-330,true);c.restore()}
+    if(q<.3){c.save();c.globalAlpha=1-q/.3;rcBrand(c,90,H-330,true);if(roads)osm(c,W-40,H-40);c.restore()}
     if(t>TZ+ZO){c.save();c.globalAlpha=Math.min(1,(t-TZ-ZO)/.5);c.drawImage(stillC,0,0);c.restore()}
   }
   var pm2={};d.places.forEach(function(p){pm2[p.k]=p.c});
@@ -5883,6 +5926,7 @@ function recapHTML(y,st,conf){conf=conf&&RC_MAPS[st];
   h+='<div class="chips rcs">'+rcStyles().map(function(s){return '<button type="button" class="cb" data-rs="'+s[0]+'" aria-pressed="'+(st===s[0])+'">'+esc(s[1])+'</button>'}).join('')+'</div>';
   var mk=rcMarkGet();h+='<div class="chips rcs rck"><span>'+L('Zeichen unten:','Corner mark:')+'</span><button type="button" class="cb" data-rk="dove" aria-pressed="'+(mk==='dove')+'">'+L('Taube','Pigeon')+'</button><button type="button" class="cb" data-rk="logo" aria-pressed="'+(mk==='logo')+'">'+L('Waypals-Logo','Waypals logo')+'</button></div>';
   h+='<div class="btnrow rcb"><button type="button" class="btn pri sm" data-act="share-story">'+ic('star')+L('Dieses Bild teilen','Share this image')+'</button>'+(RC_MAPS[st]?'<button type="button" class="btn sm" data-act="rc-play">▶ '+L('Animation ansehen','Play animation')+'</button><button type="button" class="btn sm" data-act="rc-conf" aria-expanded="'+!!conf+'">'+ic('gear')+L('Animation gestalten','Customise animation')+'</button>'+(rcCanVid()?'<button type="button" class="btn sm" data-act="rc-rec">'+L('Als Video speichern','Save as video')+'</button>':''):'')+(d.can.length?'<button type="button" class="btn sm" data-act="rc-edit">'+ic('map')+L('Route selbst antippen','Tap your own route')+'</button>':'')+'<button type="button" class="btn sm" data-act="rc-add">'+ic('plane')+L('Reise eintragen','Add a trip')+'</button></div>'+(conf?rcCfgHTML():'');
+  if(RC_MAPS[st]&&d.path.some(function(p,i){return i&&rcRoad(d.path[i-1],p)}))h+='<p class="hint">'+L('Straßenverlauf:','Road routes:')+' © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+L('Karte verbessern','Fix the map')+'</a></p>';
   if(d.added.length&&RC_MAPS[st])h+='<p class="hint">'+LT('Neu dazugekommen und in deine Route eingefügt: {0}','Newly added to your route: {0}',[esc(d.added.join(', '))])+'</p>';
   if(d.undated.length)h+='<p class="hint">'+LT('Ohne Datum und deshalb nicht im Jahr dabei: {0}','No date, so not part of this year: {0}',[esc(d.undated.slice(0,8).join(', '))])+'</p>';
   h+='<div class="stiles"><div><b>'+d.people.length+_t('</b><span>Menschen</span></div><div><b>')+nC+'</b><span>'+(nC===1?L('Land','country'):L('Länder','countries'))+'</span></div><div><b>'+d.newC.length+_t('</b><span>neue Länder</span></div><div><b>')+d.places.length+_t('</b><span>Orte</span></div><div><b>')+d.days+_t('</b><span>Reisetage</span></div>')+(d.km>50?'<div><b>'+rcNum(d.km)+'</b><span>'+L('km gereist','km travelled')+'</span></div>':'')+'</div>';
@@ -5987,7 +6031,8 @@ function rcJobStart(y,st,ui){
   var broken=function(){end();if(!alive())return;rcJob=null;rcJobShow();if(j.ui)j.ui();toast(L('Das Video konnte nicht erstellt werden. Bitte nochmal versuchen.','The video could not be created. Please try again.'))};
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l;if(!alive()||j.blob)end()},function(){})}catch(e){}
   tell(0);
-  rcScene(y,st,function(sc){if(!alive()){end();return}
+  /* erst fehlende Straßen holen (höchstens 20 s warten) */
+  var gone=false,go=function(){if(gone)return;gone=true;if(!alive()){end();return}rcScene(y,st,function(sc){if(!alive()){end();return}
     var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');
     /* Ausweg ohne WebCodecs: in Echtzeit aufnehmen, danach in eine normale MP4 umpacken */
     var live=function(mime){var mr,chunks=[];c.width=720;c.height=1280;x.setTransform(720/sc.W,0,0,1280/sc.H,0,0);sc.frame(x,0);
@@ -5997,17 +6042,19 @@ function rcJobStart(y,st,ui){
       var t0=performance.now(),T=Math.min(sc.T+.5,RC_MAXS);(function loop(){if(!alive()){mr.stop();return}var t=(performance.now()-t0)/1000;sc.frame(x,Math.min(t,sc.T));var p=Math.min(99,Math.round(t/T*100));if(p!==j.p)tell(p);if(t<T)requestAnimationFrame(loop);else mr.stop()})()};
     var m=rcVidMime();if(typeof VideoEncoder!=='function'||typeof VideoFrame!=='function'){live(m);return}
     rcEncode(sc,c,alive,tell).then(done).catch(function(e){if(!alive()){end();return}try{console.warn('video',e&&e.message)}catch(z){}if(m)live(m);else broken()});
-  },null,true);
+  },null,true)};
+  setTimeout(go,20000);rcRoads(recapData(y).path,go);
 }
 function openRecap(){
   var y=String(new Date().getFullYear()),st='map',tok=0,mine=null,conf=false;try{st=localStorage.getItem('waypals-recap-style')||'map'}catch(e){}
   if(!rcStyles().some(function(s){return s[0]===st}))st='map';
   var el=openSheet(recapHTML(y,st),'recap');
   var put=function(c){var b=$('[data-rcv]',el);if(b){b.innerHTML='';b.appendChild(c)}};
-  var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my===tok)put(c)})};
+  var paint=function(){var my=++tok;recapCard(y,st,function(c){if(my===tok)put(c)});roads(my)};
+  var roads=function(my){rcRoads(recapData(y).path,function(any){if(any&&my===tok&&el.isConnected&&!mine)redo()})};
   var sig=function(){var d=recapData(y);return JSON.stringify([d.path.map(function(p){return [p.k,p.via,p.people.map(function(f){return [f.id,f.name,f.av]})]}),d.items.map(function(i){return [i.place,i.date,i.to]}),d.people.map(function(f){return [f.id,f.name,f.metDate]}),d.undated,d.ch,recapYears()])},cur=sig();
   /* „Animation gestalten“ offen: statt des fertigen Bildes einen Moment aus der Animation zeigen */
-  var sample=function(){var my=++tok;rcScene(y,st,function(sc){if(my!==tok)return;var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');x.scale(720/sc.W,1280/sc.H);sc.frame(x,sc.sample);put(c)},null,true)};
+  var sample=function(){var my=++tok;rcScene(y,st,function(sc){if(my!==tok)return;var c=document.createElement('canvas');c.width=720;c.height=1280;var x=c.getContext('2d');x.scale(720/sc.W,1280/sc.H);sc.frame(x,sc.sample);put(c)},null,true);roads(my)};
   var redo=function(){mine=null;cur=sig();var old=$('[data-rcv] canvas',el),si=$('.sheet-in',el);si.innerHTML=recapHTML(y,st,conf);if(old)put(old);if(conf&&RC_MAPS[st])sample();else paint()};
   var play=function(){
     var my=++tok;
@@ -6028,7 +6075,7 @@ function openRecap(){
     if(e.target.closest('[data-act=share-story]')){recapShare(y,st);return}
     if(e.target.closest('[data-act=rc-play]')){play();return}
     if(e.target.closest('[data-act=rc-conf]')){conf=!conf;redo();return}
-    b=e.target.closest('[data-ra]');if(b){var kv=b.getAttribute('data-ra').split(':');rcCfgSet(kv[0],kv[0] in {ppl:1,name:1,num:1,head:1}?+kv[1]:kv[1]);redo();return}
+    b=e.target.closest('[data-ra]');if(b){var kv=b.getAttribute('data-ra').split(':');rcCfgSet(kv[0],kv[0] in {ppl:1,name:1,num:1,head:1,road:1}?+kv[1]:kv[1]);redo();return}
     if(e.target.closest('[data-act=rc-rec]')){record();return}
     var b=e.target.closest('[data-year]');if(b){y=b.getAttribute('data-year');redo();return}
     b=e.target.closest('[data-rs]');if(b){st=b.getAttribute('data-rs');try{localStorage.setItem('waypals-recap-style',st)}catch(x){}redo();return}
@@ -7583,7 +7630,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=163;/* gleiche Nummer wie V in sw.js */
+var APP_VER=164;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -7790,7 +7837,7 @@ function openLegal(){
   h+='<section class="tell"><h3 class="who">'+L('Welche Daten gespeichert werden','What data is stored')+'</h3><p>'+LT("Deine Einträge (Namen, Orte, Geburtstage, Notizen, Fotos, Reisen) bleiben auf deinem Gerät. Wenn du angemeldet bist, werden sie zusätzlich verschlüsselt übertragen und in deinem privaten Bereich bei {0} gespeichert, damit du sie auf mehreren Geräten hast. Niemand außer dir kann diesen Bereich lesen.","Your entries (names, places, birthdays, notes, photos, trips) stay on your device. When you are signed in, they are also transmitted encrypted and stored in your private area at {0} so you have them on several devices. Nobody but you can read this area.",[cloud])+'</p><p>'+L('Nur wenn du den Waypals-Kreis nutzt, sind dein gewählter Name, dein Level, deine Taubensammlung, Tauschangebote und, wenn du es erlaubst, Wohnort, Reisen und Profilangaben (Bild, Vorlieben, Instagram, auf Wunsch Handynummer und Geburtstag) für deine Freunde sichtbar. Das kannst du jederzeit abschalten.','Only if you use the Waypals Circle are your chosen name, level, pigeon collection, trade offers and, if you allow it, home, trips and profile details (picture, likes, Instagram and, if you choose, phone number and birthday) visible to your friends. You can switch this off at any time.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Daten anderer Menschen','Other people\'s data')+'</h3><p>'+L('Wenn du Namen, Telefonnummern, Geburtstage oder Fotos anderer einträgst, brauchst du ihr Einverständnis. Die App ist für den privaten Gebrauch gedacht. Auf Wunsch einer Person löschst du ihren Eintrag.','If you enter other people\'s names, phone numbers, birthdays or photos, you need their consent. The app is meant for private use. Delete a person\'s entry if they ask you to.')+'</p></section>';
   h+='<section class="tell"><h3 class="who">'+L('Deine Rechte','Your rights')+'</h3><p>'+L('Du kannst deine Daten jederzeit als Backup speichern (Einstellungen) und dein Konto samt allen Daten in den Einstellungen löschen.','You can save your data as a backup at any time (Settings) and delete your account with all data in Settings.')+'</p></section>';
-  h+='<section class="tell"><h3 class="who">'+L('Quellen und Marken','Sources and trademarks')+'</h3><p class="hint">'+L('Kartendaten: Natural Earth (gemeinfrei). Schriften: Nunito, Caveat und Patrick Hand (SIL Open Font License). „QR Code" ist eine eingetragene Marke von DENSO WAVE INCORPORATED. Instagram und WhatsApp sind Marken ihrer jeweiligen Inhaber. Waypals steht in keiner Verbindung zu diesen Unternehmen. Figuren, Stempel und Symbole sind eigene Gestaltungen.','Map data: Natural Earth (public domain). Fonts: Nunito, Caveat and Patrick Hand (SIL Open Font License). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. Instagram and WhatsApp are trademarks of their respective owners. Waypals is not affiliated with these companies. Figures, stamps and symbols are original designs.')+'<br>© OpenStreetMap contributors (ODbL) · Photon by komoot · MyMemory</p><p class="hint">'+L('Dieser Text ist keine Rechtsberatung.','This text is not legal advice.')+'</p></section>';
+  h+='<section class="tell"><h3 class="who">'+L('Quellen und Marken','Sources and trademarks')+'</h3><p class="hint">'+L('Kartendaten: Natural Earth (gemeinfrei). Schriften: Nunito, Caveat und Patrick Hand (SIL Open Font License). „QR Code" ist eine eingetragene Marke von DENSO WAVE INCORPORATED. Instagram und WhatsApp sind Marken ihrer jeweiligen Inhaber. Waypals steht in keiner Verbindung zu diesen Unternehmen. Figuren, Stempel und Symbole sind eigene Gestaltungen.','Map data: Natural Earth (public domain). Fonts: Nunito, Caveat and Patrick Hand (SIL Open Font License). “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. Instagram and WhatsApp are trademarks of their respective owners. Waypals is not affiliated with these companies. Figures, stamps and symbols are original designs.')+'<br>© OpenStreetMap contributors (ODbL) · Photon by komoot · OSRM/FOSSGIS · MyMemory</p><p class="hint">'+L('App Store ist eine Marke von Apple Inc. Google Play ist eine Marke von Google LLC.','App Store is a trademark of Apple Inc. Google Play is a trademark of Google LLC.')+'</p><p class="hint">'+L('Dieser Text ist keine Rechtsberatung.','This text is not legal advice.')+'</p></section>';
   h+='<p><a class="btn sm" href="nutzungsbedingungen.html" target="_blank" rel="noopener">'+L('Nutzungsbedingungen','Terms of use')+'</a> <a class="btn sm" href="datenschutz.html" target="_blank" rel="noopener">'+L('Datenschutzerklärung','Privacy policy')+'</a></p>';
   var el=openSheet(h,'legal');el.addEventListener('click',function(e){if(e.target.closest('[data-act=close]'))closeSheet(el)});
 }
@@ -11611,7 +11658,7 @@ function yearStoryCanvas(y,cb){
     x.fillStyle='#fff';x.font='700 84px '+F;x.textAlign='center';x.fillText(String(cl[0]),cx+tw/2,cy+105);x.font='500 30px '+F;x.fillStyle='rgba(255,255,255,.75)';x.fillText(cl[1],cx+tw/2,cy+155);x.textAlign='left'});
   var fin=function(){cb(c)};
   var fig=function(){if(!(store.post.profile||{}).av){fin();return}stickerCanvas(function(sc){if(sc)x.drawImage(sc,W-400,40,360,360);fin()})};
-  var dove=function(){rcAssets(function(){rcBrand(x,90,H-150,rcMarkGet()!=='logo');rcMark(x,W,H,fig)})};
+  var dove=function(){rcAssets(function(){rcBrand(x,90,H-150,false);rcStoreRow(x,H);rcMark(x,W,H,fig)})};
   var k=todo.length;if(!k){dove();return}
   todo.forEach(function(t){var im=new Image();im.onload=function(){x.save();x.beginPath();x.arc(t.cx,t.cy,R,0,7);x.clip();var sc=Math.max(2*R/im.width,2*R/im.height);x.drawImage(im,t.cx-im.width*sc/2,t.cy-im.height*sc/2,im.width*sc,im.height*sc);x.restore();if(!--k)dove()};im.onerror=function(){if(!--k)dove()};im.src=t.src});
 }
