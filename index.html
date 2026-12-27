@@ -5424,7 +5424,7 @@ function rcBase(y,key,title){
   var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,th.g[0]);g.addColorStop(.55,th.g[1]);g.addColorStop(1,th.g[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle=rcA(th,.05);x.beginPath();x.arc(W-60,260,360,0,7);x.fill();x.beginPath();x.arc(40,H-240,300,0,7);x.fill();
   x.fillStyle=th.acc;x.font='700 40px '+RC_F;x.fillText('WAYPALS',90,140);
-  x.fillStyle=th.ink;x.font='600 112px '+RC_SF;x.fillText(rcFit(x,title,W-180),90,270);
+  x.fillStyle=th.ink;var tp=112;x.font='600 112px '+RC_SF;while(tp>64&&x.measureText(title).width>W-180){tp-=4;x.font='600 '+tp+'px '+RC_SF}x.fillText(rcFit(x,title,W-180),90,270);
   x.fillStyle=th.acc;x.font='700 130px '+RC_SF;x.fillText(y==='all'?L('Gesamt','All time'):y,90,410);
   return {c:c,x:x,W:W,H:H,th:th,top:480};
 }
@@ -7545,7 +7545,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=160;/* gleiche Nummer wie V in sw.js */
+var APP_VER=161;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
