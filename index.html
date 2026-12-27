@@ -5349,19 +5349,32 @@ function recapData(y,draft){
   var ch=postsAll().filter(function(p){return inY(p.date)}),xp=0;ch.forEach(function(p){xp+=p.xp||0});
   var busy=-1;months.forEach(function(m,j){if(m.n&&(busy<0||m.n>months[busy].n))busy=j});
   var pe={};people.forEach(function(f){pe[f.id]=f});
-  /* Route: nach jeder Reise geht es nach Hause, außer die nächste beginnt noch währenddessen oder „weitergereist“ ist angegeben */
+  /* Route: nach jeder Reise geht es nach Hause, außer die nächste beginnt noch währenddessen, liegt nah dabei und beginnt höchstens 3 Tage später, oder „weitergereist“ ist angegeben */
   var hm=me&&me.lat!=null&&me.lon!=null?me:null,td=todayISO(),path=[],end='',cont=null,trip=false,last='';
   var isNear=function(p){return !!hm&&haversine(hm,p)<15},lst=function(){return path[path.length-1]};
   /* Heimweg wie Hinweg, aber nicht mit Fähre, Rad oder zu Fuß quer durchs Land */
   var backVia=function(v){return v==='ship'||v==='bike'||v==='foot'?'':v};
-  var goHome=function(){var l=lst();if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:String(hm.name||'').split(',')[0],lat:hm.lat,lon:hm.lon,via:l?backVia(l.via):'',people:[]})};
+  /* Heimweg einer Tour mit mehreren Orten: so, wie man losgefahren ist (nicht wie die letzte kurze Etappe) */
+  var homeVia=function(a){var j=a.length-1,l=a[j],v;if(!l)return '';while(j>0&&!a[j-1].home)j--;v=backVia(a[j].via);return a[j]!==l&&v!=='plane'&&a.slice(j+1).some(function(p){return p.via==='plane'})?'':v};
+  /* Kurze Etappe zwischen zwei Reisezielen: „Flugzeug“ gehörte zur Anreise von zu Hause */
+  var hopVia=function(a,b,v){return v==='plane'&&a&&!a.home&&haversine(a,b)<350?'':v};
+  /* „In der Nähe“: der direkte Weg ist deutlich kürzer als der nach Hause */
+  var hop=function(a,b){return !!(hm&&a&&!a.home&&!a.near&&a.lat!=null)&&haversine(a,b)<Math.min(haversine(hm,a),haversine(hm,b))/2};
+  var stays=[],here='';/* Aufenthalte der laufenden Tour; here = bis wann man am letzten Ort war */
+  var goHome=function(){var l=lst();if(l&&!l.home&&!l.near){
+      /* Ausflug während eines längeren Aufenthalts: erst dorthin zurück, dann nach Hause */
+      var b=null;stays.forEach(function(s){if(!b||s.end>b.end)b=s});
+      if(b&&b.p.k!==l.k&&b.end>here&&!b.p.near)path.push({k:b.p.k,near:false,place:b.p.place,lat:b.p.lat,lon:b.p.lon,via:'',people:[]});l=lst()}
+    stays=[];here='';
+    if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:String(hm.name||'').split(',')[0],lat:hm.lat,lon:hm.lon,via:homeVia(path),people:[]})};
   var geo=items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,k:NORM(String(it.place||'').split(',')[0]),d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   geo.forEach(function(q){
-    var it=q.it,d=q.d,p=pm[q.k],near=isNear(p),l,gap=last&&d?(new Date(d)-new Date(last))/864e5:99;
-    if(!path.length||!(cont===false||(d&&(cont===true?d<end:d<=end))||(!trip&&gap<=1))){goHome();end='';cont=null;trip=false}
+    var it=q.it,d=q.d,p=pm[q.k],near=isNear(p),l,days2=function(a){return a&&d?(new Date(d)-new Date(a))/864e5:99},gap=days2(last);
+    if(!path.length||!(cont===false||(d&&(cont===true?d<end:d<=end))||(!trip&&gap<=1)||(cont!==true&&days2(end)<=3&&hop(lst(),p)))){goHome();end='';cont=null;trip=false}
     l=lst();if(near&&l&&l.home){path.pop();l=lst()}
     if(!l||l.k!==q.k){l={k:q.k,near:near,place:p.place,lat:p.lat,lon:p.lon,via:'',people:[]};path.push(l)}
-    if(it.via&&!l.via)l.via=it.via;if(it.kind==='met'&&pe[it.fid])l.people.push(pe[it.fid]);
+    if(it.via&&!l.via)l.via=hopVia(path[path.length-2],l,it.via);if(it.kind==='met'&&pe[it.fid])l.people.push(pe[it.fid]);
+    if(!near){var u=it.kind==='met'?d:it.to||d;if(stays.length&&stays[stays.length-1].p.k===q.k)here=u>here?u:here;else here=u;if(it.kind!=='met')stays.push({p:l,end:u});else if(!stays.length||stays[stays.length-1].p.k!==q.k)stays.push({p:l,end:u})}
     if(it.kind!=='met'){trip=true;var e=it.to||d;if(e>=end){end=e;cont=it.back===false?false:it.back===true?true:null}}else if(d>end)end=d;
     last=d;
   });
@@ -5378,7 +5391,7 @@ function recapData(y,draft){
       if(ins[0].k==='@'&&ks[at]&&ks[at].k==='@')at++;Array.prototype.splice.apply(ks,[at,0].concat(ins))});
     var cp=[],ppl={},vias={};geo.forEach(function(q){var k=isNear(pm[q.k])?'@':q.k;if(q.it.via&&!vias[k])vias[k]=q.it.via;if(q.it.kind==='met'&&pe[q.it.fid])(ppl[k]=ppl[k]||[]).push(pe[q.it.fid])});
     ks.forEach(function(z){var k=z.k,p=k==='@'?hm:can.find(function(c){return c.k===k}),l=cp[cp.length-1];if(!p||(l&&l.k===k))return;
-      cp.push({k:k,home:k==='@',place:k==='@'?String(hm.name||'').split(',')[0]:p.place,lat:p.lat,lon:p.lon,via:z.v||vias[k]||(k==='@'&&l?backVia(l.via):''),people:ppl[k]||[]});delete ppl[k]});
+      cp.push({k:k,home:k==='@',place:k==='@'?String(hm.name||'').split(',')[0]:p.place,lat:p.lat,lon:p.lon,via:z.v||(k==='@'?(l?homeVia(cp):''):hopVia(l,p,vias[k]||'')),people:ppl[k]||[]});delete ppl[k]});
     if(cp.some(function(p){return !p.home})||draft){path=cp;custom=true}
   }
   for(i=1;i<path.length;i++)km+=haversine(path[i-1],path[i]);
@@ -7570,7 +7583,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=162;/* gleiche Nummer wie V in sw.js */
+var APP_VER=163;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
