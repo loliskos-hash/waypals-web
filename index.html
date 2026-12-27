@@ -5443,9 +5443,49 @@ function rcMark(x,W,H,cb){
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" '))};
   p3Make(sk,false,function(u){if(!u){flat();return}var b=new Image();b.onerror=flat;b.onload=function(){var w=b.width/P3PN;x.imageSmoothingQuality='high';x.drawImage(b,0,0,w,b.height,W-300,H-318,228,285);cb()};b.src=u});
 }
+/* Kennzeichnung auf allem, was aus dem Rückblick geteilt wird (statt Website-Link), und Schlussbild im Video.
+   Store-Schalter: erst auf true stellen, wenn die App im jeweiligen Store öffentlich ist. Dann die offiziellen, unveränderten Badges
+   als badges/apple-<sprache>.png und badges/google-<sprache>.png ablegen (ohne Rand im Bild; Abstand setzt die App). */
+var RC_STORES={apple:false,google:false},RC_END=2.8,rcIm={};
+function rcAssets(cb){
+  var list=[['logo',RC_LOGO]],n;['apple','google'].forEach(function(k){if(RC_STORES[k])list.push([k,'badges/'+k+'-'+APP_LANG+'.png'])});n=list.length;
+  list.forEach(function(a){if(rcIm[a[0]]){if(!--n)cb();return}var im=new Image();im.onload=function(){rcIm[a[0]]=im;if(!--n)cb()};im.onerror=function(){if(!--n)cb()};im.src=a[1]});
+}
+function rcSub(){return L('Dein Freundebuch für unterwegs','Travel Friend Book')}
+function rcIcon(c,x,y,s){var im=rcIm.logo;if(!im)return;c.save();rcRR(c,x,y,s,s,s*.23);c.clip();c.drawImage(im,x,y,s,s);c.restore()}
+/* klein unten links; y = Oberkante, 72 px hoch */
+function rcBrand(c,x,y,icon,th){/* th: Farben der Karte (helle Stile brauchen dunkle Schrift) */
+  c.save();c.textAlign='left';if(!th){c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10}
+  if(icon){rcIcon(c,x,y,72);x+=90}
+  c.fillStyle=th?th.ink:'#fff';c.font='700 36px '+RC_F;c.fillText('Waypals',x,y+32);c.fillStyle=th?rcA(th,.75):'rgba(255,255,255,.75)';c.font='500 28px '+RC_F;c.fillText(rcSub(),x,y+68);c.restore();
+}
+var rcEndBg=null;
+function rcEndCard(c){
+  var W=1080,H=1920;
+  if(!rcEndBg){
+    rcEndBg=document.createElement('canvas');rcEndBg.width=W;rcEndBg.height=H;var x=rcEndBg.getContext('2d');
+    var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#16213E');g.addColorStop(.55,'#123E4A');g.addColorStop(1,'#0B6E65');x.fillStyle=g;x.fillRect(0,0,W,H);
+    var cx=W/2,cy=650,r=370,D=Math.PI/180,st=Math.sin(24*D),ct=Math.cos(24*D),rot=8*D;
+    x.fillStyle='rgba(94,214,200,.12)';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle='rgba(94,214,200,.55)';x.lineWidth=3;x.stroke();
+    x.lineWidth=2;x.lineJoin='round';x.beginPath();
+    window.WAYPALS_UI.GEO.c.forEach(function(co){co[1].forEach(function(a){if(a.length<16)return;var ll=decodeRing(a),n=ll.length/2,i,on=false;for(i=0;i<=n;i++){var lo=ll[2*(i%n)]*D-rot,la=ll[2*(i%n)+1]*D,z=st*Math.sin(la)+ct*Math.cos(la)*Math.cos(lo);if(z<0){on=false;continue}var px=cx+r*Math.cos(la)*Math.sin(lo),py=cy-r*(ct*Math.sin(la)-st*Math.cos(la)*Math.cos(lo));if(on)x.lineTo(px,py);else x.moveTo(px,py);on=true}})});
+    x.stroke();
+  }
+  c.drawImage(rcEndBg,0,0);
+  c.save();c.textAlign='center';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=30;c.fillStyle='#000';if(rcIm.logo){rcRR(c,W/2-130,520,260,260,60);c.fill()}c.shadowBlur=0;rcIcon(c,W/2-130,520,260);
+  c.fillStyle='#fff';c.font='700 160px '+RC_SF;c.fillText('Waypals',W/2,1190);
+  var fit=function(t,px,wt,max){c.font=wt+' '+px+'px '+RC_F;while(px>28&&c.measureText(t).width>max){px-=2;c.font=wt+' '+px+'px '+RC_F}return t};
+  c.fillStyle='#E9C46A';c.fillText(fit(rcSub(),58,'600',W-160),W/2,1280);
+  /* Store-Bereich (alles über 1670 px: darunter liegen bei Instagram die Knöpfe) */
+  var live=['apple','google'].filter(function(k){return RC_STORES[k]&&rcIm[k]});
+  if(live.length){var bh=120,gap=60,ws=live.map(function(k){return rcIm[k].width*bh/rcIm[k].height}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(live.length-1),bx=(W-tot)/2;live.forEach(function(k,i){c.drawImage(rcIm[k],bx,1380,ws[i],bh);bx+=ws[i]+gap})}
+  var soon=!RC_STORES.apple&&!RC_STORES.google?L('Bald im App Store und bei Google Play','Coming soon to the App Store and Google Play'):!RC_STORES.apple?L('Bald im App Store','Coming soon to the App Store'):!RC_STORES.google?L('Bald bei Google Play','Coming soon to Google Play'):'';
+  if(soon){c.fillStyle='rgba(255,255,255,.9)';c.fillText(fit(soon,46,'500',W-140),W/2,live.length?1600:1430)}
+  c.restore();
+}
 function rcDone(o,cb){
-  var x=o.x;x.textAlign='left';x.fillStyle=rcA(o.th,.55);x.font='600 32px '+RC_F;x.fillText('loliskos-hash.github.io/waypals-web',90,o.H-80);
-  rcMark(x,o.W,o.H,function(){cb(o.c)});
+  var x=o.x;x.textAlign='left';
+  rcAssets(function(){rcBrand(x,90,o.H-150,rcMarkGet()!=='logo',o.th);rcMark(x,o.W,o.H,function(){cb(o.c)})});
 }
 function rcCells(o,cells,y0){
   var x=o.x,th=o.th,n=cells.length,gap=24,w=(o.W-180-(n-1)*gap)/n;
@@ -5600,7 +5640,7 @@ function rcScene(y,st,cb,draft,anim){
   var add=function(o2,len){o2.len=len*(G.spd==='s'?1.5:G.spd==='f'?.62:1);seg.push(o2)};
   legs.forEach(function(l,i){l.zb=W/width(l.b);if(l.from){l.za=W/width(l.a);if(!i)add({stop:l.from,q:l.a,z:l.za,i:-1},.9);add({go:l,i:i},l.dl<.02?.2:1.3+Math.min(1.7,l.dl*.07))}
     add({stop:l.s,q:l.b,z:l.zb,i:i},G.ppl&&l.pp.length?2.1:l.s.home?.6:1.05)});
-  var tot=seg.reduce(function(a,s){return a+s.len},0),ff=Math.min(1,53/(tot||1));/* mit Anfang und Schluss unter 60 s (Instagram-Story) */seg.forEach(function(s){s.t0=T;s.len*=ff;T+=s.len});
+  var tot=seg.reduce(function(a,s){return a+s.len},0),ff=Math.min(1,51/(tot||1));/* mit Anfang und Schluss unter 60 s (Instagram-Story) */seg.forEach(function(s){s.t0=T;s.len*=ff;T+=s.len});
   /* Leiste rechts: Länder (und Orte) in der Reihenfolge der Reise */
   var rows=[],lc='';if(G.tl)seg.forEach(function(s){if(!s.stop||s.i<0||s.stop.home)return;var C=pc[s.stop.k]||'';if(C&&C!==lc){rows.push({t:cn(C),fl:rcFlag(C),h:78,t0:s.t0});lc=C}if(G.tl==='p')rows.push({t:s.stop.place,sub:1,h:46,t0:s.t0})});
   function bar(c,t){
@@ -5618,9 +5658,10 @@ function rcScene(y,st,cb,draft,anim){
     if(more&&on>.6){c.save();c.textAlign='center';c.font='700 54px '+RC_F;c.lineWidth=10;c.strokeStyle='rgba(6,24,38,.9)';c.globalAlpha=out;c.strokeText('+'+more,x0+(n-1)*gp,e[1]-110);c.fillStyle='#fff';c.fillText('+'+more,x0+(n-1)*gp,e[1]-110);c.restore()}}
   /* Vorschaubild für „Animation gestalten“: der Halt mit den meisten Freunden, möglichst spät */
   var smp=0,sb=-1;seg.forEach(function(s){if(!s.stop||s.i<0||s.stop.home&&!legs[s.i].pp.length)return;var v=Math.min(4,legs[s.i].pp.length);if(v>=sb){sb=v;smp=s.t0+s.len*.7}});
-  var TZ=T,ZO=seg.length?1.9:0,END=TZ+ZO+.5+2.8,stillC=null;
+  var TZ=T,ZO=seg.length?1.9:0,EC=TZ+ZO+.5+2,END=EC+RC_END,stillC=null;
   var buf=null,bc=null,bufOn=function(){if(!buf){buf=document.createElement('canvas');buf.width=W;buf.height=H;bc=buf.getContext('2d')}};
   function frame(c,t){
+    if(isFinite(t)&&t>EC){still(c);c.save();c.globalAlpha=Math.min(1,(t-EC)/.4);rcEndCard(c);c.restore();return}
     if(t>=TZ+ZO+.5||!seg.length){still(c);return}
     var s=seg[seg.length-1],i,cam,r=FULL,q=0,p;for(i=0;i<seg.length;i++)if(t<seg[i].t0+seg[i].len){s=seg[i];break}
     p=Math.max(0,Math.min(1,(t-s.t0)/s.len));
@@ -5649,6 +5690,7 @@ function rcScene(y,st,cb,draft,anim){
       if(G.num){var g2=c.createLinearGradient(0,H-330,0,H);g2.addColorStop(0,'rgba(8,22,36,0)');g2.addColorStop(1,'rgba(8,22,36,.92)');c.fillStyle=g2;c.fillRect(0,H-330,W,330);
       var seenP={},kmN=0,ppN=0;legs.forEach(function(g,j){if(j<cur||(j===cur&&!l)){kmN+=g.km;ppN+=g.pp.length;if(!g.s.home)seenP[g.s.k]=1}else if(j===cur)kmN+=g.km*u});var nO=Object.keys(seenP).length;
       var tx=[[nO,nO===1?L('Ort','place'):L('Orte','places')],[rcNum(kmN),'km']];if(nP)tx.push([ppN,L('Menschen','people')]);var X=90;tx.forEach(function(z){c.fillStyle='#fff';c.font='700 76px '+RC_F;c.fillText(String(z[0]),X,H-100);X+=c.measureText(String(z[0])).width+14;c.fillStyle='rgba(255,255,255,.75)';c.font='500 36px '+RC_F;c.fillText(z[1],X,H-100);X+=c.measureText(z[1]).width+50})}c.restore()}
+    if(q<.3){c.save();c.globalAlpha=1-q/.3;rcBrand(c,90,H-330,true);c.restore()}
     if(t>TZ+ZO){c.save();c.globalAlpha=Math.min(1,(t-TZ-ZO)/.5);c.drawImage(stillC,0,0);c.restore()}
   }
   var pm2={};d.places.forEach(function(p){pm2[p.k]=p.c});
@@ -7503,7 +7545,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=159;/* gleiche Nummer wie V in sw.js */
+var APP_VER=160;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -11529,10 +11571,9 @@ function yearStoryCanvas(y,cb){
   var cells=[[pp.mom,L('Momente','moments')],[pp.meet,L('Treffen','meetups')],[s.countries,L('neue Länder','new countries')],[pp.doves||s.places,pp.doves?L('Brieftauben','pigeons sent'):L('Orte','places')]];
   var tw=(W-180-3*24)/4;cells.forEach(function(cl,i){var cx=90+i*(tw+24),cy=by+20;x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.roundRect?x.roundRect(cx,cy,tw,190,30):x.rect(cx,cy,tw,190);x.fill();
     x.fillStyle='#fff';x.font='700 84px '+F;x.textAlign='center';x.fillText(String(cl[0]),cx+tw/2,cy+105);x.font='500 30px '+F;x.fillStyle='rgba(255,255,255,.75)';x.fillText(cl[1],cx+tw/2,cy+155);x.textAlign='left'});
-  x.fillStyle='rgba(255,255,255,.55)';x.font='600 32px '+F;x.fillText('loliskos-hash.github.io/waypals-web',90,H-80);
   var fin=function(){cb(c)};
   var fig=function(){if(!(store.post.profile||{}).av){fin();return}stickerCanvas(function(sc){if(sc)x.drawImage(sc,W-400,40,360,360);fin()})};
-  var dove=function(){rcMark(x,W,H,fig)};
+  var dove=function(){rcAssets(function(){rcBrand(x,90,H-150,rcMarkGet()!=='logo');rcMark(x,W,H,fig)})};
   var k=todo.length;if(!k){dove();return}
   todo.forEach(function(t){var im=new Image();im.onload=function(){x.save();x.beginPath();x.arc(t.cx,t.cy,R,0,7);x.clip();var sc=Math.max(2*R/im.width,2*R/im.height);x.drawImage(im,t.cx-im.width*sc/2,t.cy-im.height*sc/2,im.width*sc,im.height*sc);x.restore();if(!--k)dove()};im.onerror=function(){if(!--k)dove()};im.src=t.src});
 }
