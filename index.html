@@ -5046,6 +5046,21 @@ function mergePost3(b0,l,c){b0=trBase(b0);l=trBase(l);c=trBase(c);
   var o=m3(b0,l,c,'');ownedUniq(o);o.savedAt=Date.now();return normPost(o)}
 /* Merkt, welcher Stand sicher im Konto liegt (Konto-ID + Zeitstempel) */
 function postBaseSet(id,at){try{localStorage.setItem('waypals-postbase',JSON.stringify({id:id,at:at||0}))}catch(e){}}
+/* Sicherheitskopien, die beim Anmelden auf diesem Gerät abgelegt wurden (nur die eigenen, nicht die anderer Konten): was steht darin, das jetzt fehlt? */
+function oldCopy(me,friends,bin,post){
+  var fr={},trips={},P=null,at=0,o={friends:[],trips:0,prof:false,pigeons:0},ids=function(l){var m={};(l||[]).forEach(function(x){if(x)m[x.id]=1});return m};
+  var hf=ids((friends||[]).filter(function(f){return f&&!f.example}).concat(bin||[])),ht=ids((post.trips||[]).concat(post.bin||[])),hd=((post.loft||{}).dex)||{},dx={};
+  ['wegmarken-post-backup','wegmarken-geraet-sicherung'].concat(me?['wegmarken-konto-sicherung-'+me]:[]).forEach(function(k){
+    var c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+    if(!c||(c.uid&&me&&c.uid!==me))return;var p=normPost(c.post||{}),hit=false,q=p.profile||{},n=post.profile||{};
+    (c.friends||[]).forEach(function(f){if(f&&f.id&&!f.example&&!f.del&&!hf[f.id]&&!fr[f.id]){fr[f.id]=1;o.friends.push(f);hit=true}});
+    p.trips.forEach(function(t){if(t&&!ht[t.id]&&!trips[t.id]){trips[t.id]=1;o.trips++;hit=true}});
+    Object.keys((p.loft||{}).dex||{}).forEach(function(d){if(!hd[d]&&!dx[d]){dx[d]=1;o.pigeons++;hit=true}});
+    if(q.name&&!n.name||q.photo&&!n.photo){o.prof=true;hit=true}
+    if(hit){P=P?mergePosts(P,p):p;at=Math.max(at,+c.at||0)}
+  });
+  if(!P)return null;o.post=P;o.at=at;return o;
+}
 /* Ist der Konto-Stand c gegenüber dem Gerät d offensichtlich zurückgesetzt? Bis v166 konnte ein neu angemeldetes Gerät Profil, Reisen, Tauben und Punkte im Konto leeren. Einzelnes Löschen zählt nicht. */
 function postLost(d,c){
   if(!d||!c)return false;
@@ -6296,13 +6311,28 @@ function accLoad(){
 }
 /* Konto ist leer: nicht stumm eine leere App zeigen. Neues Konto nur kleiner Hinweis (Freunde, Ich), älteres Konto einmal ein Fenster. */
 function accEmpty(){return store.mode==='cloud'&&!!store.emptyAcc&&!realFriends().length&&!(store.post.trips||[]).length&&!store.post.profile}
-function accHint(){return accEmpty()?'<div class="banner acchint"><span>'+L('In diesem Konto ist noch nichts gespeichert.','Nothing is saved in this account yet.')+'</span> <button type="button" class="btn sm" data-accmiss>'+L('Schon mal Waypals benutzt?','Used Waypals before?')+'</button></div>':''}
+function copyNow(){if(store.mode==='cloud'&&!store.postReady||store.mode==='pending')return null;return oldCopy(circle.me,store.friends,store.bin,store.post)}
+function copyBox(c){
+  var d='';try{d=c.at?new Date(c.at).toLocaleDateString(APP_LOC,{day:'numeric',month:'short',year:'numeric'}):''}catch(e){}
+  var l=[];if(c.prof)l.push(L('Profil','Profile'));if(c.trips)l.push(L('Reisen','Trips')+': '+c.trips);if(c.friends.length)l.push(L('Menschen','People')+': '+c.friends.length);if(c.pigeons)l.push(L('Tauben','Pigeons')+': '+c.pigeons);
+  return '<div class="banner"><b>'+L('Ältere Kopie auf diesem Gerät gefunden','Older copy found on this device')+(d?' ('+d+')':'')+'</b><br>'+esc(l.join(' · '))+'<div class="btnrow"><button type="button" class="btn pri sm" data-am="copy-back">'+L('Fehlendes wiederherstellen','Restore what is missing')+'</button></div></div>';
+}
+function copyBack(){
+  var c=copyNow();if(!c)return;
+  c.friends.forEach(function(f){store.save(Object.assign({},f))});
+  store.post=mergePosts(store.post,c.post);store.savePost();renderMain();
+  toast(L('Die fehlenden Einträge sind wieder da.','The missing entries are back.'),6000);
+}
+var lostC;/* einmal je Start prüfen, sobald das Konto geladen ist */
+function copyLost(){if(lostC===undefined){if(store.mode==='pending'||store.mode==='cloud'&&!store.postReady)return false;var c=copyNow();lostC=!!(c&&(c.prof||postLost(c.post,store.post)))}return lostC&&!!copyNow()}
+function accHint(){return copyLost()?'<div class="banner acchint"><span>'+L('Ältere Kopie auf diesem Gerät gefunden','Older copy found on this device')+'</span> <button type="button" class="btn sm" data-accmiss>'+L('Ansehen','View')+'</button></div>':accEmpty()?'<div class="banner acchint"><span>'+L('In diesem Konto ist noch nichts gespeichert.','Nothing is saved in this account yet.')+'</span> <button type="button" class="btn sm" data-accmiss>'+L('Schon mal Waypals benutzt?','Used Waypals before?')+'</button></div>':''}
 function accHow(){var a=window.WAYPALS_AUTH||{},m='';try{m=(JSON.parse(localStorage.getItem('waypals-lastlogin')||'null')||{}).m}catch(e){}
   var w={google:'Google',apple:'Apple',mail:L('E-Mail-Link','email link')}[m]||'',ml=/@privaterelay\.appleid\.com$/i.test(a.email||'')?L('versteckte E-Mail-Adresse','hidden email address'):a.email||'';
   return w&&ml?w+' ('+ml+')':w||ml}
 function openAccMiss(){
-  var how=accHow(),empty=accEmpty(),url=location.origin+location.pathname;
+  var cp=copyNow(),how=accHow(),empty=accEmpty(),url=location.origin+location.pathname;
   var el=openSheet('<div class="chooser accmiss"><h2 class="h2">'+(empty?L('In diesem Konto ist noch nichts gespeichert','Nothing is saved in this account yet'):L('Fehlen dir Einträge?','Are entries missing?'))+'</h2>'+
+    (cp?copyBox(cp):'<p class="hint">'+L('Auf diesem Gerät liegt keine ältere Kopie mit fehlenden Einträgen.','There is no older copy with missing entries on this device.')+'</p>')+
     (how?'<p class="hint">'+LT('Angemeldet mit: {0}','Signed in with: {0}',['<b>'+esc(how)+'</b>'])+'</p>':'')+
     '<p>'+L('Hast du Waypals vorher auf der Website oder mit einer anderen Anmeldung benutzt?','Did you use Waypals on the website before, or with a different sign-in?')+'</p>'+
     '<div class="tell"><p><b>'+L('Andere Anmeldung','Different sign-in')+'</b></p><p class="hint">'+L('Google, Apple und E-Mail-Link können verschiedene Konten sein, vor allem mit versteckter E-Mail-Adresse bei Apple. Melde dich so an wie früher.','Google, Apple and email link can be different accounts, especially with a hidden email address at Apple. Sign in the way you did before.')+'</p><button type="button" class="btn pri" data-am="other">'+L('Andere Anmeldung probieren','Try a different sign-in')+'</button></div>'+
@@ -6310,6 +6340,7 @@ function openAccMiss(){
     '<button type="button" class="btn ghost" data-am="x">'+(empty?L('Ich bin neu hier','I am new here'):L('Schließen','Close'))+'</button></div>','chooser-wrap',true);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-am]');if(!b)return;var k=b.getAttribute('data-am');
     if(k==='copy'){copyText(url);return}
+    if(k==='copy-back'){closeSheet(el);copyBack();return}
     closeSheet(el);if(k==='other'){try{localStorage.removeItem('waypals-lastlogin')}catch(x){}window.WAYPALS_AUTH.signOut()}});
 }
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-accmiss]'))openAccMiss()});
@@ -7818,7 +7849,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=168;/* gleiche Nummer wie V in sw.js */
+var APP_VER=169;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
