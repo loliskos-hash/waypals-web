@@ -255,6 +255,7 @@ textarea.ruled:focus{box-shadow:none}
 
 /* Sheets */
 .sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background-color:var(--paper);background-image:radial-gradient(50rem 24rem at 100% -8%,var(--g1),transparent 62%);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nosave{flex:none;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:8px 12px;border:0;border-radius:14px;background:#B3261E;color:#fff;font:inherit;font-size:.82rem;line-height:1.3;text-align:start;cursor:pointer;position:relative;z-index:7}#nosave[hidden]{display:none}#nosave svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nosave span{flex:1;min-width:0}#nosave b{display:block}#nosave i{flex:none;font-style:normal;font-weight:700;background:#fff;color:#8C1D18;border-radius:99px;padding:6px 12px}#app.mapfull #nosave{border-radius:0;margin:0;padding-inline:20px}
 .offl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:999;width:max-content;max-width:92vw;background:#2D2A3E;color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;pointer-events:none;text-align:center}
 :root[data-txtbig] #main:not(.mapmain),:root[data-txtbig] .sheet-in,:root[data-txtbig] #toast{zoom:1.15}
 .sheet-in{align-content:start;max-width:640px;margin:0 auto;padding:0 16px 48px;display:grid;gap:22px}
@@ -788,6 +789,7 @@ wpStep(1)})();
     <span id="sync" class="chip" aria-live="polite"><i></i><b style="font-weight:500">Lädt …</b></span>
   </header>
   <main id="main"></main>
+  <button id="nosave" type="button" hidden></button>
   <nav class="tabs" aria-label="Hauptnavigation">
     <button class="tab" data-tab="map" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7 9 4Z"/><path d="M9 4v13M15 7v12.5"/></svg><span class="lbl">Karte</span></button>
         <button class="tab" data-tab="people" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 3.8 1.6 4.3 4.3"/></svg><span class="lbl">Freunde</span></button>
@@ -4799,13 +4801,22 @@ var store={
     onChange();
     if(!this.col)return Promise.resolve();
     if(!this.postReady){this.postDirty=true;return Promise.resolve()}
-    var at=this.post.savedAt,own=circle.me;return this.col.doc('_post').set(JSON.parse(JSON.stringify(this.post))).then(function(){postBaseSet(own,at)}).catch(function(){toast(_t('Die Post konnte nicht im Konto gespeichert werden.'))});
+    var at=this.post.savedAt,own=circle.me;return this.put('_post',JSON.parse(JSON.stringify(this.post))).then(function(){postBaseSet(own,at)}).catch(function(){toast(_t('Die Post konnte nicht im Konto gespeichert werden.'))});
+  },
+  /* Schreibt ins Konto und merkt sich, was nicht ankam (rote Leiste, Antippen versucht es erneut) */
+  failed:{},
+  put:function(id,d){
+    var self=this;return this.col.doc(id).set(d).then(function(){if(self.failed[id]){delete self.failed[id];nsPaint()}},function(e){self.failed[id]=d;nsPaint();throw e});
+  },
+  retry:function(){
+    var self=this;return Promise.all(Object.keys(this.failed).map(function(id){return id==='_post'?self.savePost():self.put(id,self.failed[id]).catch(function(){})}));
   },
   removePostItem:function(id){this.post.posts=(this.post.posts||[]).filter(function(p){return p.id!==id});this.savePost()},
   /* Schreibt ins Gerätespeicher; bei vollem Speicher ohne Konto deutlich warnen (sonst ist der neue Eintrag nach dem Schließen weg) */
   lsFull:function(k,v){
-    try{localStorage.setItem(k,v);return true}catch(e){}
+    try{localStorage.setItem(k,v);if(this.full&&this.full===k){this.full='';nsPaint()}return true}catch(e){}
     if(this.col||(this.mode==='cloud'))return false;
+    this.full=k;nsPaint();
     var n=Date.now();if(!this.fullAt||n-this.fullAt>30000){this.fullAt=n;toast(L('Speicher voll: Neues geht beim Schließen der App verloren. Bitte unter Einstellungen ein Backup speichern, alte Fotos löschen oder mit Konto anmelden.','Storage full: new entries are lost when the app closes. Please save a backup in Settings, delete old photos or sign in.'),9000)}
     return false;
   },
@@ -4821,7 +4832,7 @@ var store={
     this.saveLocal();this.bin=[f].concat(this.bin.filter(function(x){return x.id!==id}));this.saveBin();onChange();
     if(!this.col)return;
     var data=JSON.parse(JSON.stringify(f));delete data.id;
-    this.col.doc(id).set(data).catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
+    this.put(id,data).catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
   },
   restore:function(id){
     var f=this.bin.find(function(x){return x.id===id});if(!f)return;
@@ -4931,7 +4942,7 @@ var store={
             if(!cache){if(!prevOwner)try{localStorage.setItem('wegmarken-owner',id)}catch(e){}
               if(!merged){merged=true;
                 var ped=snap.docs.find(function(d){return d.id==='_post'});self.emptyAcc=!all.length&&!self.friends.some(function(f){return f&&!f.example})&&!hasPost(normPost(ped&&ped.data()||{}))&&!hasPost(self.post);
-                var put=keep.concat(ups).map(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;return self.col.doc(f.id).set(d)});
+                var put=keep.concat(ups).map(function(f){var d=JSON.parse(JSON.stringify(f));delete d.id;return self.put(f.id,d)});
                 if(put.length)Promise.all(put).then(function(){toast(L('Deine Einträge von diesem Gerät sind jetzt in deinem Konto gesichert.','Your entries from this device are now saved in your account.'),5000)},function(){toast(L('Nicht alle Einträge konnten ins Konto übernommen werden. Sie bleiben auf diesem Gerät, die App versucht es beim nächsten Öffnen erneut.','Not all entries could be added to your account. They stay on this device and the app will try again next time you open it.'),9000)});
                 lsW(bkKey,null)}
               synced={};all.forEach(function(f){synced[f.id]=1});lsW(synKey,synced);
@@ -4985,13 +4996,14 @@ var store={
     this.saveLocal();onChange();
     if(!this.col)return Promise.resolve();
     var data=JSON.parse(JSON.stringify(f));delete data.id;
-    return this.col.doc(f.id).set(data).catch(function(e){
+    return this.put(f.id,data).catch(function(e){
       toast(e&&e.code==='quota_exceeded'?_t('Speicher voll. Lösche alte Fotos oder Einträge.'):_t('Im Konto speichern hat nicht geklappt. Der Eintrag liegt nur auf diesem Gerät.'));
     });
   },
   remove:function(id){
     this.friends=this.friends.filter(function(x){return x.id!==id});this.saveLocal();onChange();
     if(!this.col)return Promise.resolve();
+    delete this.failed[id];nsPaint();
     return this.col.doc(id).delete().catch(function(){toast(_t('Löschen im Konto hat nicht geklappt.'))});
   }
 };
@@ -6314,6 +6326,32 @@ function accAsk(){
 function webOnly(){return noAcc()&&!isStandalone()&&pushIOS()&&store.unsaved()}
 function webTxt(){return L('Die iPhone-App hat einen eigenen Speicher. Melde dich hier zuerst an und danach in der App genauso, dann sind deine Einträge auch dort.','The iPhone app has its own storage. Sign in here first and then the same way in the app, and your entries will be there too.')}
 function noAcc(){try{return window.WAYPALS_AUTH===null&&!!localStorage.getItem('waypals-localmode')}catch(e){return false}}
+/* Rote Leiste über der Navigation: sichtbar, solange etwas nicht im Konto gesichert wird. Bewusst nicht wegklickbar. */
+function nsState(){
+  if(store.mode==='pending')return '';
+  if(window.WAYPALS_AUTH)return store.mode==='local'?'conn':Object.keys(store.failed).length?'fail':'';
+  if(store.mode!=='local'||window.WAYPALS_AUTH!==null)return '';
+  return store.full?'full':noAcc()||store.unsaved()?'acc':'';
+}
+function nsPaint(){
+  var b=document.getElementById('nosave');if(!b)return;
+  var k=nsState(),t={
+    acc:[L('Nicht angemeldet','Not signed in'),isStandalone()?L('Nur auf diesem Gerät gespeichert','Saved only on this device'):L('Nur in diesem Browser gespeichert','Saved only in this browser'),L('Anmelden','Sign in')],
+    full:[L('Speicher voll – Neues wird nicht gespeichert','Storage full – new entries are not saved'),L('Melde dich an, dann wird es im Konto gesichert.','Sign in to save it to your account.'),L('Anmelden','Sign in')],
+    conn:[L('Keine Verbindung zu deinem Konto','No connection to your account'),L('Neues liegt gerade nur auf diesem Gerät.','New entries are only on this device for now.'),L('Neu laden','Reload')],
+    fail:[L('Nicht im Konto gespeichert','Not saved to your account'),L('Etwas liegt nur auf diesem Gerät.','Something is only on this device.'),L('Nochmal versuchen','Try again')]
+  }[k];
+  var h=t?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5ZM12 10v4.5M12 17.3v.1"/></svg><span><b>'+t[0]+'</b>'+t[1]+'</span><i>'+t[2]+'</i>':'';
+  if(b._h!==h){b._h=h;b.innerHTML=h}
+  if(b.hidden!==!t){b.hidden=!t;try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+  if(t)$('#sync').style.display='none';
+}
+document.getElementById('nosave').addEventListener('click',function(){
+  var k=nsState();
+  if(k==='conn')location.reload();
+  else if(k==='fail'){store.retry().then(function(){if(!nsState())toast(L('Jetzt ist alles im Konto gesichert.','Everything is saved to your account now.'))})}
+  else if(k)unLogin(noAcc()?'':'#');
+});
 var saT=0;
 function saveAsk(ms){clearTimeout(saT);saT=setTimeout(saveAsk2,ms||6000)}
 function saveAsk2(){
@@ -7780,7 +7818,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=167;/* gleiche Nummer wie V in sw.js */
+var APP_VER=168;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -10284,7 +10322,7 @@ function onChange(){
   var chip=$('#sync');
   var txt=store.mode==='cloud'?_t('In deinem Konto gespeichert'):store.mode==='local'?_t('Nur auf diesem Gerät'):_t('Lädt …');
   chip.className='chip'+(store.mode==='cloud'?' cloud':'');chip.style.display=store.mode==='cloud'?'none':'';chip.innerHTML='<i></i><b style="font-weight:500">'+txt+'</b>';
-  syncMap();try{plusCheck()}catch(e){}
+  nsPaint();syncMap();try{plusCheck()}catch(e){}
   if(S.tab==='map')paintMapInfo();else if(refreshPeople)refreshPeople();
   repaints.slice().forEach(function(fn){fn()});
 }
