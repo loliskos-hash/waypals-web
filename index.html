@@ -678,9 +678,10 @@ html[dir=rtl] .mtc,html[dir=rtl] .sbar .btn.ghost>svg.ic:first-child{transform:s
 .avdet .avprev{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:1;margin-top:0;padding:4px;box-shadow:0 8px 10px -8px rgba(0,0,0,.35)}.avdet .avprev .p3,.avdet .avprev svg,.avdet .avprev canvas{height:132px;width:auto;max-width:100%}
 .ave{--avbg:var(--paper)}.avdet .ave{--avbg:var(--sheet)}
 .ave .avhead{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:2;background:var(--avbg);padding:4px 0 10px;margin:0 -2px;box-shadow:0 10px 10px -12px rgba(0,0,0,.35)}
-.ave .avstg{position:relative;height:236px;border-radius:24px;border:1.5px solid var(--line);overflow:hidden;display:grid;place-items:end center;background:radial-gradient(ellipse 60% 18% at 50% 92%,rgba(60,40,10,.18),transparent 70%),radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--marker) 26%,var(--sheet)) 0,color-mix(in srgb,var(--marker) 10%,var(--sheet)) 45%,var(--sheet) 100%)}
-.ave .avcv{display:grid;place-items:end center;height:100%;width:100%}.ave .avcv canvas{display:block;margin-bottom:2px}.ave .avcv svg{width:auto;height:220px}
-.ave .avhint{position:absolute;left:14px;top:12px;margin:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}.ave .no3d .avhint,.ave .no3d .avvw{display:none}
+.ave .avstg{position:relative;height:266px;border-radius:24px;border:1.5px solid var(--line);overflow:hidden;display:grid;place-items:end center;background:radial-gradient(ellipse 60% 16% at 50% 82%,rgba(60,40,10,.18),transparent 70%),radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--marker) 26%,var(--sheet)) 0,color-mix(in srgb,var(--marker) 10%,var(--sheet)) 45%,var(--sheet) 100%)}
+.ave .avcv{display:grid;place-items:end center;height:100%;width:100%}.ave .avcv canvas{display:block;margin-bottom:34px}.ave .avcv svg{width:auto;height:220px}
+.ave .avcv.avbz{position:relative}.ave .avcv.avbz::after{content:'';position:absolute;left:16px;bottom:16px;width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--pen);animation:avld 1s linear infinite}.ave .avld{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--pen);align-self:center;animation:avld 1s linear infinite}@keyframes avld{to{transform:rotate(360deg)}}
+.ave .avhint{position:absolute;left:14px;top:12px;margin:0;max-width:78px;line-height:1.35;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}.ave .no3d .avhint,.ave .no3d .avvw{display:none}
 .ave .avtool{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 .ave .avib{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);display:grid;place-items:center;padding:0}.ave .avib .ic{width:19px;height:19px}.ave .avib:disabled{opacity:.4}
 .ave .avvw{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--sheet) 88%,transparent);border:1px solid var(--line)}
@@ -4190,7 +4191,7 @@ function avDefaults(name){
   return {skin:h%6,hair:(h>>3)%6,hc:(h>>6)%8,top:(h>>9)%3,tc:(h>>11)%8,pants:(h>>14)%6,bt:(h>>17)%2,ey:0,ec:0,br:0,mo:0,no:0,fk:0,be:0,gl:0,ha:0,hk:0,ac:0,bc:0,cl:0,bd:0,bu:0,wd:0};
 }
 function avFull(av,name){return Object.assign(avDefaults(name),av||{})}
-function figSVG(m,id,o){if(m&&m.photo)m=Object.assign({},m,{photo:''});if(!F3.fail&&!(m&&m.photo)&&!(o&&o.flat))return f3Wrap(m,id,o);return figSVG2D(m,id,o)}
+function figSVG(m,id,o){if(m&&m.photo)m=Object.assign({},m,{photo:''});if(!f3No()&&!(m&&m.photo)&&!(o&&o.flat))return f3Wrap(m,id,o);return figSVG2D(m,id,o)}
 function figSVG2D(m,id,o){
   o=o||{};var a=avFull(m.av,m.name);if(a.hair>9)a=Object.assign({},a,{hair:[0,0,0,6,5,5,0,4,3,7,8,0,0,0,0,0][a.hair-10]||0});var sk=AV_SKIN[a.skin],hc=AV_HAIRC[a.hc],TC=AV_TOPC[a.tc]||AV_TOPC[0],tc=TC.c,tcD=TC.d,pc=AV_PANTS[a.pants]||AV_PANTS[0],DK='#2D2A3E',LIP='#8C2F3C';
   var u='f'+id,P='';
@@ -4329,6 +4330,7 @@ var AV_IC={face:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 1
 function avIc(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+AV_IC[n]+'</svg>'}
 function avatarEditor(host,st){
   var tab='face',lv=null,hist=[],view=0,wdHold=false;
+  var seen=false,sio=null;
   function tr(x){return avTr(st.lang||'de',x)}
   function th(k,v){var i=AV_TH_OFF[k]+v;return 'background-position:'+((i%10)/9*100).toFixed(3)+'% '+(Math.floor(i/10)/7*100).toFixed(3)+'%'}
   function grp(label,inner){return '<div class="avrow" role="group" aria-label="'+esc(label)+'"><span>'+esc(label)+'</span>'+inner+'</div>'}
@@ -4376,8 +4378,11 @@ function avatarEditor(host,st){
   function fig(){return {name:st.name||'?',photo:st.photo,av:avFull(st.av,st.name)}}
   function stage(){
     var pv=$('.avcv',host),fm=fig();
+    /* Erst laden, wenn der Editor wirklich zu sehen ist (im Profil ist er zugeklappt) */
+    if(!seen){if(!sio){try{sio=new IntersectionObserver(function(es){if(es[es.length-1].isIntersecting){sio.disconnect();seen=true;stage()}});sio.observe(host)}catch(e){seen=true}}if(!seen)return}
     if(!st.photo&&!F3.fail&&F3.prog){if(!lv||!lv.el.isConnected){lv=f3Live(pv,fm,184,230,false);if(lv&&lv.view)lv.view(VIEWS[view][1])}else lv.set(fm)}
-    else{lv=null;pv.innerHTML=figSVG2D(fm,'ed'+Math.random().toString(36).slice(2,6));if(!st.photo&&!F3.fail)f3Ready(function(ok){if(ok&&pv.isConnected)stage()})}
+    else if(!st.photo&&!F3.fail){lv=null;if(!$('.avld',pv)){pv.innerHTML='<i class="avld" aria-hidden="true"></i>';F3.h0=f3HK(f3Uni(f3Av(fm)));f3Ready(function(){if(pv.isConnected)stage()})}}
+    else{lv=null;pv.innerHTML=figSVG2D(fm,'ed'+Math.random().toString(36).slice(2,6))}
     $('.avstg',host).classList.toggle('no3d',!lv);
   }
   function paint(){
@@ -5152,9 +5157,9 @@ var ISO_DE={"Afghanistan":"AF","Albanien":"AL","Algerien":"DZ","Andorra":"AD","A
 function homeFlag(f){var c='';try{c=countryOfPlace(f.home||'',f.homeLat,f.homeLon)}catch(e){}var k=ISO_DE[c];if(!k||k==='XK')return '';return String.fromCodePoint(127397+k.charCodeAt(0),127397+k.charCodeAt(1))}
 function avatarFlag(f){var fl=f.example?'':homeFlag(f);return '<span class="avw">'+avatar(f)+(fl?'<i class="avfl" aria-hidden="true">'+fl+'</i>':'')+'</span>'}
 function avatar(f){
-  if(f.photo&&f.av&&!F3.fail)return '<span class="av avflip" style="--fd:-'+(hue(f.name||'?')%10)+'s"><i><span class="avf"><img class="av" src="'+esc(f.photo)+'" alt=""></span><span class="avb">'+f3Bust(f)+'</span></i></span>';
+  if(f.photo&&f.av&&!f3No())return '<span class="av avflip" style="--fd:-'+(hue(f.name||'?')%10)+'s"><i><span class="avf"><img class="av" src="'+esc(f.photo)+'" alt=""></span><span class="avb">'+f3Bust(f)+'</span></i></span>';
   if(f.photo)return '<img class="av" src="'+esc(f.photo)+'" alt="">';
-  if(f.av&&!F3.fail)return f3Bust(f);
+  if(f.av&&!f3No())return f3Bust(f);
   return '<span class="av ph" style="--h:'+hue(f.name||'?')+'" aria-hidden="true">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</span>';
 }
 function bindHold(btn,ms,cb){
@@ -5653,7 +5658,7 @@ function rcFig(f,cb){
       if(v.indexOf('xmlns=')<0)v=v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');v=v.replace('<svg ','<svg width="'+Math.round(+b[2]*k)+'" height="375" ');
       im.onload=function(){var c=document.createElement('canvas');c.width=300;c.height=375;var w=Math.min(300,+b[2]*k);c.getContext('2d').drawImage(im,(300-w)/2,0,w,375);cb(c)};im.onerror=function(){cb(null)};
       im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)}catch(e){cb(null)}};
-  if(rcSlow||F3.fail){flat();return}
+  if(rcSlow||f3No()){flat();return}
   var tm=setTimeout(function(){rcSlow=true;flat()},9000);
   try{figCanvas(f,300,375,function(c){clearTimeout(tm);rcSlow=false;if(done)return;if(!c){flat();return}done=true;cb(c)})}catch(e){clearTimeout(tm);flat()}
 }
@@ -7856,7 +7861,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=170;/* gleiche Nummer wie V in sw.js */
+var APP_VER=171;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
@@ -12352,7 +12357,9 @@ function p3Live(box,skin,w,h){
 function d3On(){try{if(PREF.d3==='1')return true;if(PREF.d3==='0')return false;return false;
   if((navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2))return false;
   return !!((window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true||/^android-app:/.test(document.referrer||''))}catch(e){return false}}
-var F3={prog:null,fail:!d3On(),reg:{},sheet:{},q:[],run:false,sp:{},spw:{}};
+/* off = Figuren in Listen und Karten einfach (2D) zeigen; fail = das Gerät kann kein 3D. Der Figuren-Editor und der Sticker sind immer 3D, solange fail nicht gilt */
+function f3No(){return F3.fail||F3.off}
+var F3={prog:null,fail:false,off:!d3On(),reg:{},sheet:{},q:[],run:false,sp:{},spw:{}};
 var F3_FS=[
 'precision highp float;',
 '#define WPV 97',
@@ -12665,9 +12672,6 @@ P3_PRE,
 'float yS(float y){if(y>.2)return y;float wB=.2-.8*1.25;if(y>wB)return .2+(y-.2)/1.25;float wC=wB-.85*1.6;if(y>wC)return -.6+(y-wB)/1.6;return -1.45+(y-wC);}',
 'vec2 map(vec3 p){return map0(vec3(p.x,yS(p.y),p.z));}',
 'void anim(){float t=uT;gBob=.022*sin(TAU*t);gNod=.03*sin(TAU*t+.6);gBlink=clamp(abs(t-.62)*16.-.4,.08,1.);gArm=.06+.06*sin(TAU*t);}',
-'vec3 calcN(vec3 p){vec2 e=vec2(.004,-.004);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}',
-'float shadow(vec3 ro,vec3 rd){float res=1.,t=.04;for(int i=0;i<14;i++){float h=map(ro+rd*t).x;res=min(res,8.*h/t);t+=clamp(h,.05,.4);if(res<.01||t>5.)break;}return clamp(res,0.,1.);}',
-'float occl(vec3 p,vec3 n){float o=0.,sc=1.;for(int i=0;i<4;i++){float h=.03+.12*float(i);float d=map(p+h*n).x;o+=(h-d)*sc;sc*=.8;}return clamp(1.-1.6*o,0.,1.);}',
 'float eEll(vec2 p,vec2 r){return length(p/r)-1.;}',
 'float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}',
 'vec3 face(vec3 c,vec2 uv){',
@@ -12701,10 +12705,20 @@ P3_PRE,
 ' anim();vec2 uv=(2.*gl_FragCoord.xy-uRes)/uRes.y;',
 ' vec3 ro=vec3(0.,uCam.x,11.5),ta=vec3(0.,uCam.x,0.);vec3 ww=normalize(ta-ro),uu=normalize(cross(ww,vec3(0.,1.,0.))),vv=cross(uu,ww);vec3 rd=normalize(uv.x*uu+uv.y*vv+uCam.y*ww);',
 ' vec3 bc=vec3(0.,.25,0.);float b=dot(bc-ro,rd);float h=dot(bc-ro,bc-ro)-b*b;float R=uCam.z;',
-' float t=0.,hit=-1.;vec2 m=vec2(0.);',
-' if(h<R*R){t=b-sqrt(R*R-h);for(int i=0;i<80;i++){vec3 p=ro+rd*t;m=map(p);if(m.x<.0015){hit=1.;break;}t+=m.x*.85;if(t>b+R)break;}}',
+/* Eine einzige Schleife mit einem einzigen map(): Strahl, Treffer, Normale, Schatten, Umgebungslicht nacheinander.
+   map() stand vorher achtmal im Programm (wird überall eingesetzt), das Übersetzen dauerte dadurch ein Vielfaches */
+' float t=0.,hit=-1.;vec2 m=vec2(0.);vec3 L=normalize(vec3(-.5,.8,.7)),P=vec3(0.),n=vec3(0.),hq=vec3(0.),dn=vec3(0.);float fz=0.,k=0.,sh=1.,st=.04,ao=0.,sc=1.;',
+' if(h<R*R){t=b-sqrt(R*R-h);for(int i=0;i<104;i++){',
+'  vec3 s;if(fz<.5)s=ro+rd*t;else if(fz<1.5)s=P;else if(fz<2.5){dn=k<.5?vec3(.004,-.004,-.004):(k<1.5?vec3(-.004,-.004,.004):(k<2.5?vec3(-.004,.004,-.004):vec3(.004)));s=P+dn;}else if(fz<3.5)s=P+n*.01+L*st;else s=P+(.03+.12*k)*n;',
+'  vec2 d=map(s);',
+'  if(fz<.5){if(d.x<.0015){hit=1.;P=s;fz=1.;}else{t+=d.x*.85;k+=1.;if(t>b+R||k>79.5)break;}}',
+'  else if(fz<1.5){m=d;hq=gQ;fz=2.;k=0.;}',
+'  else if(fz<2.5){n+=dn*d.x;k+=1.;if(k>3.5){n=normalize(n);fz=3.;k=0.;}}',
+'  else if(fz<3.5){sh=min(sh,8.*d.x/st);st+=clamp(d.x,.05,.4);k+=1.;if(sh<.01||st>5.||k>13.5){sh=clamp(sh,0.,1.);fz=4.;k=0.;}}',
+'  else{ao+=(.03+.12*k-d.x)*sc;sc*=.8;k+=1.;if(k>3.5){ao=clamp(1.-1.6*ao,0.,1.);break;}}',
+' }}',
 ' vec4 col=vec4(0.);',
-' if(hit>0.){vec3 p=ro+rd*t;vec3 n=calcN(p);m=map(p);vec3 hq=gQ;vec3 pm=ry(vec3(p.x,yS(p.y),p.z),-uYaw);float mt=m.y;vec3 alb=uSkin;',
+' if(hit>0.){vec3 p=P;vec3 pm=ry(vec3(p.x,yS(p.y),p.z),-uYaw);float mt=m.y;vec3 alb=uSkin;',
 '  if(mt<1.5)alb=uSkin;else if(mt<2.5)alb=uHair;else if(mt<3.5)alb=uTopC;else if(mt<4.5)alb=uTopD;else if(mt<5.5)alb=uPants;else if(mt<6.5)alb=vec3(.14,.13,.18);else if(mt<7.5)alb=uHatC;else if(mt<8.5)alb=uHatD;else if(mt<9.5)alb=uAcc;else if(mt<10.5)alb=vec3(.96,.94,.9);else if(mt<11.5)alb=uBP;else if(mt<12.5)alb=vec3(.14,.14,.18);else if(mt>15.5&&mt<16.5)alb=vec3(.93,.74,.32);else if(mt>16.5&&mt<17.5)alb=vec3(.32,.24,.16);',
 '  else if(mt<13.5){vec2 tp=vec2(atan(pm.x,pm.z)*1.1,pm.y*1.6);vec2 f=fract(tp);float s1=step(.62,f.x),s2=step(.62,f.y);alb=uTopC;alb=mix(alb,uTopD,.75*max(s1,s2));alb=mix(alb,uTopD*.7,.6*s1*s2);float th=max(step(abs(f.x-.3),.025),step(abs(f.y-.3),.025));alb=mix(alb,uAcc,.85*th);}',
 '  else if(mt<14.5){alb=vec3(.58,.57,.52)*(.9+.1*step(.5,fract(pm.y*14.)));if(uC.x>1.5&&uC.x<2.5&&pm.y>-1.26&&pm.y<-1.2)alb=vec3(.2,.38,.24);}',
@@ -12737,7 +12751,7 @@ P3_PRE,
 '  if(mt<1.5){float hh=length(hq/vec3(.9,.95,.88));if(hq.z>.1&&hh<1.1&&hq.y>-.78)alb=face(alb,vec2(hq.x/.84,hq.y/.88));}',
 '  if(mt<1.5&&uD.w>15.5){float tt=floor(uD.w/16.+.01);vec3 ap=vec3(abs(pm.x)/gBW,pm.y,pm.z/gBW);vec3 s0=vec3(.6,.52+gBob,0.),s1=vec3(.8,-.4,.1);vec3 sd=s1-s0;float ta=clamp(dot(ap-s0,sd)/dot(sd,sd),0.,1.);float dr=length(ap-s0-sd*ta);if(ap.x>.5&&dr<.2){float ink=0.;if(tt<1.5)ink=max(max(step(abs(ta-.62),.012),step(abs(ta-.74),.012)),step(abs(ta-.68-.025*sin(ap.z*60.+ap.y*20.)),.01));else if(tt<2.5)ink=step(.75,abs(sin(ta*34.+3.*sin(ap.z*16.+ta*9.))))*step(.12,ta)*step(ta,.86);else{vec2 hc=vec2((ap.x-s0.x-sd.x*ta)/.06,(.67-ta)/.06+.2);hc.x=abs(hc.x);float hk=hc.x*hc.x+hc.y*hc.y-1.;float hh=hk*hk*hk-hc.x*hc.x*hc.y*hc.y*hc.y;ink=step(hh,0.)*step(.0,ap.z);}alb=mix(alb,vec3(.16,.2,.3),.75*ink);if(tt>2.5&&ink>.5)alb=vec3(.72,.16,.2);}}',
 '  if(mt>1.5&&mt<2.5){float ang=atan(hq.x,hq.z);alb*=.94+.06*sin(ang*14.+hq.y*3.);if(uA.x>20.5&&uA.x<31.5&&abs(uA.x-26.)>.5&&abs(uA.x-29.)>.5&&hq.y<.5)alb=mix(uSkin*.94,alb,smoothstep(-.45,.42,hq.y));}',
-'  vec3 L=normalize(vec3(-.5,.8,.7));float ndl=dot(n,L);float dif=mt<1.5?clamp((ndl+.4)/1.4,0.,1.):clamp(ndl*.82+.18,0.,1.);float sh=shadow(p+n*.01,L);float ao=occl(p,n);',
+'  float ndl=dot(n,L);float dif=mt<1.5?clamp((ndl+.4)/1.4,0.,1.):clamp(ndl*.82+.18,0.,1.);',
 '  float isH=step(1.5,mt)*step(mt,2.5);vec3 HT=vec3(0.);',
 '  if(isH>.5){float ph=atan(hq.x,hq.z);float cid=floor(ph*24./TAU);alb*=.9+.18*hash1(cid+uA.x);alb*=.84+.16*(.5+.5*sin(ph*95.+sin(hq.y*7.)*3.));alb*=mix(.72,1.,smoothstep(-.4,.9,length(hq)-.86+hq.y*.15));vec3 th=normalize(vec3(cos(ph),0.,-sin(ph)));HT=normalize(cross(th,ry(n,-uYaw)));HT=ry(HT,uYaw);}',
 '  vec3 amb=mix(vec3(.52,.48,.6),vec3(.97,.98,1.),.5+.5*n.y);',
@@ -12768,7 +12782,10 @@ function f3Uni(a){
     A:[a.hair,top,a.ey,a.br],B:[a.mo,a.no,a.be,a.ha],C:[cost,a.gl,(a.ac?1:0)+2*(a.jw||0),(a.bt?1:0)+2*(a.sh||0)],D:[sleeve,leg,wide,(a.fk?1:0)+2*(a.wd||0)+16*(a.tt||0)]};
 }
 var F3_UN=['uRes','uT','uYaw','uCam','uSkin','uHair','uTopC','uTopD','uPants','uEye','uHatC','uHatD','uAcc','uBP','uA','uB','uC','uD'];
-function f3Src(h){return F3_FS.replace('float hair=uA.x,','float hair='+h+'.,')}
+/* Alles, was die Form bestimmt (Frisur, Kleidung, Hut, Bart, Brille …), steht fest im Programm: der Grafiktreiber lässt den Rest weg
+   und übersetzt in Sekunden statt Minuten. Farben, Augen, Mund, Nase, Statur und Tattoo bleiben Uniforms und ändern sich sofort. */
+var F3_FIX=['A.x','A.y','B.z','B.w','C.x','C.y','C.z','C.w','D.x','D.y','D.z'];
+function f3Src(h){var v=h.split(',');return F3_FS.replace(/\bu([ABCD]\.[xyzw])\b/g,function(m,k){var i=F3_FIX.indexOf(k);return i<0?m:'('+(+v[i]||0).toFixed(3)+')'})}
 function f3Obj(pr){var gl=P3.gl,U={};F3_UN.forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});return {pr:pr,U:U}}
 /* Kein Übersetzen mehr im Vordergrund: das große Programm ließ die App beim ersten Öffnen sekundenlang stehen */
 function f3Init(){
@@ -12781,15 +12798,15 @@ function f3Warm(){
   if(F3.prog||F3.fail||F3.warm)return;F3.warm=1;
   function flush(){var q=F3.wq||[];F3.wq=[];q.forEach(function(f){try{f(!!F3.prog)}catch(e){}})}
   if(!p3Init()){F3.fail=true;flush();return}
-  var h0=0;try{h0=f3HK(f3Uni(f3Av(myFig())))}catch(e){}
+  var h0=F3.h0||f3HK(f3Uni(f3Av(myFig())));
   glAsyncProg(P3_VS,f3Src(h0),function(pr){
     if(!pr)F3.fail=true;
     else{F3.prog=f3Obj(pr);F3.sp[h0]=F3.prog}
     flush();
   });
 }
-/* Je Frisur ein eigenes, zugeschnittenes Programm: der Grafiktreiber lässt dann alle anderen Frisuren weg (rund 9× schneller als das große Gesamtprogramm, gleiches Bild) */
-function f3HK(u){var h=+(u&&u.A&&u.A[0]);return isFinite(h)?Math.round(h):0}
+/* Je Aussehen ein eigenes, zugeschnittenes Programm (Schlüssel: die festen Werte aus F3_FIX) */
+function f3HK(u){return F3_FIX.map(function(k){return +u[k.charAt(0)]['xyzw'.indexOf(k.charAt(2))]||0}).join(',')}
 function f3Spec(h,cb){
   if(F3.sp[h])return cb(F3.sp[h]);
   if(F3.sp[h]===null||F3.fail)return cb(F3.prog);
@@ -12797,7 +12814,10 @@ function f3Spec(h,cb){
   if(F3.spw[h]){F3.spw[h].push(cb);return}F3.spw[h]=[cb];
   glAsyncProg(P3_VS,f3Src(h),function(pr){
     var o=pr?f3Obj(pr):null;
-    F3.sp[h]=o;var c=F3.spw[h]||[];delete F3.spw[h];c.forEach(function(f){try{f(o||F3.prog)}catch(e){}});
+    F3.sp[h]=o;
+    /* Nicht unbegrenzt sammeln: das älteste Programm wieder freigeben */
+    var ks=Object.keys(F3.sp);if(ks.length>24){var ol=ks.find(function(k){return k!==h&&F3.sp[k]&&F3.sp[k]!==F3.prog});if(ol){try{P3.gl.deleteProgram(F3.sp[ol].pr)}catch(e){}delete F3.sp[ol]}}
+    var c=F3.spw[h]||[];delete F3.spw[h];c.forEach(function(f){try{f(o||F3.prog)}catch(e){}});
   });
 }
 function f3Draw(u,w,h,t,yaw,bust,sc){
@@ -12932,19 +12952,23 @@ function openSticker(){
 function f3Live(box,m,w,h,bust){
   if(!box||F3.fail||!f3Init())return null;
   var cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;cv.className='p3live-c';cv.style.cssText='width:'+w+'px;height:'+h+'px;touch-action:none;cursor:grab;max-width:100%';
-  var x=cv.getContext('2d'),yaw=0,base=0,vel=0,drag=false,lx=0,t0=performance.now(),idle=0,u=f3Uni(f3Av(m));
-  cv.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation()});
-  cv.addEventListener('pointermove',function(e){if(!drag)return;var d=(e.clientX-lx)*.012;lx=e.clientX;yaw+=d;vel=d});
+  var x=cv.getContext('2d'),yaw=0,base=0,vel=0,drag=false,lx=0,t0=performance.now(),idle=0,u=f3Uni(f3Av(m)),qs=1.2,slow=false,dirty=true,crisp=false,tw=t0,px=new Uint8Array(4);
+  cv.addEventListener('pointerdown',function(e){drag=true;tw=performance.now();lx=e.clientX;vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation()});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;tw=performance.now();var d=(e.clientX-lx)*.012;lx=e.clientX;yaw+=d;vel=d});
   var up=function(){drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   box.innerHTML='';box.appendChild(cv);box.classList.add('p3lv');
   var lp=liveLoop(cv,function(now){
     if(!drag){if(Math.abs(vel)>.002){yaw+=vel;vel*=.88}else{idle+=.033;yaw+=(base+(base?.25:.5)*Math.sin(idle)-yaw)*.08}}
-    var hk=f3HK(u);if(!F3.sp[hk]&&F3.sp[hk]!==null){f3Spec(hk,function(){lp.wake()});return}
+    var hk=f3HK(u),wt=!F3.sp[hk]&&F3.sp[hk]!==null;box.classList.toggle('avbz',wt);if(wt){f3Spec(hk,function(){lp.wake()});return}
     if(F3.pend)return;
-    /* 1,5-fache Auflösung statt doppelt: knapp halb so viel Arbeit, kaum sichtbar */
-    var rw=Math.round(w*1.5),rh=Math.round(h*1.5);f3Draw(u,rw,rh,((now-t0)/1800)%1,yaw,!!bust);x.clearRect(0,0,cv.width,cv.height);x.drawImage(P3.cv,0,0,rw,rh,0,0,cv.width,cv.height);
+    /* Nach 6 Sekunden Ruhe (schwaches Handy: sofort) nicht mehr schaukeln, sondern ein letztes, ganz scharfes Bild zeichnen und stehen lassen */
+    var qn=qs;if((slow||now-tw>6000)&&!dirty&&!drag&&Math.abs(vel)<=.002){idle=0;if(Math.abs(base-yaw)<.02){if(crisp)return;crisp=true;qn=2}}else crisp=false;
+    /* Auflösung passt sich an (höchstens 1,5-fach): ruckelt es, wird gröber gezeichnet */
+    dirty=false;var rw=Math.round(w*qn),rh=Math.round(h*qn),g0=performance.now();f3Draw(u,rw,rh,((now-t0)/1800)%1,yaw,!!bust);x.clearRect(0,0,cv.width,cv.height);x.drawImage(P3.cv,0,0,rw,rh,0,0,cv.width,cv.height);
+    try{P3.gl.readPixels(0,0,1,1,P3.gl.RGBA,P3.gl.UNSIGNED_BYTE,px)}catch(e){}
+    var dt=performance.now()-g0;if(crisp)return;if(dt>26){if(qs<=1&&dt>60)slow=true;qs=Math.max(1,qs*.85)}else if(dt<14)qs=Math.min(1.5,qs*1.1);
   },9000);
-  return {set:function(mm){u=f3Uni(f3Av(mm));lp.wake()},view:function(y){base=y;vel=0;lp.wake()},el:cv};
+  return {set:function(mm){u=f3Uni(f3Av(mm));dirty=true;tw=performance.now();lp.wake()},view:function(y){base=y;vel=0;dirty=true;tw=performance.now();lp.wake()},el:cv};
 }
 
 /* ---------- Detail ---------- */
@@ -13122,7 +13146,7 @@ function detailHTML(f){
   }
   return '<div class="sbar"><button type="button" class="btn ghost" data-act="back">'+ic('back')+_t('Zurück</button>')+(f.example?'':'<div class="sbar-r"><button type="button" class="btn ghost" data-act="edit">'+ic('edit')+_t('Bearbeiten</button></div>'))+'</div>'+
     (f.example?_t('<p class="banner">Beispiel-Eintrag. So sieht eine fertige Seite aus.</p>'):'')+
-    '<header class="dh"><figure class="polaroid">'+(f.photo&&f.av&&!F3.fail?'<div class="pflip"><i><span class="pf"><img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'"></span><span class="pb">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</span></i></div>':f.photo?'<img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'">':f.av?'<div class="pfig">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</div>':'<div class="ph">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</div>')+'<figcaption>'+esc(f.nick||fn)+'</figcaption></figure>'+
+    '<header class="dh"><figure class="polaroid">'+(f.photo&&f.av&&!f3No()?'<div class="pflip"><i><span class="pf"><img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'"></span><span class="pb">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</span></i></div>':f.photo?'<img src="'+esc(f.photo)+'" alt="Foto von '+esc(f.name)+'">':f.av?'<div class="pfig">'+figSVG({name:f.name,av:f.av},'dp'+esc(f.id||''))+'</div>':'<div class="ph">'+esc((f.name||'?').trim().charAt(0).toUpperCase())+'</div>')+'<figcaption>'+esc(f.nick||fn)+'</figcaption></figure>'+
     '<div><h2 class="dname hand">'+esc(f.name)+(f.uid&&!f.example?'<span class="wpk" title="'+L('Hat Waypals','Has Waypals')+'" aria-label="'+L('Hat Waypals','Has Waypals')+'">✓</span>':'')+'</h2><p class="dmeta">'+meta.join(' · ')+'</p>'+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(f.example?'':'<button type="button" class="btn sm" data-act="pin" aria-pressed="'+!!f.pin+'">'+(f.pin?'★ '+L('Angeheftet','Pinned'):'☆ '+L('Oben anheften','Pin to top'))+'</button>'+(f.place||f.lat!=null?'<button type="button" class="btn sm" data-act="more-here">'+L('+ Noch jemand von hier','+ Someone else from here')+'</button>':''))+(f.lat!=null?'<button type="button" class="btn sm" data-act="showmap">'+ic('pin')+_t('Auf dem Globus</button>'):'')+(f.uid&&!f.example&&frUnlinked(f.id).length?'<button type="button" class="btn sm" data-act="frmerge">'+L('Alten Eintrag verbinden','Link old entry')+'</button>':'')+'<button type="button" class="btn sm pri" data-act="pigeon">'+ic('dove')+_t('Brieftaube schicken</button><button type="button" class="btn sm" data-act="trip">')+ic('plane')+_t('Reise eintragen</button></div>')+'</div></header>'+
     _t('<section class="tell"><h3 class="who">Unsere Geschichte</h3>')+story+'</section>'+
     (f.sig?_t('<section><p class="who">Unterschrift</p>')+sigSvg(f.sig)+'</section>':'')+bookHTML(f)+albumHTML(f)+momentsHTML(f)+
