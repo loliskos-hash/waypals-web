@@ -5445,6 +5445,22 @@ function recapYears(){
   return Object.keys(ys).sort().reverse();
 }
 /* ---------- Rückblick: Daten, Ansichten und Bildkarten zum Auswählen ---------- */
+/* Ortsnamen im Rückblick einheitlich in der App-Sprache, egal wie sie eingetippt wurden: Deutsch „München“, sonst „Munich“ (Stadtliste + einige Inseln und Orte, die dort fehlen).
+   Gleichnamige Städte unterscheidet die Entfernung */
+var RC_CITY=null,RC_XN={Korfu:'Corfu',Rhodos:'Rhodes',Kreta:'Crete',Santorin:'Santorini',Teneriffa:'Tenerife',Sizilien:'Sicily',Sardinien:'Sardinia',Korsika:'Corsica',Bozen:'Bolzano',Meran:'Merano',Temeswar:'Timișoara',Kronstadt:'Brașov',Tokio:'Tokyo',Eriwan:'Yerevan',Lemberg:'Lviv','Dünkirchen':'Dunkirk'},
+  RC_LOC={Roma:'Rom',Milano:'Mailand',Venezia:'Venedig',Firenze:'Florenz',Napoli:'Neapel',Genova:'Genua',Torino:'Turin',Praha:'Prag',Warszawa:'Warschau',Lisboa:'Lissabon','București':'Bukarest','København':'Kopenhagen','Genève':'Genf',Bruxelles:'Brüssel',Wroclaw:'Breslau',Krakow:'Krakau',Beograd:'Belgrad',Kyiv:'Kiew'};
+function rcCity(n,lat,lon){var c=rcCityOf(n,lat,lon);return !c?String(n||'').split(',')[0].trim():APP_LANG==='de'?c.name:c.alt||c.name}
+/* Schlüssel eines Orts: „Roma“, „Rome“ und „Rom“ sind derselbe */
+function rcKey(n,lat,lon){var c=rcCityOf(n,lat,lon);return NORM(c?c.name:String(n||'').split(',')[0])}
+function rcCityOf(n,lat,lon){
+  n=String(n||'').split(',')[0].trim();if(!n)return null;
+  if(!RC_CITY){RC_CITY={};var add=function(k,c){k=NORM(k);(RC_CITY[k]=RC_CITY[k]||[]).push(c)};
+    CITIES.forEach(function(c){add(c.name,c);if(c.alt&&NORM(c.alt)!==NORM(c.name))add(c.alt,c)});
+    Object.keys(RC_XN).forEach(function(k){var c={name:k,alt:RC_XN[k]};add(k,c);if(NORM(c.alt)!==NORM(k))add(c.alt,c)});
+    Object.keys(RC_LOC).forEach(function(k){(RC_CITY[NORM(RC_LOC[k])]||[]).forEach(function(c){add(k,c)})})}
+  var b=null,bd=80;(RC_CITY[NORM(n)]||[]).forEach(function(c){var e=lat==null||lon==null||c.lat==null?79:haversine({lat:lat,lon:lon},c);if(e<bd){bd=e;b=c}});
+  return b;
+}
 function recapData(y,draft){
   var inY=function(d){return y==='all'||String(d||'').slice(0,4)===y},home=myCountry(),me=store.post.me,all=journeyItems();
   var real=all.some(function(it){return !it.ex});if(real)all=all.filter(function(it){return !it.ex});
@@ -5452,7 +5468,7 @@ function recapData(y,draft){
   var items=all.filter(function(it){return inY(it.date)||inY(it.to)});
   var cm={},pm={},months=[],i,km=0,far=null;for(i=0;i<12;i++)months.push({n:0,places:[]});
   items.forEach(function(it){
-    var short=String(it.place||'').split(',')[0],pk=NORM(short),p=pm[pk]||(pm[pk]={k:pk,place:short,lat:it.lat,lon:it.lon,c:it.c,met:0});
+    var raw=String(it.place||'').split(',')[0],pk=rcKey(raw,it.lat,it.lon),short=rcCity(raw,it.lat,it.lon),p=pm[pk]||(pm[pk]={k:pk,place:short,lat:it.lat,lon:it.lon,c:it.c,met:0});
     if(p.lat==null&&it.lat!=null){p.lat=it.lat;p.lon=it.lon}
     if(it.kind==='met')p.met++;
     if(it.c){var c=cm[it.c]||(cm[it.c]={name:it.c,places:[],met:0,first:'',home:it.c===home,isNew:it.c!==home&&!!firstOf[it.c]&&inY(firstOf[it.c])});
@@ -5485,8 +5501,8 @@ function recapData(y,draft){
       var b=null;stays.forEach(function(s){if(!b||s.end>b.end)b=s});
       if(b&&b.p.k!==l.k&&b.end>here&&!b.p.near)path.push({k:b.p.k,near:false,place:b.p.place,lat:b.p.lat,lon:b.p.lon,via:path.length>1&&path[path.length-2].k===b.p.k?hopVia(b.p,l,l.via):'',people:[]});l=lst()}
     stays=[];here='';
-    if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:String(hm.name||'').split(',')[0],lat:hm.lat,lon:hm.lon,via:homeVia(path),people:[]})};
-  var geo=items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,k:NORM(String(it.place||'').split(',')[0]),d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    if(hm&&!(l&&(l.home||l.near)))path.push({k:'@',home:true,place:rcCity(hm.name,hm.lat,hm.lon),lat:hm.lat,lon:hm.lon,via:homeVia(path),people:[]})};
+  var geo=items.filter(function(it){return it.lat!=null&&it.lon!=null}).map(function(it){return {it:it,k:rcKey(it.place,it.lat,it.lon),d:inY(it.date)||y==='all'?(it.date||''):y+'-01-01'}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   geo.forEach(function(q){
     var it=q.it,d=q.d,p=pm[q.k],near=isNear(p),l,days2=function(a){return a&&d?(new Date(d)-new Date(a))/864e5:99},gap=days2(last);
     if(!path.length||!(cont===false||(d&&(cont===true?d<end:d<=end))||(!trip&&gap<=1)||(cont!==true&&days2(end)<=3&&hop(lst(),p)))){goHome();end='';cont=null;trip=false}
@@ -5499,7 +5515,7 @@ function recapData(y,draft){
   });
   if(path.length&&cont!==false&&end<td)goHome();
   /* Selbst festgelegte Route (Liste von Orten, '@' = Zuhause); später eingetragene Orte kommen an die zeitlich passende Stelle */
-  var cr=draft?{p:draft.p,v:draft.v,s:null}:rcRouteGet(y),custom=false,added=[],can=places.filter(function(p){return p.lat!=null&&p.lon!=null&&!isNear(p)});
+  var ck=function(k){return k==='@'||pm[k]?k:rcKey(k)},r0=draft?null:rcRouteGet(y),cr=draft?{p:draft.p,v:draft.v,s:null}:r0&&{p:r0.p.map(ck),v:r0.v,s:r0.s.map(ck)},custom=false,added=[],can=places.filter(function(p){return p.lat!=null&&p.lon!=null&&!isNear(p)});
   can.forEach(function(p){geo.forEach(function(q){if(q.k===p.k){var e=q.it.to&&q.it.to<'9999'?q.it.to:q.d;if(!p.last||e>p.last)p.last=e}})});
   if(cr){
     var ks=cr.p.map(function(k,i){return {k:k,v:cr.v[i]||''}}),has=function(k){return ks.some(function(z){return z.k===k})};
@@ -5510,11 +5526,11 @@ function recapData(y,draft){
       if(ins[0].k==='@'&&ks[at]&&ks[at].k==='@')at++;Array.prototype.splice.apply(ks,[at,0].concat(ins))});
     var cp=[],ppl={},vias={};geo.forEach(function(q){var k=isNear(pm[q.k])?'@':q.k;if(q.it.via&&!vias[k])vias[k]=q.it.via;if(q.it.kind==='met'&&pe[q.it.fid])(ppl[k]=ppl[k]||[]).push(pe[q.it.fid])});
     ks.forEach(function(z){var k=z.k,p=k==='@'?hm:can.find(function(c){return c.k===k}),l=cp[cp.length-1];if(!p||(l&&l.k===k))return;
-      cp.push({k:k,home:k==='@',place:k==='@'?String(hm.name||'').split(',')[0]:p.place,lat:p.lat,lon:p.lon,via:z.v||(k==='@'?(l?homeVia(cp):''):hopVia(l,p,vias[k]||'')),people:ppl[k]||[]});delete ppl[k]});
+      cp.push({k:k,home:k==='@',place:k==='@'?rcCity(hm.name,hm.lat,hm.lon):p.place,lat:p.lat,lon:p.lon,via:z.v||(k==='@'?(l?homeVia(cp):''):hopVia(l,p,vias[k]||'')),people:ppl[k]||[]});delete ppl[k]});
     if(cp.some(function(p){return !p.home})||draft){path=cp;custom=true}
   }
   for(i=1;i<path.length;i++)km+=rcLegKm(path[i-1],path[i]);
-  var undated=y==='all'?[]:all.filter(function(it){return !it.date&&it.place}).map(function(it){return String(it.place).split(',')[0]}).filter(function(p,i,a){return a.indexOf(p)===i&&!pm[NORM(p)]});
+  var undated=y==='all'?[]:all.filter(function(it){return !it.date&&it.place}).map(function(it){return String(it.place).split(',')[0]}).filter(function(p,i,a){return a.indexOf(p)===i&&!pm[rcKey(p)]}).map(function(p){return rcCity(p)});
   return {items:items,countries:countries,newC:countries.filter(function(c){return c.isNew}),places:places,path:path,custom:custom,added:added,undated:undated,can:can,hm:hm,people:people,days:days,km:km,far:far,months:months,busy:busy,top:places[0]&&places[0].met>1?places[0]:null,ch:ch.length,xp:xp};
 }
 /* Eigene Route je Jahr: liegt in post.plus, wird also mit dem Konto abgeglichen. p = Reihenfolge, v = Verkehrsmittel zum jeweiligen Ort, s = Orte, die es beim Speichern schon gab */
@@ -5725,6 +5741,8 @@ function rcRoads(path,cb){
     }).catch(function(){clearTimeout(to);rdFail=Date.now();end()});
   })();
 }
+/* Dauer einer Etappe im Video: kurze wie gehabt, lange Flüge flott statt länger, der Heimweg am kürzesten (Wunsch 29.12.2026) */
+function rcLegSec(l){if(l.dl<.02)return .2;var n=l.dl<4?1.3+l.dl*.05:Math.max(1.1,1.5-(l.dl-4)*.025);return l.s.home?Math.max(.8,n*.65):n}
 function rcLegKm(a,b){var r=rcRoad(a,b);return r==null?haversine(a,b):r}
 /* Karten-Szene. Kamera = Mittelpunkt (x,y) und Pixel je Grad (z); Karte wird in jedem Bild neu gezeichnet, damit sie mitwandern kann.
    frame(c,Infinity) = fertiges Bild, frame(c,t) = Animation: Kamera folgt dem Verkehrsmittel, hält an jedem Ort, zoomt am Ende heraus. */
@@ -5789,7 +5807,7 @@ function rcScene(y,st,cb,draft,anim){
       boxes.push([p.q[0]-p.R,p.q[1]-p.R,p.q[0]+p.R,p.q[1]+p.R])});
     if(op.ppl)spots.forEach(function(p){var pp=p.people.slice(0,4),g=62,X=p.q[0]-(pp.length-1)*g/2;if(!pp.length)return;pp.forEach(function(f,j){person(c,f,X+j*g,p.q[1]-12,115,1)});boxes.push([X-46,p.q[1]-127,X+(pp.length-1)*g+46,p.q[1]-12])});
     if(op.lab){
-      if(op.all&&hm){var hq=pos(r,cam,U(hm));spots.push({q:hq,R:13,t:String(hm.name||'').split(',')[0]})}
+      if(op.all&&hm){var hq=pos(r,cam,U(hm));spots.push({q:hq,R:13,t:rcCity(hm.name,hm.lat,hm.lon)})}
       c.font='700 '+fs+'px '+RC_F;
       spots.forEach(function(p){if(p.home)return;var X=p.q[0],Y=p.q[1];if(X<r[0]||X>r[0]+r[2]||Y<r[1]||Y>r[1]+r[3])return;
         var t=rcFit(c,p.t,300),w=c.measureText(t).width,h=fs,g=p.R+8,cand=[[X+g,Y-h/2],[X-g-w,Y-h/2],[X-w/2,Y+g],[X-w/2,Y-g-h]],i,j;
@@ -5822,8 +5840,8 @@ function rcScene(y,st,cb,draft,anim){
   var ease=function(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},mix=function(a,b,p){return a+(b-a)*p},FULL=[0,0,W,H],seg=[],T=0;
   var width=function(q){var n=1e9;legs.forEach(function(l){[l.a,l.b].forEach(function(z){if(!z)return;var e=Math.hypot(z[0]-q[0],z[1]-q[1]);if(e>.02)n=Math.min(n,e)})});return Math.max(2.6,Math.min(12,n*3.6))*(G.cam==='c'?.62:G.cam==='w'?1.8:1)};
   var add=function(o2,len){o2.len=len*(G.spd==='s'?1.5:G.spd==='f'?.62:1);seg.push(o2)};
-  legs.forEach(function(l,i){l.zb=W/width(l.b);if(l.from){l.za=W/width(l.a);if(!i)add({stop:l.from,q:l.a,z:l.za,i:-1},.9);add({go:l,i:i},l.dl<.02?.2:1.3+Math.min(1.7,l.dl*.07))}
-    add({stop:l.s,q:l.b,z:l.zb,i:i},G.ppl&&l.pp.length?2.1:l.s.home?.6:1.05)});
+  legs.forEach(function(l,i){l.zb=W/width(l.b);if(l.from){l.za=W/width(l.a);if(!i)add({stop:l.from,q:l.a,z:l.za,i:-1},.8);add({go:l,i:i},rcLegSec(l))}
+    add({stop:l.s,q:l.b,z:l.zb,i:i},G.ppl&&l.pp.length?1.8:l.s.home?.4:.9)});
   var tot=seg.reduce(function(a,s){return a+s.len},0),ff=Math.min(1,51/(tot||1));/* mit Anfang und Schluss unter 60 s (Instagram-Story) */seg.forEach(function(s){s.t0=T;s.len*=ff;T+=s.len});
   /* Leiste rechts: Länder (und Orte) in der Reihenfolge der Reise */
   var rows=[],lc='';if(G.tl)seg.forEach(function(s){if(!s.stop||s.i<0||s.stop.home)return;var C=pc[s.stop.k]||'';if(C&&C!==lc){rows.push({t:cn(C),fl:rcFlag(C),h:78,t0:s.t0});lc=C}if(G.tl==='p')rows.push({t:s.stop.place,sub:1,h:46,t0:s.t0})});
@@ -5842,7 +5860,7 @@ function rcScene(y,st,cb,draft,anim){
     if(more&&on>.6){c.save();c.textAlign='center';c.font='700 54px '+RC_F;c.lineWidth=10;c.strokeStyle='rgba(6,24,38,.9)';c.globalAlpha=out;c.strokeText('+'+more,x0+(n-1)*gp,e[1]-110);c.fillStyle='#fff';c.fillText('+'+more,x0+(n-1)*gp,e[1]-110);c.restore()}}
   /* Vorschaubild für „Animation gestalten“: der Halt mit den meisten Freunden, möglichst spät */
   var smp=0,sb=-1;seg.forEach(function(s){if(!s.stop||s.i<0||s.stop.home&&!legs[s.i].pp.length)return;var v=Math.min(4,legs[s.i].pp.length);if(v>=sb){sb=v;smp=s.t0+s.len*.7}});
-  var TZ=T,ZO=seg.length?1.9:0,EC=TZ+ZO+.5+2,END=EC+RC_END,stillC=null;
+  var TZ=T,ZO=seg.length?1.6:0,EC=TZ+ZO+.5+2,END=EC+RC_END,stillC=null;
   var buf=null,bc=null,bufOn=function(){if(!buf){buf=document.createElement('canvas');buf.width=W;buf.height=H;bc=buf.getContext('2d')}};
   function frame(c,t){
     if(isFinite(t)&&t>EC){still(c);c.save();c.globalAlpha=Math.min(1,(t-EC)/.4);rcEndCard(c);c.restore();return}
@@ -6066,7 +6084,7 @@ function recapHTML(y,st,conf){conf=conf&&RC_MAPS[st];
 /* Route selbst antippen: Orte auf der Karte (oder als Knopf) nacheinander wählen, dazwischen das Verkehrsmittel */
 function openRouteEdit(y){
   var d0,nm,last,seq,sel=-1,sc=null,cam=null,BOX=[0,0,960,800];
-  function load(){d0=recapData(y);nm={};last={};d0.can.forEach(function(p){nm[p.k]=p.place;last[p.k]=p.last});if(d0.hm)nm['@']=String(d0.hm.name||L('Zuhause','home')).split(',')[0]}
+  function load(){d0=recapData(y);nm={};last={};d0.can.forEach(function(p){nm[p.k]=p.place;last[p.k]=p.last});if(d0.hm)nm['@']=rcCity(d0.hm.name,d0.hm.lat,d0.hm.lon)||L('Zuhause','home')}
   load();seq=d0.path.map(function(p){return {k:p.near?'@':p.k,v:p.via||''}}).filter(function(s,i,a){return !i||s.k!==a[i-1].k});
   var lab=function(k){return (k==='@'?'🏠 ':'')+esc(nm[k])},dr=function(){return {p:seq.map(function(s){return s.k}),v:seq.map(function(s){return s.v})}};
   var el=openSheet('<div class="sbar"><button type="button" class="btn ghost" data-act="close">'+ic('back')+L('Abbrechen','Cancel')+'</button><button type="button" class="btn pri" data-act="save">'+L('Speichern','Save')+'</button></div><h2 class="stitle">'+L('Meine Route','My route')+' '+(y==='all'?'':y)+'</h2><p class="hint">'+L('Tippe die Orte in der Reihenfolge an, in der du gereist bist, auch dein Zuhause für den Rückflug. Um etwas dazwischen einzufügen, tippe unten erst auf die Station davor.','Tap the places in the order you travelled, including your home for the way back. To insert a stop, first tap the station before it in the list below.')+'</p><div class="rce-map"><canvas width="960" height="800" data-map></canvas></div><div class="rce-z"><button type="button" data-z="1" aria-label="'+L('Vergrößern','Zoom in')+'">+</button><button type="button" data-z="-1" aria-label="'+L('Verkleinern','Zoom out')+'">−</button></div><div class="chips rce-p" data-chips></div><h3 class="who">'+L('Deine Reihenfolge','Your order')+'</h3><p class="hint">'+L('Tippe auf das Bild zwischen zwei Orten, um das Verkehrsmittel zu ändern.','Tap the picture between two places to change how you travelled.')+'</p><ol class="rce" data-seq></ol><div class="btnrow"><button type="button" class="btn sm" data-act="undo">'+L('Letzten Schritt entfernen','Remove last step')+'</button><button type="button" class="btn sm" data-act="clear">'+L('Neu anfangen','Start over')+'</button><button type="button" class="btn ghost sm" data-act="auto">'+L('Wieder automatisch','Back to automatic')+'</button></div>','recap');
@@ -6104,7 +6122,7 @@ function openRouteEdit(y){
       if(s.lat==null||!s.text){bad(_t('Wähle ein Ziel aus der Liste oder markiere es auf der Karte.'));return}
       if(!t||t>td||(y!=='all'&&t.slice(0,4)!==y)){bad(y==='all'?L('Bitte gib ein vergangenes Datum an.','Please enter a past date.'):LT('Bitte gib ein Datum im Jahr {0} an.','Please enter a date in {0}.',[y]));return}
       closeSheet(w);store.post.trips=(store.post.trips||[]).concat({id:uid(),who:'me',dest:{name:s.text,lat:s.lat,lon:s.lon,tz:s.tz||''},from:t,to:t,kind:'trip',note:''});store.savePost();
-      load();var k=NORM(s.text.split(',')[0]);add(nm[k]?k:'@');toast(L('Ort hinzugefügt.','Place added.'))});
+      load();var k=rcKey(s.text,s.lat,s.lon);add(nm[k]?k:'@');toast(L('Ort hinzugefügt.','Place added.'))});
   }
   var pt=null;
   function ll(e){var r=cv.getBoundingClientRect(),f=960/r.width;return [(e.clientX-r.left)*f,(e.clientY-r.top)*f]}
@@ -7861,7 +7879,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function offPaint(){var b=document.getElementById('offl');if(!b)return;b.hidden=navigator.onLine!==false;if(!b.hidden)b.textContent=store.mode==='local'?L('Kein Internet – alles bleibt auf diesem Gerät','No internet – everything stays on this device'):L('Kein Internet – wird später gesichert','No internet – will be saved later')}
 window.addEventListener('online',offPaint);window.addEventListener('offline',offPaint);setTimeout(offPaint,0);
 
-var APP_VER=171;/* gleiche Nummer wie V in sw.js */
+var APP_VER=172;/* gleiche Nummer wie V in sw.js */
 /* Versionsanzeige: Web-Stand (Nummer + Zeitpunkt der Veröffentlichung, kommt von selbst aus der Datei) und Build der installierten App */
 var NAT_VER='';
 (function(){
