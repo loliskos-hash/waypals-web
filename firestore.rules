@@ -158,18 +158,11 @@ service cloud.firestore {
         || (pOk() && request.resource.data.t0 == request.time && request.resource.data.n == 1 && request.time > resource.data.t0 + duration.value(24, 'h')));
       allow list, delete: if false;
     }
-    // Auffindbar per E-Mail (freiwillig): ID = SHA-256 der eigenen, bestätigten Konto-Adresse (klein, HEX groß); nur exakter Abruf
+    // Frühere Suche per E-Mail (bis v176): ID = SHA-256 der Konto-Adresse. Gesperrt.
     match /finds/{h} {
-      allow get: if request.auth != null
-        && (resource == null || resource.data.uid == request.auth.uid || !blockedBy(resource.data.uid));
-      allow list: if false;
-      allow create, update: if request.auth != null
-        && request.auth.token.email_verified == true
-        && h == hashing.sha256(request.auth.token.email.lower()).toHexString()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','user','at'])
-        && (resource == null || resource.data.uid == request.auth.uid);
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      // Suche per E-Mail gibt es nicht mehr: nur noch den eigenen alten Eintrag loeschen
+      allow read, create, update: if false;
+      allow delete: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
     }
     // Challenges: anlegen nur als Absender; ändern/löschen nur Absender oder Empfänger
     match /quests/{id} {
