@@ -380,13 +380,15 @@
       .then(function () { return fs.doc('pals/' + uid).delete().catch(function () {}) })
       .then(function () { return fs.collection('quests').where('from', '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.ref.delete() })) }).catch(function () {}) })
       .then(function () { return fs.collection('quests').where('to', '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.ref.delete() })) }).catch(function () {}) })
-      .then(function () { return fs.collection('usernames').where('uid', '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.ref.delete() })) }).catch(function () {}) })
+      .then(function () { return fs.collection('usernames').where('uid', '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { var o = {}; o[uid] = fb.firestore.FieldValue.delete(); return fs.doc('namefind/' + d.id.slice(0, 3)).set(o, { merge: true }).catch(function () {}).then(function () { return d.ref.delete() }) })) }).catch(function () {}) })
       .then(function () { return Promise.all(['from', 'to'].map(function (k) { return fs.collection('friendRequests').where(k, '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.ref.delete() })) }).catch(function () {}) })) })
       .then(function () { return Promise.all(['from', 'to'].map(function (k) { return fs.collection('trades').where(k, '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.ref.delete() })) }).catch(function () {}) })) })
       // Tauben: selbst gesammelte löschen, eingetauschte freigeben (niemand besitzt sie mehr, der frühere Besitzer bekommt sie nicht zurück)
       .then(function () { return fs.collection('birds').where('owner', '==', uid).get().then(function (s) { return Promise.all(s.docs.map(function (d) { return d.data().by === uid ? d.ref.delete() : d.ref.update({ owner: '', at: fb.firestore.FieldValue.serverTimestamp() }) })) }).catch(function () {}) })
       .then(function () { return fs.doc('blocks/' + uid).delete().catch(function () {}) })
       .then(function () { return fs.doc('push/' + uid).delete().catch(function () {}) })
+      // Suchzähler: letzte Suche leeren; der Zähler selbst bleibt (sonst ließe sich das Tageslimit umgehen)
+      .then(function () { return fs.doc('searches/' + uid).update({ p: '', at: fb.firestore.FieldValue.serverTimestamp() }).catch(function () {}) })
       .then(function () { return user.delete() })
       .then(function () { try { localStorage.clear() } catch (e) {} try { indexedDB.deleteDatabase('waypals-voice') } catch (e) {} setTimeout(function () { location.reload() }, 800) });
   }
