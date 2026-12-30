@@ -105,23 +105,63 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
       allow read, update, delete: if false;
     }
-    // Benutzernamen: nur exakter Abruf (kein Durchstöbern); anlegen, ändern, löschen nur für sich selbst
+    // Benutzernamen: nur exakter Abruf (kein Durchstöbern), nicht für Blockierte; anlegen, ändern, löschen nur für sich selbst
     match /usernames/{name} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null
+        && (resource == null || resource.data.uid == request.auth.uid || !blockedBy(resource.data.uid));
       allow list: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create: if request.auth != null
         && name.matches('^[a-z0-9_.]{3,20}$')
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at']);
+        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at','ph','nf'])
+        && request.resource.data.get('ph', '').size() <= 14000;
       allow update: if request.auth != null
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at']);
+        && request.resource.data.keys().hasOnly(['uid','name','av','level','title','at','ph','nf'])
+        && request.resource.data.get('ph', '').size() <= 14000;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    // Suche nach Benutzernamen (freiwillig): Gruppe je erste 3 Zeichen = {uid: Benutzername}. Jeder ändert nur den eigenen Eintrag,
+    // und nur auf den eigenen Benutzernamen. Lesen nur die Gruppe, die man gerade in searches angemeldet hat (Tageslimit), nie als Liste.
+    function ownName(p) {
+      let n = request.resource.data[request.auth.uid];
+      return n is string && n.matches('^[a-z0-9_.]{3,20}$') && n[0:3] == p
+        && get(/databases/$(database)/documents/usernames/$(n)).data.uid == request.auth.uid;
+    }
+    match /namefind/{p} {
+      allow get: if request.auth != null
+        && get(/databases/$(database)/documents/searches/$(request.auth.uid)).data.p == p
+        && request.time < get(/databases/$(database)/documents/searches/$(request.auth.uid)).data.at + duration.value(10, 'm');
+      allow list: if false;
+      allow create: if request.auth != null && p.matches('^[a-z0-9_.]{3}$')
+        && request.resource.data.keys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data) || ownName(p));
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data) || ownName(p));
+      allow delete: if false;
+    }
+    // Suchzähler: höchstens 80 Gruppen in 24 Stunden; nicht löschbar, sonst ließe sich das Limit umgehen
+    match /searches/{uid} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['p','at','t0','n'])
+          && request.resource.data.at == request.time;
+      }
+      function pOk() { return request.resource.data.p.matches('^[a-z0-9_.]{3}$'); }
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if mine() && pOk() && request.resource.data.n == 1 && request.resource.data.t0 == request.time;
+      allow update: if mine() && (
+        (request.resource.data.p == '' && request.resource.data.n == resource.data.n && request.resource.data.t0 == resource.data.t0)
+        || (pOk() && request.resource.data.t0 == resource.data.t0 && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 80)
+        || (pOk() && request.resource.data.t0 == request.time && request.resource.data.n == 1 && request.time > resource.data.t0 + duration.value(24, 'h')));
+      allow list, delete: if false;
     }
     // Auffindbar per E-Mail (freiwillig): ID = SHA-256 der eigenen, bestätigten Konto-Adresse (klein, HEX groß); nur exakter Abruf
     match /finds/{h} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null
+        && (resource == null || resource.data.uid == request.auth.uid || !blockedBy(resource.data.uid));
       allow list: if false;
       allow create, update: if request.auth != null
         && request.auth.token.email_verified == true
